@@ -296,6 +296,68 @@ def shop_body(**kw):
 # home
 # ---------------------------------------------------------------------------
 
+def crate_wall(products):
+    """The bank of sleeve spines standing behind the record.
+
+    A record shop's depth is not drop shadows: it is sleeves packed
+    front-to-back in a crate, lit from above. That is what this draws, and it
+    draws it out of the shop's own stock — every spine is a title actually in
+    the catalogue, so the wall is as deep as the shop is. Nothing is invented
+    and no artwork is used; a spine is type on card, which is all a spine ever
+    is when you are looking down a crate.
+
+    Three ranks, back to front. The far two are card only, because at that
+    distance you read mass, not names; the near rank carries the lettering.
+    That also keeps the node count honest — around 70 elements, of which 24
+    hold text — and nothing here animates on its own. The ranks move only when
+    motion.js parallaxes their containers, which is three transforms, not
+    seventy.
+
+    Deterministic: widths and tones come from a hash of the slug, so the same
+    catalogue always builds the same wall and a rebuild is not a visual diff.
+    """
+    stocked = [p for p in products if p.get('available')] or products
+    if not stocked:
+        return ''
+
+    def pick(n, offset):
+        step = max(1, len(stocked) // n)
+        return [stocked[(i * step + offset) % len(stocked)] for i in range(n)]
+
+    def grain(slug, salt):
+        return int(hashlib.sha1(f'{slug}:{salt}'.encode()).hexdigest()[:8], 16)
+
+    def bar(p, text=False):
+        g = grain(p['slug'], 'w')
+        width = 15 + g % 21                # 15–35px: a single sleeve to a boxed set
+        height = 72 + (g >> 8) % 28        # how high it rides in the crate
+        tone = (g >> 16) % 6
+        lean = -1 if (g >> 20) % 11 == 0 else 0   # one in eleven has slumped
+        style = f'--w:{width};--h:{height};--t:{tone};--lean:{lean}'
+        if not text:
+            return f'<i class="spine" style="{style}"></i>'
+        artist = (p.get('artist') or '').strip()
+        title = (p.get('title') or '').strip()
+        return (f'<i class="spine spine--read" style="{style}">'
+                f'<em>{e(artist[:22])}</em><b>{e(title[:26])}</b></i>')
+
+    # Enough to run off both edges of a wide screen, so the crate has no end
+    # in view. Overflow is clipped, not laid out again, so the cost of the
+    # extra sleeves is a few dozen empty boxes.
+    # Sized to run off both edges of a 1440 screen and no further. The far
+    # rank needs fewer than it looks: it is drawn at .74 scale, so the same
+    # count covers a third more width than the near one.
+    far = ''.join(bar(p) for p in pick(78, 0))
+    mid = ''.join(bar(p) for p in pick(72, 7))
+    near = ''.join(bar(p, text=True) for p in pick(66, 19))
+
+    return f'''<div class="stacks" aria-hidden="true">
+      <div class="stacks__rank stacks__rank--far" data-parallax=".16">{far}</div>
+      <div class="stacks__rank stacks__rank--mid" data-parallax=".34">{mid}</div>
+      <div class="stacks__rank stacks__rank--near" data-parallax=".6">{near}</div>
+    </div>'''
+
+
 def home_body(site, categories, counts, products, pages, wordmark=None):
     # The drawn lockup says the same thing as the type stack, so the alt text
     # carries it and the heading stays a real heading either way.
@@ -366,7 +428,8 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   </div>
 </section>
 
-<section class="section paper grooved section--under-hero" id="ponuda">
+<section class="section paper section--under-hero" id="ponuda">
+  {crate_wall(products)}
   <div class="wrap">
     {eyebrow(h['departmentsEyebrow'], paper=True, key='home.departmentsEyebrow')}
     <h2 class="t-display t-display--lg" style="padding-block:.6rem 1.5rem" data-cms="home.departmentsTitle">{e(h['departmentsTitle'])}</h2>

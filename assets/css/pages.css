@@ -5,6 +5,74 @@
    ========================================================================== */
 
 /* ==========================================================================
+   THE ROOM
+   A ground for the whole page to stand in.
+
+   Before this, four of the home page's eight sections had no background at
+   all. Each slab sat on the flat body colour with nothing behind it and
+   nothing between them, so the page read as a stack of cards floating on a
+   void — correctly described as everything hovering.
+
+   The fix is a room: one fixed layer, painted once, that every section is
+   then a surface inside. Light pools near the top the way a shop's strip
+   light does, falls off down the walls, and sinks into the floor. Because it
+   is fixed, the slabs slide over a still space, and that parallax is what
+   tells the eye there is a behind at all.
+
+   One element, no script, no animation. The depth costs a gradient.
+   ========================================================================== */
+
+.room {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    /* the strip light over the crates */
+    radial-gradient(120% 52% at 50% -8%, var(--lamp) 0%, transparent 62%),
+    /* the far wall falling into the floor */
+    linear-gradient(to bottom,
+      var(--room-top) 0%,
+      var(--room-mid) 46%,
+      var(--room-bottom) 100%),
+    var(--room-mid);
+}
+
+/* The walls close in at the sides, which is what stops a wide screen from
+   reading as an endless plane. */
+.room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(118% 84% at 50% 42%,
+    transparent 46%, var(--room-vignette) 100%);
+}
+
+/* A slab in a room casts onto it. This one line is most of what stops the
+   paper sections from looking pasted on. */
+.paper,
+.board {
+  position: relative;
+  box-shadow: var(--slab-shadow);
+}
+
+/* The sections that have no fill of their own are now openings onto the room
+   rather than holes in nothing, so they get the lip a surface would have. */
+.section:not(.paper):not(.board):not(.hero-rig) {
+  position: relative;
+}
+
+.section:not(.paper):not(.board):not(.hero-rig)::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(to right,
+    transparent, var(--room-edge) 18%, var(--room-edge) 82%, transparent);
+}
+
+/* ==========================================================================
    HOME — hero rig
    A tall scroll track with a sticky stage. Progress across the track moves the
    record to centre, spins it up, clips the wordmark away, then opens the
@@ -80,6 +148,8 @@
   z-index: 0;
   margin-top: -136svh;   /* 100svh of stage + 16svh early + 20svh of landing */
   padding-top: 20svh;
+  /* floor space, so the crate below the list is a room and not a backdrop */
+  padding-bottom: clamp(8rem, 5rem + 11vw, 17rem);
 }
 
 /* ambient lamp glow behind the record */
@@ -1373,3 +1443,160 @@
 }
 
 .related li { display: flex; }
+
+/* ==========================================================================
+   THE CRATE WALL
+   Sleeves standing in a crate, built in build.py from the titles actually in
+   stock, and placed in the section the hero opens onto.
+
+   It belongs here rather than behind the record: the record at rest is wider
+   than the viewport, so a wall behind it would be a wall nobody can see. Put
+   it under the landing instead and the scroll through the label arrives
+   somewhere — the heading over it reads "Prođi kroz gajbe", and now you do.
+
+   Three ranks recede by scale, tone and how far they sink into the floor
+   shadow — no blur filter, because blurring seventy boxes is exactly the kind
+   of thing that makes a phone drop frames for a background nobody looks at
+   directly. Atmosphere comes from one gradient laid over the lot.
+
+   Nothing animates by itself. motion.js parallaxes the three rank containers
+   as the hero scrolls, which is three transforms rather than seventy.
+   ========================================================================== */
+
+.stacks {
+  position: absolute;
+  /* wider than the stage: a crate you can see the end of is a shelf */
+  inset: auto -8% 0;
+  z-index: 0;
+  /* A band along the floor, not a curtain. Taller than this and the crate
+     stands behind the department list instead of under it, and the names
+     have to be read against sleeve edges. */
+  height: min(34%, 300px);
+  pointer-events: none;
+  /* The ranks overlap, so they stack rather than flow. The row is pinned to
+     100% on purpose: left to size itself, it would grow to fit the tallest
+     item, the spines' percentage heights would then resolve against that
+     instead of against the crate, and a sleeve set in vertical type would
+     drag the whole wall down past the floor. */
+  display: grid;
+  grid-template-areas: 'crate';
+  grid-template-rows: 100%;
+  align-items: end;
+  overflow: hidden;
+  /* the far wall is dimmer at the top, where the light does not reach down */
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000);
+}
+
+.stacks__rank {
+  grid-area: crate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  min-height: 0;
+  padding-inline: 2vw;
+  will-change: transform;
+
+  /* --ty and --sc are the rank's resting depth; --px is what the hero scroll
+     drives. Composed here rather than set from script, so motion.js animates
+     one number and never has to rebuild a transform string — and a rank that
+     is never animated still sits where it belongs. */
+  --ty: 0%;
+  --sc: 1;
+  --px: 0;
+  transform: translateY(calc(var(--ty) + var(--px) * 1%)) scale(var(--sc));
+}
+
+/* Scale is the depth cue: the far rank is smaller and sits higher, the way a
+   row further back in a crate shows less of itself over the one in front. */
+.stacks__rank--far { --ty: -14%; --sc: .74; opacity: .5; }
+.stacks__rank--mid { --ty: -6%; --sc: .88; opacity: .78; }
+
+.spine {
+  flex: 0 0 auto;
+  /* --sw narrows the whole crate on a phone. Scaling the sleeve rather than
+     dropping more of them keeps it reading as a packed crate instead of a
+     picket fence. */
+  --sw: 1;
+  width: calc(var(--w) * var(--sw) * 1px);
+  height: calc(var(--h) * 1%);
+  border-radius: 1px 1px 0 0;
+  rotate: calc(var(--lean) * .6deg);
+  transform-origin: bottom center;
+
+  /* Card stock, lit from the top edge and dark down in the crate. The tone
+     step keeps neighbours from reading as one printed block. */
+  background:
+    linear-gradient(to bottom,
+      color-mix(in srgb, var(--crate-card) calc(100% - var(--t) * 7%), #000) 0%,
+      color-mix(in srgb, var(--crate-card) calc(72% - var(--t) * 7%), #000) 52%,
+      var(--crate-floor) 100%);
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .22), inset 1px 0 0 rgba(255, 255, 255, .06);
+}
+
+/* The near rank is close enough to read. Set along the spine, as it is on a
+   sleeve, and clipped rather than wrapped — a spine that will not fit its
+   title just loses the end of it, same as the real thing. */
+.spine--read {
+  /* vertical-rl already runs the line down the spine, which is how an LP
+     spine is printed. An extra 180° turn only flipped the box below the
+     crate, because .spine rotates about its bottom edge for the lean. */
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex;
+  align-items: flex-start;
+  gap: .5em;
+  padding: .45em 0;
+  overflow: hidden;
+  font-family: var(--ff-mono);
+  font-size: 8.5px;
+  letter-spacing: .04em;
+  line-height: calc(var(--w) * var(--sw) * 1px);
+  color: var(--crate-ink);
+  white-space: nowrap;
+}
+
+.spine--read em { font-style: normal; font-weight: 700; }
+.spine--read b { font-weight: 400; opacity: .72; }
+
+/* The crate itself — the board front the sleeves stand in. Without it the
+   ranks read as a bar chart; with it they are stock in a box, and the
+   sleeves' bottom ends are tucked out of sight where they belong. */
+.stacks::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 18%;
+  background:
+    linear-gradient(to bottom,
+      rgba(255, 246, 222, .22) 0 1px,
+      color-mix(in srgb, var(--crate-card) 88%, #000) 1px,
+      color-mix(in srgb, var(--crate-card) 58%, #000) 100%);
+  box-shadow: 0 -10px 24px rgba(44, 33, 15, .35);
+}
+
+/* One gradient does the work seventy blurs would: the crate darkens into the
+   room at the top and the sides, so the wall has air in front of it. */
+.stacks::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* The crate sinks into the section it stands in — paper here, not the
+     room, because this section has a fill of its own. */
+  background:
+    linear-gradient(to bottom, var(--paper) 0%, transparent 38%),
+    linear-gradient(to right, var(--paper) 0%, transparent 7%,
+      transparent 93%, var(--paper) 100%);
+}
+
+/* A phone draws fewer sleeves. The wall still reads as a wall at half the
+   count, and the rows it drops are the ones behind. */
+@media (max-width: 760px) {
+  .stacks { height: min(24%, 190px); }
+  .stacks__rank--far { display: none; }
+  .spine { --sw: .55; }
+  .spine--read { font-size: 6.5px; }
+  .section--under-hero { padding-bottom: clamp(7rem, 4rem + 16vw, 11rem); }
+}

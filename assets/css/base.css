@@ -70,6 +70,23 @@
   --grain-opacity: .5;
   --grain-blend: overlay;
 
+  /* ---- the room: the ground every section stands in (see .room) ---- */
+  --room-top: #16161b;
+  --room-mid: #0e0e10;
+  --room-bottom: #08080a;
+  --lamp: rgba(251, 176, 64, .07);
+  --room-vignette: rgba(0, 0, 0, .5);
+  --room-edge: rgba(243, 243, 243, .1);
+  --slab-shadow: 0 -24px 60px rgba(0, 0, 0, .55), 0 24px 60px rgba(0, 0, 0, .55);
+
+  /* ---- the crate wall (see .stacks) ----
+     Fixed in both themes, like the record label is: the crate stands on a
+     paper section, and .paper is cream whether the page around it is dark or
+     light. Board stock, darker than the paper it sits on. */
+  --crate-card: #b7a37b;
+  --crate-ink: rgba(26, 21, 12, .74);
+  --crate-floor: rgba(44, 33, 15, .6);
+
   /* ---- type ---- */
   --ff: 'Archivo', 'Archivo Black', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --ff-mono: 'Space Mono', ui-monospace, 'Courier New', monospace;
@@ -149,6 +166,17 @@
   --grid-line: rgba(25, 21, 16, .06);
   --grain-opacity: .3;
   --grain-blend: multiply;
+
+  /* The same room with the lights on: card stock rather than a dark shop,
+     warm at the top, sinking to board at the floor. The vignette stays, or a
+     wide screen goes flat again. */
+  --room-top: #f0e7d3;
+  --room-mid: #e4d8bd;
+  --room-bottom: #cdbd9a;
+  --lamp: rgba(255, 244, 214, .55);
+  --room-vignette: rgba(84, 64, 32, .16);
+  --room-edge: rgba(25, 21, 16, .12);
+  --slab-shadow: 0 -18px 44px rgba(58, 44, 22, .14), 0 18px 44px rgba(58, 44, 22, .14);
 
   color-scheme: light;
 }
