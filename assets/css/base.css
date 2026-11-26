@@ -70,9 +70,19 @@
   --grain-opacity: .5;
   --grain-blend: overlay;
 
-  /* ---- the counter: the hero's own ground, dark in both themes ---- */
-  --deck-ink: #0b0b0f;
+  /* ---- the counter: the hero's ground, and it follows the theme ---- */
+  --deck-top: #15151b;
+  --deck-mid: #0b0b0f;
+  --deck-ink: #0b0b0f;      /* the flat colour, for scrims that must match */
+  --deck-bottom: #07070a;
   --deck-fg: #f6f2ea;
+  --deck-dim: rgba(246, 242, 234, .72);
+  --deck-faint: rgba(246, 242, 234, .5);
+  --deck-rule: rgba(246, 242, 234, .16);
+  --deck-glow-1: rgba(223, 111, 81, .22);
+  --deck-glow-2: rgba(251, 176, 64, .1);
+  --deck-edge: rgba(0, 0, 0, .55);
+  --deck-lip: rgba(246, 242, 234, .07);
 
   /* ---- the room: the ground every section stands in (see .room) ---- */
   --room-top: #16161b;
@@ -181,6 +191,22 @@
   --room-vignette: rgba(84, 64, 32, .16);
   --room-edge: rgba(25, 21, 16, .12);
   --slab-shadow: 0 -18px 44px rgba(58, 44, 22, .14), 0 18px 44px rgba(58, 44, 22, .14);
+
+  /* The counter with the lights on: the same surface, lit. The record on it
+     is black in both themes, so here it reads as an object on a pale bench
+     rather than a hole in a dark one. */
+  --deck-top: #f8f2e5;
+  --deck-mid: #eee4cf;
+  --deck-ink: #eee4cf;
+  --deck-bottom: #d9caaa;
+  --deck-fg: #17140e;
+  --deck-dim: rgba(23, 20, 14, .74);
+  --deck-faint: rgba(23, 20, 14, .56);
+  --deck-rule: rgba(23, 20, 14, .18);
+  --deck-glow-1: rgba(223, 111, 81, .2);
+  --deck-glow-2: rgba(251, 176, 64, .22);
+  --deck-edge: rgba(74, 56, 28, .22);
+  --deck-lip: rgba(255, 252, 244, .5);
 
   color-scheme: light;
 }

@@ -978,10 +978,11 @@ def find_logo(stem, fallback=None):
     return None
 
 
-# The orange the site already uses: --terra, and the colour favicon.svg is
-# drawn in. The logo artwork is scarlet, which sat beside it rather than with
-# it. Named here as HSV so the shift keeps each pixel's own shading.
-TERRA_H, TERRA_S = 0.0347, 0.635
+# The hue of --terra, the orange the buttons and favicon.svg are drawn in,
+# carried a little brighter: the logo is the loudest thing on the page and at
+# the button's own chroma it went muddy at small sizes. Same colour, more of
+# it. Named as HSV so the shift keeps each pixel's own shading.
+TERRA_H, TERRA_S = 0.0347, 0.80
 
 
 def recolour_red(im):
@@ -1046,7 +1047,13 @@ def prepare_logo(stem, target_px, fallback=None):
 
     out_dir = os.path.join(ROOT, 'images', 'gen')
     os.makedirs(out_dir, exist_ok=True)
-    out_name = '%s-%d.webp' % (os.path.splitext(os.path.basename(src))[0], target_px)
+    # The recolour key goes in the name. Staleness was decided by mtime
+    # against the source, so changing the orange left every derivative
+    # untouched — the source had not moved. A name that carries the settings
+    # cannot go stale: new settings, new file, built on the spot.
+    key = hashlib.sha1(('%.4f/%.4f' % (TERRA_H, TERRA_S)).encode()).hexdigest()[:6]
+    out_name = '%s-%d-%s.webp' % (
+        os.path.splitext(os.path.basename(src))[0], target_px, key)
     out_path = os.path.join(out_dir, out_name)
 
     if not os.path.isfile(out_path) or os.path.getmtime(out_path) < os.path.getmtime(src):

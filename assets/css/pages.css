@@ -1505,9 +1505,9 @@
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(72% 90% at 14% 8%, rgba(223, 111, 81, .22) 0%, transparent 58%),
-    radial-gradient(58% 70% at 78% 62%, rgba(251, 176, 64, .1) 0%, transparent 66%),
-    linear-gradient(to bottom, #15151b 0%, #0b0b0f 58%, #07070a 100%);
+    radial-gradient(72% 90% at 14% 8%, var(--deck-glow-1) 0%, transparent 58%),
+    radial-gradient(58% 70% at 78% 62%, var(--deck-glow-2) 0%, transparent 66%),
+    linear-gradient(to bottom, var(--deck-top) 0%, var(--deck-mid) 58%, var(--deck-bottom) 100%);
 }
 
 /* the edge of the plinth, catching the light */
@@ -1516,64 +1516,65 @@
   position: absolute;
   inset: auto 0 0;
   height: 22%;
-  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .55));
-  border-top: 1px solid rgba(246, 242, 234, .07);
+  background: linear-gradient(to bottom, transparent, var(--deck-edge));
+  border-top: 1px solid var(--deck-lip);
 }
 
 /* ---- the tonearm ----
-   Drawn, not imported: a pivot at the top right and an arm resting across
-   the record, which is the one line that tells you the thing is playing
-   rather than floating. It rides inside .hero-disc so it scales and travels
-   with the record and never drifts off it. */
+   Drawn, not imported, and it lies ACROSS the record rather than beside it:
+   the pivot sits just off the top-right edge and the arm reaches in over the
+   label, which is the one line that says the thing is playing. It rides
+   inside .hero-disc, so it travels and scales with the record and cannot
+   drift off it. */
 .tonearm {
   position: absolute;
-  z-index: 3;
-  top: 4%;
-  right: -3%;
-  width: 46%;
-  height: 46%;
+  inset: 0;                 /* the record's own box */
+  z-index: 3;               /* over the disc, under the hero copy */
   pointer-events: none;
 }
 
-/* the pivot */
+/* the pivot, just outside the rim */
 .tonearm::before {
   content: '';
   position: absolute;
-  top: 0;
-  right: 6%;
-  width: 13%;
+  top: -3%;
+  right: -7%;
+  width: 11%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: linear-gradient(145deg, #d8d2c6, #6e6a62);
-  box-shadow: 0 .4em 1.2em rgba(0, 0, 0, .55);
+  background: radial-gradient(circle at 34% 28%, #efe9dd, #8d887f 58%, #4b4842);
+  box-shadow: 0 .5em 1.4em rgba(0, 0, 0, .55);
 }
 
-/* the arm, dropping across the record to the headshell */
+/* the arm, swinging in from the pivot over the record */
 .tonearm i {
   position: absolute;
-  top: 7%;
-  right: 11%;
-  width: 78%;
-  height: 2.5%;
+  top: 2.5%;
+  right: -2%;
+  width: 68%;
+  height: 1.7%;
   min-height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(to bottom, #e6e1d6, #8e8a81 60%, #4a4740);
-  box-shadow: 0 .5em 1.4em rgba(0, 0, 0, .5);
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #f1ece1, #b4afa5 45%, #5d5a53);
+  box-shadow: 0 .7em 1.6em rgba(0, 0, 0, .45);
   transform-origin: 100% 50%;
-  rotate: 26deg;
+  /* Negative: CSS rotates clockwise with y pointing down, so a positive
+     angle swung the far end UP off the record. The arm has to come DOWN
+     across it, from the pivot outside the rim in toward the label. */
+  rotate: -34deg;
 }
 
-/* the headshell */
+/* the headshell, dropped onto the groove at the far end */
 .tonearm i::after {
   content: '';
   position: absolute;
-  left: -2%;
-  top: -180%;
-  width: 11%;
-  height: 440%;
+  left: -1%;
+  top: -200%;
+  width: 9%;
+  height: 500%;
   border-radius: 2px;
-  background: linear-gradient(to bottom, #cfc9bd, #6b6760);
-  rotate: -8deg;
+  background: linear-gradient(to bottom, #e3ddd1, #6f6b63);
+  rotate: -10deg;
 }
 
 :root.rm .tonearm { display: none; }
@@ -1589,7 +1590,7 @@
   text-decoration: none;
   max-width: 46ch;
   padding: clamp(1rem, .7rem + 1.2vw, 1.6rem) 0 0;
-  border-top: 1px solid rgba(246, 242, 234, .16);
+  border-top: 1px solid var(--deck-rule);
 }
 
 .now__label {
@@ -1628,22 +1629,22 @@
 
 .now__title {
   font-size: var(--step-0);
-  color: rgba(246, 242, 234, .76);
+  color: var(--deck-dim);
 }
 
 .now__meta {
   font-family: var(--ff-mono);
   font-size: var(--step--2);
   letter-spacing: .12em;
-  color: rgba(246, 242, 234, .5);
+  color: var(--deck-faint);
 }
 
 /* The hero's own copy sits on the dark counter in both themes, so it stops
    taking its colour from the page theme. */
 .hero-stage .hero-rail,
-.hero-stage .hero-lede { color: rgba(246, 242, 234, .72); }
+.hero-stage .hero-lede { color: var(--deck-dim); }
 .hero-stage .hero-rail b { color: var(--deck-fg); }
-.hero-stage .hero-scroll { color: rgba(246, 242, 234, .6); }
+.hero-stage .hero-scroll { color: var(--deck-faint); }
 
 @media (max-width: 860px) {
   .tonearm { display: none; }  /* at this size it is a smudge, not an arm */
@@ -1671,7 +1672,7 @@
    was dark-on-dark and all but gone. */
 .hero-actions .btn--ghost {
   color: var(--deck-fg);
-  border-color: rgba(246, 242, 234, .38);
+  border-color: var(--deck-rule);
 }
 
 .hero-actions .btn--ghost:hover {
