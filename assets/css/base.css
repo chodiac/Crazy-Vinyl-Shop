@@ -475,6 +475,17 @@ a:where(:not([class])) {
   border: 0;
 }
 
+/* The checkout's bot bait. Not .sr-only: that keeps a field in the
+   accessibility tree, where a screen-reader user would meet it and fill it
+   in. This one is off-screen for everyone and carries aria-hidden, so only
+   something reading the raw HTML ever finds it. */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px; height: 1px;
+  overflow: hidden;
+}
+
 .skip-link {
   position: absolute;
   top: 0; left: 50%;

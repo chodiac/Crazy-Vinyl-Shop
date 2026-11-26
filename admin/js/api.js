@@ -219,3 +219,30 @@ export async function setProductImage(slug, mediaId) {
 
 export const clearProductImage = (slug) =>
   sb.from('product_images').delete().eq('slug', slug).then(unwrap);
+
+/* -------------------------------------------------------------- orders
+
+   Written by the public website through place_order(), a SECURITY DEFINER
+   function the anonymous role may call and nothing else. The panel reads and
+   annotates them; row level security still requires an admin profile.        */
+
+export const fetchOrders = ({ status = '', limit = 200 } = {}) => {
+  let q = sb.from('orders')
+    .select('id,reference,created_at,status,customer_name,customer_email,'
+      + 'customer_phone,customer_country,customer_city,customer_address,'
+      + 'customer_note,payment_method,delivery,items,subtotal,claimed_total,'
+      + 'currency,admin_note,handled_at')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (status) q = q.eq('status', status);
+  return q.then(unwrap);
+};
+
+export const setOrderStatus = (id, status, note) =>
+  sb.rpc('set_order_status', { p_id: id, p_status: status, p_note: note ?? null })
+    .then(unwrap);
+
+/** How many are still untouched — the badge in the sidebar. */
+export const countNewOrders = () =>
+  sb.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'new')
+    .then(({ count, error }) => { if (error) throw error; return count ?? 0; });

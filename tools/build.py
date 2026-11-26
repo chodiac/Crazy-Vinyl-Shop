@@ -776,6 +776,16 @@ def checkout_body(site, pages):
           </div>
         </fieldset>
 
+        <!-- Bot bait. Positioned off-screen rather than hidden, because a
+             script reading the HTML skips what is marked hidden and fills
+             what is not. place_order() throws the submission away, quietly,
+             if anything arrives in here. -->
+        <div class="hp" aria-hidden="true">
+          <label for="company_website">Ne popunjavati</label>
+          <input id="company_website" name="company_website" type="text"
+                 tabindex="-1" autocomplete="off">
+        </div>
+
         <div style="padding-top:1.5rem;display:grid;gap:1rem">
           <p class="notice">{e(k['paymentNote'])}</p>
           <button type="submit" class="btn btn--block" id="checkoutSubmit" data-cms="checkout.submitLabel">{e(k['submitLabel'])}</button>

@@ -170,6 +170,52 @@ def download_site_images(site):
     return saved
 
 
+def download_product_covers(rows):
+    """Bring the covers into the built site, so visitors never call Supabase.
+
+    Nothing here chooses, adds or alters a cover — the CMS does that, and this
+    copies exactly what it holds. What changes is who serves the file. Until
+    now data/images.json pointed at storage.supabase.co and every visitor's
+    browser fetched the sleeve from there: a paused project or a storage
+    outage took the artwork off a site that is otherwise entirely static.
+
+    build.py already prefers a file in images/products/ over the manifest
+    entry, so writing the files is the whole change — the manifest is left as
+    it is and keeps working as the fallback for anything that fails to
+    download here.
+
+    CI checks the repository out fresh for every run, so the directory starts
+    empty and cannot keep a cover whose product no longer has one.
+    """
+    target_dir = os.path.join(ROOT, 'images', 'products')
+    os.makedirs(target_dir, exist_ok=True)
+
+    saved = failed = 0
+    bytes_total = 0
+    for row in rows:
+        path = ((row.get('media') or {}).get('storage_path') or '')
+        slug = row.get('slug')
+        if not path or not slug:
+            continue
+        ext = os.path.splitext(path)[1].lower() or '.webp'
+        try:
+            with urllib.request.urlopen(public_url(path), timeout=60) as r:
+                data = r.read()
+            with open(os.path.join(target_dir, f'{slug}{ext}'), 'wb') as fh:
+                fh.write(data)
+            saved += 1
+            bytes_total += len(data)
+        except (urllib.error.URLError, OSError) as err:
+            # Not fatal: the manifest still carries the Supabase URL for this
+            # slug, so the sleeve shows — just served from there, as before.
+            print(f'  omot nije preuzet ({slug}): {err}')
+            failed += 1
+
+    print(f'[content] omoti preuzeti: {saved} ({bytes_total // 1024} kB)'
+          + (f', nije uspelo {failed}' if failed else ''))
+    return saved
+
+
 def merge_products(media_urls):
     """Lay published product edits over data/products.json.
 
@@ -290,6 +336,7 @@ def pull():
         manifest[row['slug']] = {'url': public_url(m['storage_path']),
                                  'alt': m.get('alt') or ''}
     write_json(os.path.join(DATA, 'images.json'), manifest)
+    download_product_covers(imgs)
 
     # ---- product edits ----------------------------------------------------
     media_rows = api('media?select=id,storage_path,alt') or []

@@ -59,7 +59,21 @@ admin panel (browser)  ──write──▶  Supabase: draft
    `WHERE` clause, so a deletion offered to it cannot publish, and the button
    would sit on a count that never goes down.
 
-All four files are safe to run again — every statement is `create … if not exists`,
+6. **SQL Editor** → `supabase/migrations/0005_orders.sql`. This is what makes
+   ordering work at all. The website is static files on GitHub Pages, so it
+   has no server of its own to receive the checkout form; before this,
+   `submitOrder` wrote the order into the customer's own browser and told
+   them it had been received, which nobody at the shop ever saw.
+
+   It adds `public.orders` and `place_order()`. The visitor is the `anon`
+   role, and it gets exactly one `execute` grant and no privilege on the table
+   — it can leave an order and cannot read, change or even see one.
+
+   Until it is run the checkout refuses honestly: the customer is told the
+   order did not reach the shop and is given the phone number, the cart is
+   kept, and no receipt is printed. Nothing silently disappears.
+
+All five files are safe to run again — every statement is `create … if not exists`,
 `create or replace`, `drop … if exists` or `on conflict do update`. If you ran
 an earlier copy of `0001_cms.sql`, re-run it: the first version left the table
 privileges to the project defaults, and on a project that does not apply them

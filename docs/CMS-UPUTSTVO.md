@@ -193,6 +193,50 @@ stoji prazno mesto sa imenom izvođača.
 
 ---
 
+## Porudžbine
+
+Narudžbenice sa sajta stižu u **Porudžbine**, u grupi *Prodaja*. Kada ima
+novih, pored te stavke stoji tačkica.
+
+**Ovde se ništa ne objavljuje.** Porudžbina nije sadržaj sajta — stigla je
+sama i vidite je odmah. Dugme Objavi na nju nema nikakav uticaj i ne broji je.
+
+### Šta vidite
+
+U listi: broj narudžbenice, ime, datum, broj stavki, iznos i grad. Pretraga
+radi po broju, imenu, e-mailu, telefonu i gradu, a filter po statusu.
+
+**Otvori** pokazuje sve — kupca, stavke, iznos i dostavu. Pored su i **Pozovi**
+i **E-mail**, koji otvaraju telefon odnosno poštu sa već upisanim brojem
+narudžbenice.
+
+### Dva iznosa
+
+U delu *Iznos* stoje dva broja:
+
+| | |
+| --- | --- |
+| Zbir stavki (izračunat u bazi) | sabran od stavki, na serveru |
+| Iznos koji je poslao pregledač | ono što je stiglo sa sajta |
+
+Kod ispravne porudžbine su isti. Ako se razlikuju, panel to crveno javi —
+neko je dirao podatke na putu. Proverite cene pre nego što potvrdite.
+
+### Statusi
+
+Nova → Potvrđena → Poslata → Isporučena, ili Otkazana. Status je **samo za
+vas**: kupcu se ništa ne šalje automatski. Kada porudžbinu potvrdite ili
+otkažete, javite mu sami — telefonom ili e-mailom.
+
+Uz status ide i **interna beleška**, koju kupac ne vidi.
+
+### Plaćanje
+
+Online plaćanje karticom ne postoji, isto kao i do sada. Narudžbenica je
+zahtev koji vi potvrđujete, a plaćanje i isporuka idu preko Post Express-a.
+
+---
+
 ## Vraćanje stare verzije
 
 **Istorija i vraćanje** čuva svaku prethodnu objavu.

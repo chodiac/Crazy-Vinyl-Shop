@@ -11,6 +11,9 @@ import { renderProductsView } from './products.js';
 import {
   renderCatalogView, pendingCount, preloadEdits, publishPending, onCatalogChange,
 } from './catalog.js';
+import {
+  renderOrdersView, preloadOrders, newOrderCount, onOrdersChange,
+} from './orders.js';
 import { openPreview } from './preview.js';
 import { $, $$, el, clear, toast, confirmDialog, dateTime } from './ui.js';
 
@@ -120,9 +123,14 @@ async function startPanel() {
     toast(`Sadržaj nije učitan: ${err.message}`, 'err');
     return;
   }
+  // Deliberately after the gate above and not awaited into it: a project
+  // where 0005_orders.sql has not been run yet has no orders table, and that
+  // must not keep the whole panel from opening.
+  preloadOrders();
   buildNav();
   store.onChange(syncChrome);
   onCatalogChange(syncChrome);
+  onOrdersChange(syncChrome);
   syncChrome();
   navigate(location.hash.slice(1) || 'pocetna');
 }
@@ -144,6 +152,9 @@ function buildNav() {
       }, g.nav));
     }
   }
+
+  nav.append(el('p', { class: 'sidenav__group', text: 'Prodaja' }));
+  nav.append(el('button', { class: 'sidenav__link', type: 'button', dataset: { route: 'porudzbine' }, onclick: () => navigate('porudzbine') }, 'Porudžbine'));
 
   nav.append(el('p', { class: 'sidenav__group', text: 'Katalog' }));
   nav.append(el('button', { class: 'sidenav__link', type: 'button', dataset: { route: 'proizvodi' }, onclick: () => navigate('proizvodi') }, 'Proizvodi'));
@@ -168,13 +179,25 @@ function syncChrome() {
   $('#publishBtn').disabled = total === 0;
   $('#publishBtn').textContent = total ? `Objavi (${total})` : 'Objavljeno';
 
+  // Orders are deliberately absent from the counts above. They are not
+  // content: the site does not render them, publishing does not send them
+  // anywhere, and a shop with ten unread orders has nothing to publish. They
+  // get a dot of their own, meaning something new arrived.
+  const fresh = newOrderCount();
+
   $$('.sidenav__link').forEach((link) => {
     link.setAttribute('aria-current', String(link.dataset.route === route));
     const dot = link.querySelector('.sidenav__dot');
-    const flag = link.dataset.route === 'proizvodi'
-      ? prods > 0
-      : link.dataset.doc && ahead.has(link.dataset.doc);
-    if (flag && !dot) link.append(el('span', { class: 'sidenav__dot', title: 'Ima neobjavljenih izmena' }));
+    const orders = link.dataset.route === 'porudzbine';
+    const flag = orders ? fresh > 0
+      : link.dataset.route === 'proizvodi' ? prods > 0
+        : link.dataset.doc && ahead.has(link.dataset.doc);
+    if (flag && !dot) {
+      link.append(el('span', {
+        class: 'sidenav__dot',
+        title: orders ? `Novih narudžbenica: ${fresh}` : 'Ima neobjavljenih izmena',
+      }));
+    }
     if (!flag && dot) dot.remove();
   });
 }
@@ -187,6 +210,7 @@ function navigate(id) {
   view.scrollTo?.(0, 0);
   window.scrollTo(0, 0);
 
+  if (id === 'porudzbine') return void renderOrdersView(view).then(syncChrome);
   if (id === 'proizvodi') return void renderCatalogView(view).then(syncChrome);
   if (id === 'slike') return void renderMediaView(view);
   if (id === 'omoti') return void renderProductsView(view);
