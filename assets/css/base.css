@@ -70,6 +70,10 @@
   --grain-opacity: .5;
   --grain-blend: overlay;
 
+  /* ---- the counter: the hero's own ground, dark in both themes ---- */
+  --deck-ink: #0b0b0f;
+  --deck-fg: #f6f2ea;
+
   /* ---- the room: the ground every section stands in (see .room) ---- */
   --room-top: #16161b;
   --room-mid: #0e0e10;

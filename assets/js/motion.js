@@ -190,8 +190,11 @@ export function initHeroTransition() {
 
   // --disc-x counts in vw, --disc-s is a ratio, --ap is a percentage; all three
   // are plain numbers so the scrub only ever interpolates numbers.
-  // must match the CSS resting offset, or the disc jumps on load
-  const START_X = 22;
+  // must match the CSS resting offset, or the disc jumps on load.
+  // Pulled in from 22 when the record shrank: the old offset was sized for a
+  // disc wider than the screen, where sliding it right only hid more of
+  // something there was too much of anyway.
+  const START_X = 13;
 
   // --disc-x and --disc-s are set on the stage, not the disc: the disc and
   // the veil both read them, and a custom property only travels downwards.
@@ -216,7 +219,7 @@ export function initHeroTransition() {
   });
 
   // 1 — the record slides to centre and grows: we move toward the label
-  tl.to(stage, { '--disc-x': 0, '--disc-s': 1.55, duration: 0.5 }, 0)
+  tl.to(stage, { '--disc-x': 0, '--disc-s': 2.7, duration: 0.5 }, 0)
     // 2 — the wordmark lifts out of frame
     // autoAlpha, not opacity: at 0 it also sets visibility:hidden, which is
     // what stops the faded hero copy from intercepting clicks on the crate
@@ -224,7 +227,11 @@ export function initHeroTransition() {
     .to(type, { yPercent: -36, autoAlpha: 0, duration: 0.4 }, 0)
     .to([rail, actions], { autoAlpha: 0, y: -24, duration: 0.3 }, 0)
     // 3 — keep pushing in until the centre label fills the frame
-    .to(stage, { '--disc-s': 4.4, duration: 0.26 }, 0.48)
+    // 4.4 when the record was min(126vh, 92vw). It is min(74vh, 53vw) now,
+    // about .58 of that, so the same apparent size at the end of the push
+    // needs 4.4 / .58 — otherwise the hole opens while the label is still a
+    // long way from filling the frame.
+    .to(stage, { '--disc-s': 7.6, duration: 0.26 }, 0.48)
     // 4 — the spindle hole opens through the stage onto the shop itself.
     // It ramps well past the radius that covers the screen (a square viewport,
     // the worst case, is clear at --ap 94) so the corners are gone by ~0.77

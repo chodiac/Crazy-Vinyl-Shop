@@ -98,7 +98,14 @@
   overflow: hidden;
   display: grid;
   isolation: isolate;
-  background: var(--ink);
+
+  /* The counter is dark whichever theme the visitor is in. A shop at the
+     till is not a sheet of cream paper, and the record sitting on it is
+     black in both themes anyway — on paper it had to be washed out from
+     under the type to stay readable, which is what made the first screen
+     look like a poster rather than a place. */
+  background: var(--deck-ink);
+  color: var(--deck-fg);
 
   /* Where the record's centre sits, as a share of the stage. One declaration,
      two consumers: .hero-disc positions itself by it and the hole aims at it.
@@ -118,7 +125,7 @@
      share that positions it. Scaling does not enter into it — the disc scales
      about its own centre, so the centre does not move. */
   --apr: calc(var(--ap, 0) * .75vmax);
-  --apx: calc(50% + var(--disc-x, 22) * 1vw);
+  --apx: calc(50% + var(--disc-x, 13) * 1vw);
   -webkit-mask-image:
     radial-gradient(circle var(--apr) at var(--apx) var(--disc-top), #0000 0 99%, #000 100%);
   mask-image:
@@ -162,99 +169,6 @@
   pointer-events: none;
 }
 
-/* The record is black in both themes. On paper that would swallow the dark
-   hero type, so the light theme washes the text column back to the ground.
-
-   Hero stacking, front to back: content 4 · wash 2 · record 1 · tube 0 */
-:root[data-theme='light'] .hero-stage::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(103deg,
-    var(--ink) 0 20%,
-    color-mix(in srgb, var(--ink) 72%, transparent) 38%,
-    transparent 58%);
-}
-
-@media (max-width: 860px) {
-  :root[data-theme='light'] .hero-stage::after {
-    background: linear-gradient(176deg,
-      var(--ink) 0 26%,
-      color-mix(in srgb, var(--ink) 70%, transparent) 46%,
-      transparent 66%);
-  }
-}
-
-/* ==========================================================================
-   HERO — analogue static
-   A dead channel behind the record. The canvas is 160x96 and stretched, so the
-   snow is chunky the way broadcast noise actually is, and costs nothing.
-   ========================================================================== */
-
-/* Plain alpha, no blend mode. `multiply` vanishes against the black record and
-   `screen` vanishes against paper — the hero has both, so the snow is simply
-   composited over whatever is beneath it.
-
-   It sits at the very back: the dead channel is what the record is playing in
-   front of, not a filter laid over it. */
-.tv {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  pointer-events: none;
-  opacity: .085;
-}
-
-:root[data-theme='light'] .tv { opacity: .07; }
-
-/* shadow mask lines — static, they are the tube, not the signal */
-.tv-lines {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: .3;
-  background: repeating-linear-gradient(to bottom,
-    rgba(0, 0, 0, .14) 0 1px,
-    transparent 1px 3px);
-}
-
-/* the vertical hold never quite holding */
-.tv-roll {
-  position: absolute;
-  inset: -20% 0 auto;
-  z-index: 0;
-  height: 22%;
-  pointer-events: none;
-  opacity: .32;
-  background: linear-gradient(to bottom,
-    transparent,
-    rgba(243, 243, 243, .05) 38%,
-    rgba(243, 243, 243, .07) 52%,
-    transparent);
-  animation: tv-roll 9s linear infinite;
-}
-
-:root[data-theme='light'] .tv-roll {
-  background: linear-gradient(to bottom,
-    transparent,
-    rgba(23, 20, 14, .05) 38%,
-    rgba(23, 20, 14, .07) 52%,
-    transparent);
-}
-
-@keyframes tv-roll {
-  from { transform: translateY(0); }
-  to { transform: translateY(600%); }
-}
-
-:root.rm .tv-roll { animation: none; opacity: 0; }
-
 /* Above the record and above the tube: nothing may sit over the wordmark. */
 .hero-inner {
   position: relative;
@@ -264,7 +178,10 @@
   margin-inline: auto;
   padding: calc(var(--header-h) + clamp(1rem, .5rem + 2vw, 2.5rem)) var(--gut) clamp(1.5rem, 1rem + 2vw, 3rem);
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  /* rail · wordmark · now playing · buttons. The now-playing block takes the
+     flexible row, so the left column fills the counter instead of leaving a
+     hole in the middle of it. */
+  grid-template-rows: auto auto 1fr auto;
   gap: clamp(1rem, .5rem + 1.5vw, 2rem);
   align-content: space-between;
 }
@@ -294,7 +211,7 @@
 
 /* --- the wordmark stack --- */
 
-.hero-type { position: relative; z-index: 2; align-self: center; }
+.hero-type { position: relative; z-index: 2; align-self: end; }
 
 /* Tied to height as well as width so three lines always clear the fold. */
 .hero-word {
@@ -386,10 +303,10 @@
   z-index: 1;
   top: var(--disc-top, 50%);
   left: 50%;
-  width: min(126vh, 92vw);
+  width: min(74vh, 53vw);
   /* --disc-x is a unitless number of vw and --disc-s a plain ratio, so the
      scroll timeline only ever interpolates numbers */
-  translate: calc(-50% + var(--disc-x, 22) * 1vw) -50%;
+  translate: calc(-50% + var(--disc-x, 13) * 1vw) -50%;
   scale: var(--disc-s, 1);
   will-change: translate, scale;
   pointer-events: none;
@@ -401,8 +318,10 @@
   .hero-stage { --disc-top: 70%; }
 
   .hero-disc {
-    width: min(96vh, 100vw);
-    translate: calc(-50% + var(--disc-x, 22) * 1vw) -50%;
+    /* Smaller than the screen on a phone too, for the same reason as on a
+       desktop: it is a record on the counter, not the counter. */
+    width: min(62vh, 78vw);
+    translate: calc(-50% + var(--disc-x, 13) * 1vw) -50%;
     opacity: .92;
   }
 
@@ -1568,3 +1487,195 @@
 .is-bf .btn--ghost:hover { border-color: var(--terra); color: var(--terra); }
 
 .is-bf .footer { background: var(--bf-ink); border-top-color: rgba(246, 242, 234, .12); }
+
+/* ==========================================================================
+   HERO — the counter
+   A record on the deck rather than a record used as wallpaper. At rest it
+   was min(126vh, 92vw), wider than the screen, which is why it read as a
+   background; it is a little over half that now, and the scroll grows it by
+   the same amount it used to, so the label still fills the frame before the
+   hole opens.
+   ========================================================================== */
+
+/* The deck surface: one pool of light from the left, and the shadow the
+   record casts on it. No canvas, no scan lines, nothing per-frame. */
+.deck {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(72% 90% at 14% 8%, rgba(223, 111, 81, .22) 0%, transparent 58%),
+    radial-gradient(58% 70% at 78% 62%, rgba(251, 176, 64, .1) 0%, transparent 66%),
+    linear-gradient(to bottom, #15151b 0%, #0b0b0f 58%, #07070a 100%);
+}
+
+/* the edge of the plinth, catching the light */
+.deck::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .55));
+  border-top: 1px solid rgba(246, 242, 234, .07);
+}
+
+/* ---- the tonearm ----
+   Drawn, not imported: a pivot at the top right and an arm resting across
+   the record, which is the one line that tells you the thing is playing
+   rather than floating. It rides inside .hero-disc so it scales and travels
+   with the record and never drifts off it. */
+.tonearm {
+  position: absolute;
+  z-index: 3;
+  top: 4%;
+  right: -3%;
+  width: 46%;
+  height: 46%;
+  pointer-events: none;
+}
+
+/* the pivot */
+.tonearm::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 6%;
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #d8d2c6, #6e6a62);
+  box-shadow: 0 .4em 1.2em rgba(0, 0, 0, .55);
+}
+
+/* the arm, dropping across the record to the headshell */
+.tonearm i {
+  position: absolute;
+  top: 7%;
+  right: 11%;
+  width: 78%;
+  height: 2.5%;
+  min-height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #e6e1d6, #8e8a81 60%, #4a4740);
+  box-shadow: 0 .5em 1.4em rgba(0, 0, 0, .5);
+  transform-origin: 100% 50%;
+  rotate: 26deg;
+}
+
+/* the headshell */
+.tonearm i::after {
+  content: '';
+  position: absolute;
+  left: -2%;
+  top: -180%;
+  width: 11%;
+  height: 440%;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #cfc9bd, #6b6760);
+  rotate: -8deg;
+}
+
+:root.rm .tonearm { display: none; }
+
+/* ---- now playing ----
+   Real stock, cycled by home.js. The label is set small and spaced so the
+   title itself is what you read. */
+.now {
+  display: block;
+  align-self: center;
+  justify-self: start;
+  pointer-events: auto;
+  text-decoration: none;
+  max-width: 46ch;
+  padding: clamp(1rem, .7rem + 1.2vw, 1.6rem) 0 0;
+  border-top: 1px solid rgba(246, 242, 234, .16);
+}
+
+.now__label {
+  display: block;
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--terra);
+  margin: 0 0 .5rem;
+}
+
+.now:hover .now__artist { color: var(--terra); }
+.now:focus-visible { outline: 2px solid var(--terra); outline-offset: 6px; }
+
+.now__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .7rem;
+  margin: 0;
+  min-height: 1.6em;
+  transition: opacity .45s var(--ease);
+}
+
+.now.is-turning .now__line { opacity: 0; }
+
+.now__artist {
+  font-variation-settings: 'wdth' 88, 'wght' 850;
+  font-size: var(--step-2);
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  color: var(--deck-fg);
+}
+
+.now__title {
+  font-size: var(--step-0);
+  color: rgba(246, 242, 234, .76);
+}
+
+.now__meta {
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .12em;
+  color: rgba(246, 242, 234, .5);
+}
+
+/* The hero's own copy sits on the dark counter in both themes, so it stops
+   taking its colour from the page theme. */
+.hero-stage .hero-rail,
+.hero-stage .hero-lede { color: rgba(246, 242, 234, .72); }
+.hero-stage .hero-rail b { color: var(--deck-fg); }
+.hero-stage .hero-scroll { color: rgba(246, 242, 234, .6); }
+
+@media (max-width: 860px) {
+  .tonearm { display: none; }  /* at this size it is a smudge, not an arm */
+  .now { max-width: none; }
+
+  /* On a phone the column and the record share the lower half of the screen,
+     and a title set over a spinning label is unreadable. This sinks the
+     record away under the copy — the same job the light theme's wash used to
+     do, now needed on one axis instead of two. */
+  .hero-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(to bottom,
+      transparent 0 34%,
+      color-mix(in srgb, var(--deck-ink) 74%, transparent) 54%,
+      var(--deck-ink) 76%);
+  }
+}
+
+/* The hero's secondary button sits on the dark counter now, so it takes its
+   contrast from there instead of from the page theme — on a light page it
+   was dark-on-dark and all but gone. */
+.hero-actions .btn--ghost {
+  color: var(--deck-fg);
+  border-color: rgba(246, 242, 234, .38);
+}
+
+.hero-actions .btn--ghost:hover {
+  color: var(--terra);
+  border-color: var(--terra);
+  background: transparent;
+}

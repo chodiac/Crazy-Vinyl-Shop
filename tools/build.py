@@ -337,9 +337,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
     return f'''<section class="hero-rig" id="heroRig">
   <div class="hero-stage">
-    <canvas class="tv" id="tvStatic" aria-hidden="true"></canvas>
-    <div class="tv-lines" aria-hidden="true"></div>
-    <div class="tv-roll" aria-hidden="true"></div>
+    <div class="deck" aria-hidden="true"></div>
     <div class="hero-inner">
       <p class="hero-rail">
         <span>{e(store['street'])}</span>
@@ -352,6 +350,19 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
       </div>
 
+      <!-- What is on the deck right now. Filled by home.js from the shop's
+           own stock, so the first screen carries real titles instead of a
+           slogan, and something is moving the moment the page opens. The
+           markup holds one title already so it is never empty before the
+           script runs, and never empty with no script at all. -->
+      <a class="now" id="nowPlaying" href="/proizvod/{e(products[0]['slug'])}/">
+        <span class="now__label">Sada na gramofonu</span>
+        <span class="now__line">
+          <span class="now__artist">{e(products[0].get('artist') or 'Crazy Vinyl Shop')}</span>
+          <span class="now__title">{e(products[0].get('title') or 'iz radnje')}</span>
+        </span>
+      </a>
+
       <div class="hero-actions">
         <a class="btn" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
         <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
@@ -361,6 +372,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
     <div class="hero-disc" id="heroDisc">
       {vinyl(label='CVS', speed=1)}
+      <span class="tonearm" aria-hidden="true"><i></i></span>
     </div>
 
   </div>

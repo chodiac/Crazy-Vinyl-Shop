@@ -12,20 +12,79 @@ import {
 import { $, esc, renderGrid, buildMarquee, artworkMarkup, vinylMarkup, mountArtwork } from './ui.js';
 import { initMotion, initHeroTransition } from './motion.js';
 import { url } from './paths.js';
-import { initTvStatic } from './tv.js';
 
 const SELECTED_COUNT = 3;
 const NEW_COUNT = 8;
 
+/**
+ * Cycles the record on the deck through titles actually in stock.
+ *
+ * The first screen used to carry a tagline and nothing else, which is a lot
+ * of empty counter for a shop with 1,682 records on it. This puts real ones
+ * there, and gives the page something moving the moment it opens.
+ *
+ * It costs one timer. It stops when the tab is hidden and when the hero has
+ * scrolled away, because a timer rewriting text behind a scrolled page is
+ * work nobody asked for — and on a slow phone that is the kind of work that
+ * shows.
+ */
+function initNowPlaying(products) {
+  const host = $('#nowPlaying');
+  if (!host) return;
+
+  const line = $('.now__line', host);
+  const pool = products.filter((p) => p.available && (p.artist || p.title));
+  if (!line || pool.length < 2) return;
+
+  // Start somewhere different on each visit, so the shop does not always
+  // open on the same record.
+  let i = Math.floor(Math.random() * pool.length);
+  let timer = null;
+
+  const paint = (p) => {
+    const bits = [p.format, p.year].filter(Boolean).join(' · ');
+    line.innerHTML = `<span class="now__artist">${esc(p.artist || 'Crazy Vinyl Shop')}</span>`
+      + `<span class="now__title">${esc(p.title || p.slug)}</span>`
+      + (bits ? `<span class="now__meta">${esc(bits)}</span>` : '');
+    host.setAttribute('href', p.href);
+  };
+
+  const turn = () => {
+    i = (i + 1) % pool.length;
+    // Fade out, swap at the bottom of the fade, fade back. The class drives
+    // one opacity transition in CSS; nothing is animated from here.
+    host.classList.add('is-turning');
+    setTimeout(() => {
+      paint(pool[i]);
+      host.classList.remove('is-turning');
+    }, 450);
+  };
+
+  const start = () => { if (!timer) timer = setInterval(turn, 4200); };
+  const stop = () => { clearInterval(timer); timer = null; };
+
+  paint(pool[i]);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()),
+      { rootMargin: '0px' }).observe(host);
+  } else {
+    start();
+  }
+}
+
 export async function initHome() {
   initHeroTransition();
-  initTvStatic(document.getElementById('tvStatic'));
 
   // The label — logo included — is a child of .vinyl__spin, so the rotation
   // engine already turns it with the record at scroll velocity. Do not add a
   // second tween here; it would spin the logo out of step with the disc.
 
   const products = await loadProducts();
+  initNowPlaying(products);
 
   /* ---- novo u ponudi: real newest titles ---- */
   const newIn = $('#newIn');
