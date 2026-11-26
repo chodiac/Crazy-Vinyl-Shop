@@ -75,7 +75,8 @@ export async function initHome() {
       const tax = taxonomyLine(p);
       return `
         <article class="selected__item fade-up">
-          <div class="selected__art">
+          <a class="selected__art" href="${esc(p.href)}"
+             aria-label="${esc([p.artist, p.title].filter(Boolean).join(' — ') || p.slug)}">
             <div class="selected__disc vinyl" aria-hidden="true">
               <div class="vinyl__spin" data-spin data-speed="${(0.5 + i * 0.25).toFixed(2)}">
                 <div class="vinyl__label"><span class="vinyl__labeltype">${esc((p.artist || 'CVS').slice(0, 3).toUpperCase())}</span></div>
@@ -83,11 +84,11 @@ export async function initHome() {
               <span class="vinyl__hole"></span>
             </div>
             ${artworkMarkup(p, { tag: `IZBOR / ${String(i + 1).padStart(2, '0')}` })}
-          </div>
+          </a>
           <div>
             <p class="selected__n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</p>
-            ${p.artist ? `<h3 class="selected__artist">${esc(p.artist)}</h3>` : ''}
-            <p class="selected__title">${esc(p.title || p.slug)}</p>
+            ${p.artist ? `<h3 class="selected__artist"><a href="${esc(p.href)}">${esc(p.artist)}</a></h3>` : ''}
+            <p class="selected__title"><a href="${esc(p.href)}">${esc(p.title || p.slug)}</a></p>
             ${tax ? `<p class="selected__tax">${tax.split(' · ').map((t) => `<span>${esc(t)}</span>`).join('')}${p.country ? `<span>${esc(p.country)}</span>` : ''}</p>` : ''}
             <div class="selected__row">
               <span class="sticker">${formatPrice(effectivePrice(p))}</span>

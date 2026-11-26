@@ -234,22 +234,7 @@ export function initHeroTransition() {
     .to(stage, { '--ap': 9, duration: 0.12 }, 0.50)
     .to(stage, { '--ap': 190, duration: 0.26 }, 0.62)
     // the record fades out behind the fully open hole
-    .to(disc, { opacity: 0, duration: 0.08 }, 0.74);
-
-  // 5 — the crate in the section below rises to meet us while the hero is
-  // still pinned over it, so by the time the hole opens the shop is already
-  // coming up rather than waiting flat. Nearer ranks travel further, which is
-  // the whole of parallax: three animated numbers for a hundred and fifty
-  // sleeves, because each rank composes its own transform in CSS from --px.
-  //
-  // Queried from the document, not the rig: the wall stands in the landing
-  // section, which the rig only lies on top of.
-  for (const rank of $$('.stacks__rank')) {
-    const rate = parseFloat(rank.dataset.parallax) || 0.3;
-    tl.fromTo(rank, { '--px': 26 * rate }, { '--px': 0, duration: 0.74 }, 0);
-  }
-
-  tl
+    .to(disc, { opacity: 0, duration: 0.08 }, 0.74)
     // A timeline's duration is wherever its last child ends, and the scrub maps
     // the whole scroll across that duration. Ending at 0.88 therefore stretched
     // every position above by 1/0.88 — the hole finished at the very bottom of

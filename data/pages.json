@@ -41,24 +41,25 @@
     "emptyHintCtaHref": "/ploce/"
   },
   "sale": {
-    "seoTitle": "Rasprodaja | Crazy Vinyl Shop",
-    "seoDescription": "Naslovi na sniženju u Crazy Vinyl Shop-u.",
-    "titleLine1": "Sale",
+    "seoTitle": "Black Friday rasprodaja | Crazy Vinyl Shop",
+    "seoDescription": "Black Friday u Crazy Vinyl Shop-u — sniženi naslovi iz radnje.",
+    "titleLine1": "Black Friday",
     "titleLine2": "Rasprodaja",
-    "lede": "Sniženi naslovi iz radnje. Prikazuju se samo cene koje stoje u katalogu.",
+    "lede": "Crni petak u radnji. Sniženi naslovi se pojavljuju ovde čim cene budu spuštene — prikazuje se samo ono što stoji u katalogu.",
     "marquee": [
-      "SALE",
-      "RASPRODAJA",
-      "LIMITED",
+      "BLACK FRIDAY",
+      "CRNI PETAK",
       "SNIŽENO",
+      "LIMITED",
       "LAST COPY"
     ],
-    "emptyTitle": "Trenutno nema aktivne rasprodaje",
-    "emptyBody": "Nijedan naslov nije na sniženju. Kada radnja spusti cene, naslovi se automatski pojavljuju ovde.",
+    "emptyTitle": "Cene još nisu spuštene",
+    "emptyBody": "Naslovi se pojavljuju ovde čim radnja spusti cene. Do tada pogledajte ceo katalog.",
     "emptyPrimaryLabel": "Pogledaj ploče",
     "emptyPrimaryHref": "/ploce/",
     "emptySecondaryLabel": "Ceo katalog",
-    "emptySecondaryHref": "/proizvodi/"
+    "emptySecondaryHref": "/proizvodi/",
+    "blackFriday": true
   },
   "contact": {
     "seoTitle": "Kontakt & Tattoo | Crazy Vinyl Shop",
