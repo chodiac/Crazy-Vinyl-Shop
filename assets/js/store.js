@@ -93,9 +93,50 @@ export function displayName(p) {
   return [p.artist, p.title].filter(Boolean).join(' – ') || p.slug;
 }
 
-/** Metadata line for a card: FORMAT · GENRE · YEAR, empties dropped. */
+/* --------------------------------------------------------------------------
+   taxonomy — one box, several values
+
+   The CMS gives genre and format a single text box each, and the shop fills
+   them the way a record sleeve reads: "Death Metal, Groove Metal", or
+   "LP, Album, Reissue, Remastered, 180g". So one box really holds a list, and
+   a facet built from the raw string counts each *combination* once instead of
+   each value — 178 genre rows for 220 records, which is a filter nobody can
+   use. Everything below splits on the comma, and it is the only place that
+   knows how: build.py mirrors these three rules and nothing else should.
+   -------------------------------------------------------------------------- */
+
+export const splitTags = (v) => String(v ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+
+/** Every genre on a title, in the order it was typed. */
+export const genreList = (p) => splitTags(p.genre);
+
+/**
+ * In a format field the first value is the record itself — LP, 2xLP, 12",
+ * Box Set — and everything after it describes the pressing. They are not the
+ * same kind of thing: "Remastered" is no more a format than "Gatefold" is, so
+ * listing either under Format would be wrong. The carrier stays Format and
+ * the rest becomes Izdanje, which is what people filter on anyway (180g,
+ * Colored Vinyl, Limited Edition).
+ */
+export const formatName = (p) => splitTags(p.format)[0] || '';
+export const editionList = (p) => splitTags(p.format).slice(1);
+
+/** The values a product contributes to one facet. Always an array. */
+export function facetValues(p, key) {
+  switch (key) {
+    case 'genre': return genreList(p);
+    case 'format': { const f = formatName(p); return f ? [f] : []; }
+    case 'edition': return editionList(p);
+    case 'year': return p.year ? [String(p.year)] : [];
+    default: return p[key] ? [p[key]] : [];
+  }
+}
+
+/** Metadata line for a card: FORMAT · GENRE · YEAR, empties dropped.
+    The lead genre only — the full list belongs on the product page, not
+    wrapped across three lines under a thumbnail. */
 export function taxonomyLine(p) {
-  return [p.format, p.genre, p.year].filter(Boolean).join(' · ');
+  return [formatName(p), genreList(p)[0], p.year].filter(Boolean).join(' · ');
 }
 
 /* --------------------------------------------------------------------------
@@ -127,8 +168,14 @@ export function findBySlug(products, slug) {
 /** Same genre first, then same format; used for "more from the crate". */
 export function related(products, product, limit = 8) {
   const pool = products.filter((p) => p.slug !== product.slug);
-  const score = (p) => (p.genre && p.genre === product.genre ? 2 : 0)
-    + (p.format && p.format === product.format ? 1 : 0)
+  // Genres overlap by degree now that each title carries several: two records
+  // sharing Death Metal and Groove Metal belong together more than two that
+  // share only Rock. Comparing the raw strings asked for an exact match on
+  // the whole list, which almost nothing has.
+  const mine = new Set(genreList(product));
+  const carrier = formatName(product);
+  const score = (p) => Math.min(2, genreList(p).filter((g) => mine.has(g)).length)
+    + (carrier && formatName(p) === carrier ? 1 : 0)
     + (p.available ? 0.5 : 0);
   return pool
     .map((p) => [score(p), p])
@@ -183,7 +230,10 @@ export function searchProducts(products, query, limit = 40) {
    facets — every filter value is derived from the data, never hardcoded
    -------------------------------------------------------------------------- */
 
-export const FACET_KEYS = ['category', 'genre', 'format', 'year', 'country', 'condition', 'origin', 'availability'];
+export const FACET_KEYS = ['category', 'genre', 'format', 'edition', 'year', 'country', 'condition', 'origin', 'availability'];
+
+/** Every facet but availability, which is computed rather than read. */
+const VALUE_FACETS = FACET_KEYS.filter((k) => k !== 'availability');
 
 const AVAILABILITY = {
   available: (p) => p.available,
@@ -197,12 +247,11 @@ export function buildFacets(products) {
   for (const key of FACET_KEYS) facets[key] = new Map();
 
   for (const p of products) {
-    for (const key of ['category', 'genre', 'format', 'country', 'condition', 'origin']) {
-      const v = p[key];
-      if (!v) continue;
-      facets[key].set(v, (facets[key].get(v) || 0) + 1);
+    for (const key of VALUE_FACETS) {
+      for (const v of facetValues(p, key)) {
+        facets[key].set(v, (facets[key].get(v) || 0) + 1);
+      }
     }
-    if (p.year) facets.year.set(String(p.year), (facets.year.get(String(p.year)) || 0) + 1);
     for (const [k, test] of Object.entries(AVAILABILITY)) {
       if (test(p)) facets.availability.set(k, (facets.availability.get(k) || 0) + 1);
     }
@@ -229,11 +278,12 @@ export function applyFilters(products, state) {
   const terms = q.length >= 2 ? q.split(/\s+/) : null;
 
   return products.filter((p) => {
-    for (const key of ['category', 'genre', 'format', 'country', 'condition', 'origin']) {
+    // OR inside a group: a title tagged "Death Metal, Groove Metal" answers
+    // to either one.
+    for (const key of VALUE_FACETS) {
       const set = state[key];
-      if (set && set.size && !set.has(p[key])) return false;
+      if (set && set.size && !facetValues(p, key).some((v) => set.has(v))) return false;
     }
-    if (state.year && state.year.size && !state.year.has(String(p.year))) return false;
 
     if (state.availability && state.availability.size) {
       let ok = false;
@@ -294,6 +344,7 @@ export const FACET_LABELS = {
   category: 'Kategorija',
   genre: 'Žanr',
   format: 'Format',
+  edition: 'Izdanje',
   year: 'Godina',
   country: 'Zemlja',
   condition: 'Stanje',

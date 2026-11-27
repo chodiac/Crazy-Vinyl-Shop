@@ -20,6 +20,16 @@ import re
 import sys
 from collections import Counter
 
+# The summary at the end prints category labels — "Ploče", "Šolje". On a
+# Windows console that is cp1252, which has no č, so the build finished its
+# work and then died in a print with a non-zero exit. Loud, and it looks like
+# the build failed when nothing is wrong with it.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding='utf-8', errors='replace')
+    except (AttributeError, ValueError):  # already wrapped, or not a tty
+        pass
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from template import (  # noqa: E402
     e, page, vinyl, marquee, eyebrow, crumbs, cms, set_logos, set_asset_version,
@@ -183,8 +193,39 @@ def eff_price(p):
     return p.get('price')
 
 
+def split_tags(v):
+    """One CMS text box, several values.
+
+    Genre and format each get a single box in the panel, and the shop fills
+    them the way a sleeve reads: "Death Metal, Groove Metal", or "LP, Album,
+    Reissue, Remastered, 180g". Treating that as one opaque value gave the
+    catalogue 178 genre filters for 220 records. These three helpers mirror
+    assets/js/store.js exactly — change one, change both.
+    """
+    return [t.strip() for t in str(v or '').split(',') if t.strip()]
+
+
+def genre_list(p):
+    return split_tags(p.get('genre'))
+
+
+def format_name(p):
+    """The first value is the record itself: LP, 2xLP, 12", Box Set."""
+    tags = split_tags(p.get('format'))
+    return tags[0] if tags else ''
+
+
+def edition_list(p):
+    """Everything after it describes the pressing, not the format."""
+    return split_tags(p.get('format'))[1:]
+
+
 def tax_line(p):
-    return ' · '.join(str(x) for x in (p.get('format'), p.get('genre'), p.get('year')) if x)
+    """FORMAT · GENRE · YEAR for a card — the lead genre only, so the line
+    stays one line under a thumbnail."""
+    genres = genre_list(p)
+    bits = (format_name(p), genres[0] if genres else '', p.get('year'))
+    return ' · '.join(str(x) for x in bits if x)
 
 
 def display_name(p):
@@ -569,8 +610,9 @@ def product_body(p, site, by_slug=None):
     price = eff_price(p)
 
     specs = [
-        ('Format', p.get('format')),
-        ('Žanr', p.get('genre')),
+        ('Format', format_name(p)),
+        ('Izdanje', ', '.join(edition_list(p))),
+        ('Žanr', ' · '.join(genre_list(p))),
         ('Godina', p.get('year')),
         ('Izdavač', p.get('label')),
         ('Zemlja', p.get('country')),
@@ -1114,7 +1156,7 @@ def main():
     products = [p for p in products if not p.get('hidden')]
 
     counts = Counter(p['category'] for p in products)
-    genre_counts = Counter(p['genre'] for p in products if p.get('genre'))
+    genre_counts = Counter(g for p in products for g in genre_list(p))
     top_genres = [g for g, _ in genre_counts.most_common(6)]
 
     # ---- compact listing index -------------------------------------------
@@ -1255,7 +1297,8 @@ def main():
 
     for p in by_slug.values():
         label = display_name(p)
-        desc_bits = [x for x in (p.get('format'), p.get('genre'), p.get('year'), p.get('country')) if x]
+        desc_bits = [x for x in (format_name(p), ' · '.join(genre_list(p)),
+                                 p.get('year'), p.get('country')) if x]
         desc = f'{label} — {", ".join(str(x) for x in desc_bits)}. {price_txt(eff_price(p))}.'
         if not p['available']:
             desc += ' Rasprodato.'

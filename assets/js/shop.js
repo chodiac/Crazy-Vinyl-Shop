@@ -9,6 +9,7 @@
 import {
   loadProducts, buildFacets, applyFilters, sortProducts, priceBounds,
   FACET_KEYS, FACET_LABELS, facetValueLabel, SORTS, formatNumber, isOnSale,
+  facetValues,
 } from './store.js';
 import { $, $$, esc, renderGrid, createOverlay, toast } from './ui.js';
 import { initMotion, refreshMotion } from './motion.js';
@@ -17,7 +18,7 @@ const PAGE = 48;
 
 /** Facet key → query-string name. `availability` reads better as `status`. */
 const PARAM = {
-  category: 'cat', genre: 'genre', format: 'format', year: 'year',
+  category: 'cat', genre: 'genre', format: 'format', edition: 'izdanje', year: 'year',
   country: 'country', condition: 'condition', origin: 'origin', availability: 'status',
 };
 
@@ -126,8 +127,9 @@ export async function initShop() {
         else map.set('sold', (map.get('sold') || 0) + 1);
         if (isOnSale(p)) map.set('sale', (map.get('sale') || 0) + 1);
       } else {
-        const v = key === 'year' ? (p.year ? String(p.year) : '') : p[key];
-        if (v) map.set(v, (map.get(v) || 0) + 1);
+        // facetValues, not p[key]: genre and format each hold a list, and a
+        // count read off the raw string would not match the options shown.
+        for (const v of facetValues(p, key)) map.set(v, (map.get(v) || 0) + 1);
       }
     }
     return map;
@@ -138,6 +140,17 @@ export async function initShop() {
     if (key === 'availability') {
       const order = ['available', 'sold', 'sale'];
       return values.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    }
+    // Genre and edition are long and flat — 157 genres across 220 records,
+    // most of them on a single title. Alphabetical put Acid Rock and Acoustic
+    // at the top of an open group and buried Heavy Metal, which is what the
+    // shop is mostly made of. Commonest first; alphabetical settles ties, so
+    // the order is still stable. Country and the rest stay alphabetical:
+    // there you are looking for one you already have in mind.
+    if (key === 'genre' || key === 'edition') {
+      const n = scopeFacets[key];
+      return values.sort((a, b) => (n.get(b) || 0) - (n.get(a) || 0)
+        || a.localeCompare(b, 'sr-RS'));
     }
     return values.sort((a, b) => a.localeCompare(b, 'sr-RS'));
   }
