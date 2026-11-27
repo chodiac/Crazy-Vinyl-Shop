@@ -229,12 +229,22 @@ export async function mountArtwork(root = document) {
     img.src = /^https?:\/\//.test(entry.url) ? entry.url
       : (entry.url ? url(entry.url.replace(/^\//, '')) : imageUrl(slug));
     img.alt = entry.alt || slot.dataset.artAlt || '';
-    img.loading = 'lazy';
+    // No loading="lazy" here. This image is built detached and only enters the
+    // document once it has loaded — and a lazy image that is not in the
+    // document has no box to scroll into view, so the browser defers the fetch
+    // forever and the cover never arrives. Measured on the live site: 12 slots
+    // injected, zero network requests. The observer above is the deferral, and
+    // its 300px margin is the better one anyway.
     img.decoding = 'async';
-    img.addEventListener('load', () => {
+    const swap = () => {
+      if (slot.contains(img)) return;
       slot.querySelector('.ph')?.remove();
       slot.prepend(img);
-    }, { once: true });
+    };
+    img.addEventListener('load', swap, { once: true });
+    // A cover already in the cache can report itself complete before the
+    // listener is attached, in which case no event is coming.
+    if (img.complete && img.naturalWidth) swap();
   }
 
   slots.forEach((slot) => { if (io) io.observe(slot); else inject(slot); });
