@@ -9,7 +9,7 @@ import {
   loadProducts, newest, isOnSale, formatPrice, effectivePrice,
   taxonomyLine, buildFacets,
 } from './store.js';
-import { $, esc, renderGrid, buildMarquee, artworkMarkup, vinylMarkup, mountArtwork } from './ui.js';
+import { $, $$, esc, renderGrid, buildMarquee, artworkMarkup, vinylMarkup, mountArtwork } from './ui.js';
 import { initMotion, initHeroTransition } from './motion.js';
 import { url } from './paths.js';
 
@@ -33,6 +33,7 @@ function initNowPlaying(products) {
   if (!host) return;
 
   const line = $('.now__line', host);
+  const play = $('#nowPlay', host);
   const pool = products.filter((p) => p.available && (p.artist || p.title));
   if (!line || pool.length < 2) return;
 
@@ -40,19 +41,22 @@ function initNowPlaying(products) {
   // open on the same record.
   let i = Math.floor(Math.random() * pool.length);
   let timer = null;
+  let held = false;   // the visitor took the controls; stop flipping under them
 
   const paint = (p) => {
     const bits = [p.format, p.year].filter(Boolean).join(' · ');
     line.innerHTML = `<span class="now__artist">${esc(p.artist || 'Crazy Vinyl Shop')}</span>`
       + `<span class="now__title">${esc(p.title || p.slug)}</span>`
       + (bits ? `<span class="now__meta">${esc(bits)}</span>` : '');
-    host.setAttribute('href', p.href);
+    // Play is the only control that goes anywhere, so it is the only one
+    // whose destination has to keep step with what is on screen.
+    if (play) play.href = p.href;
   };
 
-  const turn = () => {
-    i = (i + 1) % pool.length;
-    // Fade out, swap at the bottom of the fade, fade back. The class drives
-    // one opacity transition in CSS; nothing is animated from here.
+  /** Move by n and fade through the swap. The class drives one opacity
+      transition in CSS; nothing is animated from here. */
+  const step = (n) => {
+    i = (i + n + pool.length) % pool.length;
     host.classList.add('is-turning');
     setTimeout(() => {
       paint(pool[i]);
@@ -60,8 +64,19 @@ function initNowPlaying(products) {
     }, 450);
   };
 
-  const start = () => { if (!timer) timer = setInterval(turn, 4200); };
+  const start = () => { if (!timer && !held) timer = setInterval(() => step(1), 4200); };
   const stop = () => { clearInterval(timer); timer = null; };
+
+  // Prev and next hand the deck over. Once they are touched the automatic
+  // flip stops for good: a list that keeps moving while somebody is stepping
+  // through it is a list that loses their place.
+  for (const btn of $$('[data-now]', host)) {
+    btn.addEventListener('click', () => {
+      held = true;
+      stop();
+      step(btn.dataset.now === 'prev' ? -1 : 1);
+    });
+  }
 
   paint(pool[i]);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

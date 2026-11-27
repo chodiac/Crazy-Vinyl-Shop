@@ -355,13 +355,25 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
            slogan, and something is moving the moment the page opens. The
            markup holds one title already so it is never empty before the
            script runs, and never empty with no script at all. -->
-      <a class="now" id="nowPlaying" href="/proizvod/{e(products[0]['slug'])}/">
-        <span class="now__label">Sada na gramofonu</span>
-        <span class="now__line">
+      <div class="now" id="nowPlaying">
+        <p class="now__label">Sada na gramofonu</p>
+        <p class="now__line">
           <span class="now__artist">{e(products[0].get('artist') or 'Crazy Vinyl Shop')}</span>
           <span class="now__title">{e(products[0].get('title') or 'iz radnje')}</span>
-        </span>
-      </a>
+        </p>
+        <div class="now__transport">
+          <button class="now__btn" type="button" data-now="prev" aria-label="Prethodna ploča">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3 6 8l7 5V3z"/><rect x="3" y="3" width="1.8" height="10" rx=".6"/></svg>
+          </button>
+          <a class="now__btn now__btn--play" id="nowPlay" href="/proizvod/{e(products[0]['slug'])}/">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l9 5-9 5V3z"/></svg>
+            <span class="now__btn-label">Otvori ploču</span>
+          </a>
+          <button class="now__btn" type="button" data-now="next" aria-label="Sledeća ploča">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l7 5-7 5V3z"/><rect x="11.2" y="3" width="1.8" height="10" rx=".6"/></svg>
+          </button>
+        </div>
+      </div>
 
       <div class="hero-actions">
         <a class="btn" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
@@ -372,7 +384,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
     <div class="hero-disc" id="heroDisc">
       {vinyl(label='CVS', speed=1)}
-      <span class="tonearm" aria-hidden="true"><i></i></span>
     </div>
 
   </div>

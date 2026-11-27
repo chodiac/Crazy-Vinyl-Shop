@@ -231,9 +231,15 @@
   line-height: 0;
 }
 
+/* Width-led, but capped by height as well. Sized on width alone, the drawn
+   lockup is 564px tall in a 1280x860 window and pushes the rest of the
+   column off the bottom of the screen — the text version has carried a 20vh
+   cap all along and the image never did. */
 .hero-word--img img {
   display: block;
-  width: min(44vw, 580px);
+  width: auto;
+  max-width: min(44vw, 580px);
+  max-height: 34svh;
   height: auto;
 }
 
@@ -241,7 +247,7 @@
    artwork, so they have to be kept apart: the lockup sits high under the rail
    and the record drops below it. */
 @media (max-width: 860px) {
-  .hero-word--img img { width: min(66vw, 380px); }
+  .hero-word--img img { max-width: min(66vw, 380px); max-height: 26svh; }
   .hero-type { align-self: start; padding-top: .5rem; }
 }
 
@@ -1520,74 +1526,13 @@
   border-top: 1px solid var(--deck-lip);
 }
 
-/* ---- the tonearm ----
-   Drawn, not imported, and it lies ACROSS the record rather than beside it:
-   the pivot sits just off the top-right edge and the arm reaches in over the
-   label, which is the one line that says the thing is playing. It rides
-   inside .hero-disc, so it travels and scales with the record and cannot
-   drift off it. */
-.tonearm {
-  position: absolute;
-  inset: 0;                 /* the record's own box */
-  z-index: 3;               /* over the disc, under the hero copy */
-  pointer-events: none;
-}
-
-/* the pivot, just outside the rim */
-.tonearm::before {
-  content: '';
-  position: absolute;
-  top: -3%;
-  right: -7%;
-  width: 11%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #efe9dd, #8d887f 58%, #4b4842);
-  box-shadow: 0 .5em 1.4em rgba(0, 0, 0, .55);
-}
-
-/* the arm, swinging in from the pivot over the record */
-.tonearm i {
-  position: absolute;
-  top: 2.5%;
-  right: -2%;
-  width: 68%;
-  height: 1.7%;
-  min-height: 2px;
-  border-radius: 3px;
-  background: linear-gradient(to bottom, #f1ece1, #b4afa5 45%, #5d5a53);
-  box-shadow: 0 .7em 1.6em rgba(0, 0, 0, .45);
-  transform-origin: 100% 50%;
-  /* Negative: CSS rotates clockwise with y pointing down, so a positive
-     angle swung the far end UP off the record. The arm has to come DOWN
-     across it, from the pivot outside the rim in toward the label. */
-  rotate: -34deg;
-}
-
-/* the headshell, dropped onto the groove at the far end */
-.tonearm i::after {
-  content: '';
-  position: absolute;
-  left: -1%;
-  top: -200%;
-  width: 9%;
-  height: 500%;
-  border-radius: 2px;
-  background: linear-gradient(to bottom, #e3ddd1, #6f6b63);
-  rotate: -10deg;
-}
-
-:root.rm .tonearm { display: none; }
-
 /* ---- now playing ----
    Real stock, cycled by home.js. The label is set small and spaced so the
    title itself is what you read. */
 .now {
-  display: block;
   align-self: center;
   justify-self: start;
   pointer-events: auto;
-  text-decoration: none;
   max-width: 46ch;
   padding: clamp(1rem, .7rem + 1.2vw, 1.6rem) 0 0;
   border-top: 1px solid var(--deck-rule);
@@ -1603,9 +1548,6 @@
   color: var(--terra);
   margin: 0 0 .5rem;
 }
-
-.now:hover .now__artist { color: var(--terra); }
-.now:focus-visible { outline: 2px solid var(--terra); outline-offset: 6px; }
 
 .now__line {
   display: flex;
@@ -1647,7 +1589,6 @@
 .hero-stage .hero-scroll { color: var(--deck-faint); }
 
 @media (max-width: 860px) {
-  .tonearm { display: none; }  /* at this size it is a smudge, not an arm */
   .now { max-width: none; }
 
   /* On a phone the column and the record share the lower half of the screen,
@@ -1679,4 +1620,89 @@
   color: var(--terra);
   border-color: var(--terra);
   background: transparent;
+}
+
+/* ---- now playing: the transport ----
+   Prev and next flip through the shop's stock; play opens that record's own
+   page, which is the only one of the three that goes anywhere. It is an <a>
+   for exactly that reason — middle-click and "open in new tab" have to work
+   on it, and they do not on a button. */
+.now__transport {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-top: clamp(.7rem, .5rem + .6vw, 1rem);
+}
+
+.now__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  min-width: 2.6rem;
+  height: 2.6rem;
+  padding: 0 .7rem;
+  border: 1px solid var(--deck-rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--deck-fg);
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color .2s var(--ease), color .2s var(--ease),
+              background-color .2s var(--ease);
+}
+
+.now__btn svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+  flex: none;
+}
+
+.now__btn:hover { border-color: var(--terra); color: var(--terra); }
+
+.now__btn:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 3px;
+}
+
+/* Play carries the label, because an unlabelled triangle on a record shop's
+   front page reads as "listen to this", and it does not play anything — it
+   opens the release. */
+.now__btn--play {
+  background: var(--terra);
+  border-color: var(--terra);
+  color: var(--on-bright);
+  padding-inline: 1rem;
+}
+
+.now__btn--play:hover {
+  background: var(--terra-dark);
+  border-color: var(--terra-dark);
+  color: var(--on-deep);
+}
+
+.now__btn-label {
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  /* Hidden from the eye, not from the accessibility tree: display:none here
+     left the play link with nothing but an aria-hidden triangle, so a screen
+     reader announced an unnamed link. */
+  .now__btn-label {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .now__btn--play { padding-inline: .7rem; }
 }
