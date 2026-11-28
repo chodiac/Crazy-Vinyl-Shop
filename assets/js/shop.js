@@ -25,6 +25,13 @@ const PARAM = {
 /* Which groups start open — the ones people actually reach for. */
 const OPEN_BY_DEFAULT = new Set(['availability', 'genre', 'format']);
 
+/* Over this many options a group scrolls inside itself instead of growing.
+   Žanr alone has 157 values: left to grow it pushed Izdanje, Godina, Zemlja
+   and Cena a few thousand pixels down the sidebar, so nobody knew they were
+   there. Eight is the number that makes the whole column fit a 900px screen
+   once Žanr and Format — the two that open by default — are both capped. */
+const SCROLL_AFTER = 8;
+
 export async function initShop() {
   const root = $('#shop');
   if (!root) return;
@@ -158,7 +165,10 @@ export async function initShop() {
   function renderFilters(results) {
     const groups = FACET_KEYS
       .filter((key) => !(fixedCategory && key === 'category'))
-      .filter((key) => scopeFacets[key] && scopeFacets[key].size > 0)
+      // Two values at least. A group with one can never narrow anything —
+      // every record already has it — so it was 48px of sidebar spent on a
+      // checkbox that does nothing (Stanje, with 'Novo' on all 220).
+      .filter((key) => scopeFacets[key] && scopeFacets[key].size > 1)
       .map((key) => {
         const live = countsFor(key, results);
         const values = sortValues(key, [...scopeFacets[key].keys()]);
@@ -184,7 +194,7 @@ export async function initShop() {
               <span>${esc(FACET_LABELS[key])}${selected.size ? ` (${selected.size})` : ''}</span>
               <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
             </button>
-            <div class="filters__opts">${opts}</div>
+            <div class="filters__opts${values.length > SCROLL_AFTER ? ' filters__opts--scroll' : ''}">${opts}</div>
           </div>`;
       });
 
@@ -214,6 +224,15 @@ export async function initShop() {
     filterHosts.forEach((host) => {
       // Keep the two copies (sidebar + mobile sheet) identical.
       host.innerHTML = html;
+      // A ticked option can sit a hundred rows down inside a scrolled group,
+      // and the group then looks untouched. The count in the legend and the
+      // chips above say otherwise, but the box itself should show it.
+      host.querySelectorAll('.filters__opts--scroll').forEach((box) => {
+        const row = box.querySelector('input:checked')?.closest('.opt');
+        // Measured, not offsetTop: the box is not a positioned ancestor, so
+        // offsetTop would be read against something further up the page.
+        if (row) box.scrollTop += row.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+      });
     });
   }
 

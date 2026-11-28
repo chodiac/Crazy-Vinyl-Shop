@@ -1231,6 +1231,38 @@
 .filters__opts { display: grid; gap: .12rem; padding-top: .7rem; }
 .filters__group[data-collapsed='true'] .filters__opts { display: none; }
 
+/* A long group scrolls inside itself so the groups under it stay on screen:
+   enough rows that the list still reads as a list, few enough that Izdanje,
+   Godina, Zemlja and Cena are all above the fold. */
+.filters__opts--scroll {
+  /* 15rem is about nine rows; the vh term keeps two capped groups plus the
+     seven legends inside a short laptop screen instead of overflowing it. */
+  max-height: min(15rem, 19vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* room for the bar, so it never sits on top of the counts */
+  padding-right: .45rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bone-40) transparent;
+}
+
+.filters__opts--scroll::-webkit-scrollbar { width: 5px; }
+.filters__opts--scroll::-webkit-scrollbar-track { background: transparent; }
+.filters__opts--scroll::-webkit-scrollbar-thumb { background: var(--bone-40); border-radius: 99px; }
+.paper .filters__opts--scroll { scrollbar-color: var(--paper-ink-40) transparent; }
+.paper .filters__opts--scroll::-webkit-scrollbar-thumb { background: var(--paper-ink-40); }
+
+/* On a touch screen the bar is an overlay that shows only while you drag, so
+   a list cut flush at the box edge reads as a list that ends there. The fade
+   is the only thing saying otherwise — same cue the category rail uses. */
+@media (hover: none) {
+  .filters__opts--scroll {
+    padding-right: 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6rem), transparent);
+  }
+}
+
 .opt {
   display: flex;
   align-items: center;
