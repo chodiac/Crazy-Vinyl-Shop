@@ -127,6 +127,16 @@ export function initVinyl(root = document) {
  * an observer reports the current state as soon as it observes an element, so
  * a restored scroll position, an in-page anchor or a jump all reveal correctly
  * instead of leaving content invisible below the fold.
+ *
+ * The movement itself is a CSS transition the observer switches on with
+ * .is-in. It used to be a GSAP tween, and a tween only advances while the
+ * animation ticker is being served. Throttle the page — a laptop on battery,
+ * a browser's efficiency mode, a machine under load — and that ticker drops
+ * to a few frames a second: measured at 3fps a section took twenty seconds
+ * to arrive, and until it did there was nothing on the screen but
+ * background, which is exactly what a visitor photographed. A transition
+ * keeps its own clock, and where it cannot animate at all the end state
+ * still lands. Nothing on this page may need JavaScript to become visible.
  */
 export function initReveals(root = document) {
   const show = (els) => els.forEach((el) => {
@@ -134,39 +144,53 @@ export function initReveals(root = document) {
     el.style.opacity = '1';
   });
 
-  if (prefersReducedMotion() || !hasGsap) {
+  if (prefersReducedMotion()) {
     show($$('.fade-up, .reveal > *', root));
     return;
   }
 
-  // masked wipe for headings
-  const boxes = $$('.reveal', root).filter((b) => !b.dataset.revealBound && b.children.length);
+  /** The stagger is a transition-delay, set on whichever elements actually
+      move. It is zeroed once it has been served, so a later change to the
+      same properties is not held up behind a delay meant for the entrance. */
+  const stagger = (els, step) => {
+    els.forEach((el, n) => el.style.setProperty('--reveal-delay', `${Math.round(n * step)}ms`));
+    // after the last one in the batch has finished moving, never during
+    const done = 1300 + els.length * step;
+    setTimeout(() => els.forEach((el) => el.style.setProperty('--reveal-delay', '0ms')), done);
+  };
+
+  /** Claimed up front: initMotion runs twice on a page (the page module, then
+      boot), and neither pass may bind the same element again. */
+  const claim = (els) => {
+    els.forEach((el) => { el.dataset.revealBound = '1'; });
+    return els;
+  };
+
+  // masked wipe for headings — the class goes on the box, which clips, and
+  // each child carries its own place in the stagger
+  const boxes = claim($$('.reveal', root).filter((b) => !b.dataset.revealBound && b.children.length));
   if (boxes.length) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         io.unobserve(entry.target);
-        gsap.to(entry.target.children, {
-          yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.07, overwrite: true,
-        });
+        stagger([...entry.target.children], 70);
+        entry.target.classList.add('is-in');
       });
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0.01 });
-    boxes.forEach((b) => { b.dataset.revealBound = '1'; io.observe(b); });
+    boxes.forEach((b) => io.observe(b));
   }
 
-  // staggered covers and blocks; claimed up front so a second initMotion pass
-  // (page module + boot) cannot double-bind the same elements
-  const ups = $$('.fade-up', root).filter((el) => !el.dataset.revealBound);
+  // staggered covers and blocks, across whatever came into view together
+  const ups = claim($$('.fade-up', root).filter((el) => !el.dataset.revealBound));
   if (!ups.length) return;
-  ups.forEach((el) => { el.dataset.revealBound = '1'; });
 
   const io = new IntersectionObserver((entries) => {
     const hit = entries.filter((e) => e.isIntersecting).map((e) => e.target);
     if (!hit.length) return;
     hit.forEach((el) => io.unobserve(el));
-    gsap.to(hit, {
-      opacity: 1, y: 0, duration: .8, ease: 'power3.out', stagger: 0.055, overwrite: true,
-    });
+    stagger(hit, 55);
+    hit.forEach((el) => el.classList.add('is-in'));
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
 
   ups.forEach((el) => io.observe(el));
