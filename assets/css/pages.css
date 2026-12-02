@@ -555,13 +555,36 @@
   position: absolute;
   top: 50%;
   right: -6%;
-  width: 62%;
+  width: 74%;
   translate: 0 -50%;
   z-index: 0;
   transition: translate .6s var(--ease);
 }
 
-.selected__item:hover .selected__disc { translate: 12% -50%; }
+.selected__item:hover .selected__disc { translate: 10% -50%; }
+
+/* The record slides out of the sleeve into the column that holds the title
+   and the price, and a record pulled out of a sleeve goes behind what is on
+   the shelf in front of it, not over the top of it. .selected__art is
+   positioned, so without a z-index of its own the copy — plain, unpositioned
+   markup — painted underneath the disc. */
+.selected__body { position: relative; z-index: 1; }
+
+/* Behind the copy is only half the job: a black record under dark type is
+   type nobody can read, and the record reaches the first word or two of the
+   title once it has slid out. A halo in the page's own colour costs nothing
+   over the page — it is the page — and knocks the words clear of the disc
+   wherever the two cross. A flat panel cannot do this: the page behind this
+   section is the room gradient, not one colour, so any panel painted under
+   the copy shows up as a lighter rectangle. */
+.selected__n,
+.selected__artist,
+.selected__title,
+.selected__tax {
+  /* The near layer is doubled: the title and the taxonomy line are set in
+     dim greys, and one pass of it is not enough to lift them off black. */
+  text-shadow: 0 0 .45rem var(--ink), 0 0 .45rem var(--ink), 0 0 1.2rem var(--ink);
+}
 
 .selected__n {
   font-variation-settings: 'wdth' 62, 'wght' 900;

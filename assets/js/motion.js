@@ -211,6 +211,10 @@ export function initHeroTransition() {
   const type = $('.hero-type', rig);
   const rail = $('.hero-rail', rig);
   const actions = $('.hero-actions', rig);
+  // The deck was the one thing left standing while the record zoomed: the
+  // address, the wordmark and the buttons had all gone and it sat there
+  // alone in the corner. It leaves with them.
+  const now = $('.now', rig);
 
   // --disc-x counts in vw, --disc-s is a ratio, --ap is a percentage; all three
   // are plain numbers so the scrub only ever interpolates numbers.
@@ -249,7 +253,7 @@ export function initHeroTransition() {
     // what stops the faded hero copy from intercepting clicks on the crate
     // showing through the hole below it.
     .to(type, { yPercent: -36, autoAlpha: 0, duration: 0.4 }, 0)
-    .to([rail, actions], { autoAlpha: 0, y: -24, duration: 0.3 }, 0)
+    .to([rail, actions, now].filter(Boolean), { autoAlpha: 0, y: -24, duration: 0.3 }, 0)
     // 3 — keep pushing in until the centre label fills the frame
     // 4.4 when the record was min(126vh, 92vw). It is min(74vh, 53vw) now,
     // about .58 of that, so the same apparent size at the end of the push

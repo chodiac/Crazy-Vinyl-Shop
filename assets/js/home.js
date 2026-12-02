@@ -162,7 +162,7 @@ export async function initHome() {
             </div>
             ${artworkMarkup(p, { tag: `IZBOR / ${String(i + 1).padStart(2, '0')}` })}
           </a>
-          <div>
+          <div class="selected__body">
             <p class="selected__n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</p>
             ${p.artist ? `<h3 class="selected__artist"><a href="${esc(p.href)}">${esc(p.artist)}</a></h3>` : ''}
             <p class="selected__title"><a href="${esc(p.href)}">${esc(p.title || p.slug)}</a></p>
