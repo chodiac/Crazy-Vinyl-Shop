@@ -88,29 +88,35 @@
 /* The shop emblem is roughly square, so it is sized off the bar's height and
    rides the header as it compacts, rather than being pinned to a width.
 
-   It is deliberately taller than the bar that carries it and drops below the
-   bottom edge: a round emblem tucked inside a pill reads as one more button
-   in a row of buttons, where one hanging off the rail reads as the shop's
-   mark with a bar behind it. --logo-drop pushes it down rather than letting
-   it centre, because the bar is pinned to the top of the screen and anything
-   centred on it loses its top edge off-screen.
+   It is taller than the bar that carries it and drops below the bottom edge,
+   because a round mark tucked inside a pill reads as one more button in a
+   row of buttons.
 
-   translate carries the drop and rotate/scale carry the hover, as separate
-   transform properties, so neither has to restate the other. */
+   The 3.75% is the emblem's own geometry, not a nudge. The record in the
+   artwork is centred at 46.25% of the image height — the wordmark below it
+   pushes the disc up off centre — so sliding the whole image down by the
+   missing 3.75% puts the record's centre, not the file's centre, on the
+   bar's centre line. Being a percentage it holds at every size.
+
+   That also fixes the height: the bar is pinned to the top of the screen, so
+   the emblem's top edge lands at (bar centre − 0.4625 × height) and anything
+   taller than the sizes below would have its top cut off by the screen.
+
+   translate carries that alignment and rotate/scale carry the hover, as
+   separate transform properties, so neither has to restate the other. */
 .wordmark__logo {
-  --logo-drop: 8px;
   display: block;
-  height: min(calc(var(--header-h) + 14px), 96px);
+  height: min(calc(var(--header-h) + 2px), 86px);
   width: auto;
   max-width: 220px;
   object-fit: contain;
-  translate: 0 var(--logo-drop);
-  transition: height .45s var(--ease), translate .45s var(--ease),
+  translate: 0 3.75%;
+  transition: height .45s var(--ease),
               rotate .9s cubic-bezier(.22, 1, .36, 1),
               scale .4s var(--ease), filter .4s var(--ease);
 }
 
-.header.is-stuck .wordmark__logo { --logo-drop: 10px; height: 76px; }
+.header.is-stuck .wordmark__logo { height: 62px; }
 
 /* One turn of the record, and a small lift off the bar. The emblem is a
    disc, so a disc is what it does. */
@@ -131,14 +137,10 @@
 :root.rm .wordmark:hover .wordmark__logo,
 :root.rm .wordmark:focus-visible .wordmark__logo { rotate: none; }
 
-/* A phone gives the emblem less room to hang into: the address rail sits
-   11px under the bar at the top of the page, so the unstuck size only just
-   clears it. Once the bar has compacted the rail has scrolled off and the
-   drop can be the full one. */
 @media (max-width: 699px) {
-  .wordmark__logo { --logo-drop: 5px; height: min(calc(var(--header-h) + 4px), 72px); }
-  .header.is-stuck .wordmark__logo { --logo-drop: 8px; height: 68px; }
+  .wordmark__logo { height: min(var(--header-h), 68px); }
 }
+
 
 .wordmark__disc {
   width: 26px;
@@ -902,13 +904,22 @@
   z-index: 0;
   translate: 0 0;
   rotate: 0deg;
-  /* a rim light so a black record still reads against a dark sleeve */
-  box-shadow: inset 0 0 0 1px rgba(243, 243, 243, .2), -10px 0 22px rgba(0, 0, 0, .55);
-  transition: translate .55s var(--ease), rotate .9s var(--ease);
+  /* A rim light so a black record still reads against a dark sleeve, and
+     nothing else. At rest the disc sits exactly behind the sleeve, so any
+     shadow it casts bleeds out past the corners as a round halo — which is
+     a record's shadow on a page of sleeves. The shadow below belongs to the
+     sleeve; the record only gets one once it has slid out from behind it. */
+  box-shadow: inset 0 0 0 1px rgba(243, 243, 243, .2);
+  transition: translate .55s var(--ease), rotate .9s var(--ease),
+              box-shadow .55s var(--ease);
 }
 
 .card:hover .card__disc,
-.card:focus-within .card__disc { translate: 26% 0; rotate: 46deg; }
+.card:focus-within .card__disc {
+  translate: 26% 0;
+  rotate: 46deg;
+  box-shadow: inset 0 0 0 1px rgba(243, 243, 243, .2), -12px 0 24px rgba(0, 0, 0, .45);
+}
 
 .sleeve {
   position: relative;
@@ -917,6 +928,9 @@
   overflow: hidden;
   background: var(--ink-3);
   border: 1px solid var(--bone-12);
+  /* A card sleeve is a flat square of board: it throws a short shadow
+     straight down, not a halo. */
+  box-shadow: var(--sleeve-shadow);
   transition: border-color .4s var(--ease), transform .5s var(--ease);
 }
 
