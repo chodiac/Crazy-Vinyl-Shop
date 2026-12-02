@@ -99,7 +99,7 @@ prekači u istom koraku.
 
 - `.htaccess`, bundle artifact, GitHub Pages kao staging mirror
 - og:image — do sada ga nije bilo nijedna strana, pa je link u Viberu i na
-  Fejsbuku bio siv pravougaonik; sad se gradi kartica 1200×600 iz samog logoa
+  Fejsbuku bio siv pravougaonik; sad se gradi kartica 1200×630 iz samog logoa
 - `theme-color` je bio tamni iz starog perioda, pa je telefon bojio adresnu
   liniju u crno iznad bele strane
 - alt tekst na svakom omotu (CMS polje i dalje ima prednost ako ga neko upiše)
