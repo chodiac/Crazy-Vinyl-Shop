@@ -71,8 +71,6 @@
   --ph-fold: rgba(243, 243, 243, .05);
   --ph-shade: rgba(0, 0, 0, .22);
   --grid-line: rgba(243, 243, 243, .035);
-  --grain-opacity: .5;
-  --grain-blend: overlay;
 
   /* ---- the counter: the hero's ground, and it follows the theme ---- */
   --deck-top: #15151b;
@@ -190,8 +188,6 @@
   --ph-fold: rgba(25, 21, 16, .07);
   --ph-shade: rgba(25, 21, 16, .055);
   --grid-line: rgba(25, 21, 16, .06);
-  --grain-opacity: .14;
-  --grain-blend: multiply;
 
   /* The same room with the lights on: card stock rather than a dark shop,
      warm at the top, sinking to board at the floor. The vignette stays, or a
@@ -425,20 +421,6 @@ a:where(:not([class])) {
 .paper .rule-top, .paper .rule-bottom { border-color: var(--paper-ink-16); }
 
 /* ==========================================================================
-   print texture — one SVG grain, kept faint so type stays crisp
-   ========================================================================== */
-
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: 9000;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  mix-blend-mode: var(--grain-blend);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
-}
-
-/* ==========================================================================
    buttons
    ========================================================================== */
 
@@ -634,4 +616,3 @@ a:where(:not([class])) {
 
 :root.rm .reveal > *,
 :root.rm .fade-up { transform: none !important; opacity: 1 !important; }
-:root.rm .grain { display: none; }

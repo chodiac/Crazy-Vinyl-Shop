@@ -369,7 +369,6 @@ def page(*, title, description, path, body, site, categories, counts, genres,
 <body data-page="{e(page_kind)}" class="{e(body_class)}">
 <a class="skip-link" href="#main">Preskoči na sadržaj</a>
 <div class="room" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
 {header(site, categories)}
 {mobile_menu(site, categories, counts)}
 {search_overlay(genres)}

@@ -86,22 +86,58 @@
 /* An image logo when one exists in images/, otherwise the typographic
    wordmark below. Both are styled so either can be dropped in. */
 /* The shop emblem is roughly square, so it is sized off the bar's height and
-   rides the header as it compacts, rather than being pinned to a width. */
+   rides the header as it compacts, rather than being pinned to a width.
+
+   It is deliberately taller than the bar that carries it and drops below the
+   bottom edge: a round emblem tucked inside a pill reads as one more button
+   in a row of buttons, where one hanging off the rail reads as the shop's
+   mark with a bar behind it. --logo-drop pushes it down rather than letting
+   it centre, because the bar is pinned to the top of the screen and anything
+   centred on it loses its top edge off-screen.
+
+   translate carries the drop and rotate/scale carry the hover, as separate
+   transform properties, so neither has to restate the other. */
 .wordmark__logo {
+  --logo-drop: 8px;
   display: block;
-  /* The emblem is a dense square lockup — below ~60px the bird stops reading,
-     so it takes most of the bar's height rather than sitting in it politely. */
-  height: min(calc(var(--header-h) - 8px), 76px);
+  height: min(calc(var(--header-h) + 14px), 96px);
   width: auto;
-  max-width: 200px;
+  max-width: 220px;
   object-fit: contain;
-  transition: height .45s var(--ease);
+  translate: 0 var(--logo-drop);
+  transition: height .45s var(--ease), translate .45s var(--ease),
+              rotate .9s cubic-bezier(.22, 1, .36, 1),
+              scale .4s var(--ease), filter .4s var(--ease);
 }
 
-.header.is-stuck .wordmark__logo { height: 50px; }
+.header.is-stuck .wordmark__logo { --logo-drop: 10px; height: 76px; }
 
+/* One turn of the record, and a small lift off the bar. The emblem is a
+   disc, so a disc is what it does. */
+.wordmark:hover .wordmark__logo,
+.wordmark:focus-visible .wordmark__logo {
+  rotate: 360deg;
+  scale: 1.06;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .4));
+}
+
+:root[data-theme='light'] .wordmark:hover .wordmark__logo,
+:root[data-theme='light'] .wordmark:focus-visible .wordmark__logo {
+  filter: drop-shadow(0 12px 20px rgba(25, 21, 16, .22));
+}
+
+/* A spin that lands instantly is a flicker, so reduced motion keeps the lift
+   and drops the turn. */
+:root.rm .wordmark:hover .wordmark__logo,
+:root.rm .wordmark:focus-visible .wordmark__logo { rotate: none; }
+
+/* A phone gives the emblem less room to hang into: the address rail sits
+   11px under the bar at the top of the page, so the unstuck size only just
+   clears it. Once the bar has compacted the rail has scrolled off and the
+   drop can be the full one. */
 @media (max-width: 699px) {
-  .wordmark__logo { height: min(calc(var(--header-h) - 6px), 62px); }
+  .wordmark__logo { --logo-drop: 5px; height: min(calc(var(--header-h) + 4px), 72px); }
+  .header.is-stuck .wordmark__logo { --logo-drop: 8px; height: 68px; }
 }
 
 .wordmark__disc {
