@@ -21,13 +21,8 @@
               height .45s var(--ease), backdrop-filter .45s var(--ease);
 }
 
-/* Sits inside the hero at first, then compacts into a printed rule. */
-.header.is-stuck {
-  height: 58px;
-  background: var(--overlay);
-  border-bottom-color: var(--bone-12);
-  backdrop-filter: saturate(140%) blur(8px);
-}
+/* Sits inside the hero at first, then compacts into a pill. */
+.header.is-stuck { height: 62px; }
 
 .header::before {
   content: '';
@@ -53,6 +48,30 @@
   display: flex;
   align-items: center;
   gap: clamp(.75rem, .2rem + 1.5vw, 2rem);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: background .45s var(--ease), border-color .45s var(--ease),
+              width .45s var(--ease), padding .45s var(--ease),
+              box-shadow .45s var(--ease), backdrop-filter .45s var(--ease);
+}
+
+/* The bar rounds off when it compacts, because the thing it carries is a
+   disc, and a disc set in a square-cornered strip reads as a sticker on a
+   plank. The surface sits on the inner element rather than the header, so it
+   can be a pill standing inside the gutters instead of a band ruled across
+   the whole screen. */
+.header.is-stuck .header__inner {
+  height: calc(100% - 8px);
+  width: calc(100% - var(--gut) * 2);
+  padding-inline: clamp(.7rem, .4rem + .8vw, 1.1rem);
+  background: var(--overlay);
+  border-color: var(--bone-12);
+  backdrop-filter: saturate(140%) blur(8px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .14);
+}
+
+:root[data-theme='light'] .header.is-stuck .header__inner {
+  box-shadow: 0 6px 22px rgba(25, 21, 16, .09);
 }
 
 /* wordmark ---------------------------------------------------------------- */
@@ -895,19 +914,24 @@
   overflow: hidden;
 }
 
-/* faint concentric rings, so an empty slot still reads as a record */
+/* The sleeve, not the record. This slot stands in for a cover, so what it
+   suggests should be a cover: the spine down one side and the shade a card
+   pocket throws into its own edges. It used to be concentric grooves, which
+   put a record in the one place on the page where a record does not belong —
+   forty-eight discs down a page of discs, and all of them louder than the
+   cards they sat in. */
 .ph::before {
   content: '';
   position: absolute;
-  inset: 50%;
-  width: 150%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle at 50% 50%,
-    var(--ph-ring) 0 1px,
-    transparent 1px 9px);
+  inset: 0;
   pointer-events: none;
+  background:
+    /* the fold */
+    linear-gradient(90deg,
+      transparent 0 7%, var(--ph-fold) 7% calc(7% + 1px), transparent calc(7% + 1px)),
+    /* shade gathering along the spine and under the bottom edge */
+    linear-gradient(90deg, var(--ph-shade) 0, transparent 14%),
+    linear-gradient(0deg, var(--ph-shade) 0, transparent 11%);
 }
 
 /* crop marks, like a print-ready artwork slot */
@@ -1094,7 +1118,8 @@
 .paper .sleeve { background: var(--board); border-color: var(--paper-ink-16); }
 .paper .card:hover .sleeve { border-color: var(--paper-ink); }
 .paper .ph { background: repeating-linear-gradient(135deg, rgba(23,20,14,.03) 0 8px, rgba(23,20,14,0) 8px 16px), var(--board); color: var(--paper-ink-40); }
-.paper .ph::before { background: repeating-radial-gradient(circle at 50% 50%, rgba(23,20,14,.06) 0 1px, rgba(23,20,14,0) 1px 9px); }
+/* the same sleeve in paper ink, by handing the one rule above new values */
+.paper .ph { --ph-fold: rgba(23, 20, 14, .08); --ph-shade: rgba(23, 20, 14, .06); }
 .paper .ph::after {
   background:
     linear-gradient(var(--paper-ink-40) 0 0) left top / 9px 1px no-repeat,

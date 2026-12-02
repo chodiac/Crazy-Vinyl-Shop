@@ -200,7 +200,6 @@ export const GROUPS = [
           T('contact.mapEyebrow', 'Nadnaslov'),
           U('contact.mapEmbedUrl', 'Adresa ugrađene mape',
             { help: 'Google Maps → Deli → Ugradi mapu → kopirajte samo adresu iz src="…".' }),
-          T('contact.mapLinkLabel', 'Link ispod mape — tekst'),
         ],
       },
       {

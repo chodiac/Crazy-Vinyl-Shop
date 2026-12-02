@@ -65,7 +65,11 @@
   --glow-1: rgba(223, 111, 81, .2);
   --glow-2: rgba(251, 176, 64, .1);
   --ph-line: rgba(243, 243, 243, .022);
-  --ph-ring: rgba(243, 243, 243, .05);
+  /* --ph-fold is the spine down the side of an empty sleeve, --ph-shade the
+     shade a card pocket throws into its own edges. Both are kept faint: a
+     page of them is a page of empty slots, and they should sit quiet. */
+  --ph-fold: rgba(243, 243, 243, .05);
+  --ph-shade: rgba(0, 0, 0, .22);
   --grid-line: rgba(243, 243, 243, .035);
   --grain-opacity: .5;
   --grain-blend: overlay;
@@ -139,11 +143,16 @@
    ========================================================================== */
 
 :root[data-theme='light'] {
-  --ink: #f4efe4;
-  --ink-2: #ece5d6;
-  --ink-3: #e3dac7;
-  --ink-4: #d7cbb2;
-  --ink-5: #c9bb9d;
+  /* White, not cream. The dark theme is the shop at night and is warm all
+     through; the light theme was the same warmth turned up, which made it
+     read as aged paper rather than as lights on. The surfaces are neutral
+     now and the warmth is carried by the ink and the accents, where it
+     belongs. */
+  --ink: #ffffff;
+  --ink-2: #f6f6f7;
+  --ink-3: #efeff1;
+  --ink-4: #e3e3e7;
+  --ink-5: #d4d4da;
 
   --bone: #191510;
   --bone-80: rgba(25, 21, 16, .88);
@@ -154,10 +163,12 @@
   --bone-12: rgba(25, 21, 16, .17);
   --bone-08: rgba(25, 21, 16, .11);
 
-  --paper: #e2d5b8;
-  --paper-2: #d6c69f;
-  --paper-3: #d0c09a;
-  --board: #d5c6a6;
+  /* a band, not a colour: paper has to separate from the page without the
+     page stopping being white */
+  --paper: #f5f5f7;
+  --paper-2: #eeeef1;
+  --paper-3: #e7e7ec;
+  --board: #ebebef;
 
   /* darkened so accent text clears AA against paper */
   --terra: #a8482c;
@@ -167,46 +178,47 @@
   --red-deep: #ab1d12;
   --ok: #3f7f2c;
 
-  --overlay: rgba(244, 239, 228, .94);
-  --overlay-strong: rgba(244, 239, 228, .97);
-  --scrim: rgba(43, 35, 22, .42);
-  --shadow-lg: 0 24px 54px rgba(43, 32, 15, .2);
-  --shadow-xl: 0 30px 70px rgba(43, 32, 15, .24);
+  --overlay: rgba(255, 255, 255, .92);
+  --overlay-strong: rgba(255, 255, 255, .97);
+  --scrim: rgba(22, 22, 26, .42);
+  --shadow-lg: 0 24px 54px rgba(20, 20, 28, .14);
+  --shadow-xl: 0 30px 70px rgba(20, 20, 28, .18);
   --tint-terra: rgba(168, 72, 44, .1);
   --glow-1: rgba(223, 111, 81, .16);
   --glow-2: rgba(251, 176, 64, .14);
   --ph-line: rgba(25, 21, 16, .035);
-  --ph-ring: rgba(25, 21, 16, .06);
+  --ph-fold: rgba(25, 21, 16, .07);
+  --ph-shade: rgba(25, 21, 16, .055);
   --grid-line: rgba(25, 21, 16, .06);
-  --grain-opacity: .3;
+  --grain-opacity: .14;
   --grain-blend: multiply;
 
   /* The same room with the lights on: card stock rather than a dark shop,
      warm at the top, sinking to board at the floor. The vignette stays, or a
      wide screen goes flat again. */
-  --room-top: #f0e7d3;
-  --room-mid: #e4d8bd;
-  --room-bottom: #cdbd9a;
-  --lamp: rgba(255, 244, 214, .55);
-  --room-vignette: rgba(84, 64, 32, .16);
-  --room-edge: rgba(25, 21, 16, .12);
-  --slab-shadow: 0 -18px 44px rgba(58, 44, 22, .14), 0 18px 44px rgba(58, 44, 22, .14);
+  --room-top: #ffffff;
+  --room-mid: #f7f7f9;
+  --room-bottom: #e8e8ed;
+  --lamp: rgba(255, 250, 240, .6);
+  --room-vignette: rgba(28, 28, 38, .10);
+  --room-edge: rgba(25, 21, 16, .1);
+  --slab-shadow: 0 -18px 44px rgba(22, 22, 30, .09), 0 18px 44px rgba(22, 22, 30, .09);
 
   /* The counter with the lights on: the same surface, lit. The record on it
      is black in both themes, so here it reads as an object on a pale bench
      rather than a hole in a dark one. */
-  --deck-top: #f8f2e5;
-  --deck-mid: #eee4cf;
-  --deck-ink: #eee4cf;
-  --deck-bottom: #d9caaa;
+  --deck-top: #fbfbfc;
+  --deck-mid: #f2f2f4;
+  --deck-ink: #f2f2f4;
+  --deck-bottom: #e2e2e8;
   --deck-fg: #17140e;
   --deck-dim: rgba(23, 20, 14, .74);
   --deck-faint: rgba(23, 20, 14, .56);
   --deck-rule: rgba(23, 20, 14, .18);
   --deck-glow-1: rgba(223, 111, 81, .2);
   --deck-glow-2: rgba(251, 176, 64, .22);
-  --deck-edge: rgba(74, 56, 28, .22);
-  --deck-lip: rgba(255, 252, 244, .5);
+  --deck-edge: rgba(30, 30, 40, .16);
+  --deck-lip: rgba(255, 255, 255, .62);
 
   color-scheme: light;
 }

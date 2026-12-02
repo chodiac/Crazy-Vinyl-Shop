@@ -182,8 +182,10 @@ def write(rel, content):
 
 
 def price_txt(value):
+    # Matches formatPrice in store.js — one word, so the price slot on a card
+    # keeps the shape its neighbours have.
     if value is None or value == '':
-        return 'Cena na upit'
+        return 'Upit'
     return f'{value:,}'.replace(',', '.') + ' RSD'
 
 
@@ -939,9 +941,9 @@ def contact_body(site, pages):
           allowfullscreen
           referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
-      <p class="t-meta" style="padding-top:.8rem">
-        <a class="link-cat" href="https://www.google.com/maps/search/?api=1&amp;query={e(store['address'].replace(' ', '+'))}" target="_blank" rel="noopener" data-cms="contact.mapLinkLabel">{e(c['mapLinkLabel'])}</a>
-      </p>
+      <!-- No link under the map. The embed opens Google Maps itself when you
+           click the pin, so the line underneath only repeated what the map
+           already offered, and broke the run of the page to do it. -->
     </div>
 
     <div style="padding-top:clamp(2rem,1rem+3vw,4rem)">

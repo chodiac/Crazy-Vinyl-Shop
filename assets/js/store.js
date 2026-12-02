@@ -82,7 +82,10 @@ export function loadImageManifest() {
 const nf = new Intl.NumberFormat('sr-RS', { maximumFractionDigits: 0 });
 
 export function formatPrice(value) {
-  if (value === null || value === undefined || value === '') return 'Cena na upit';
+  // "Upit", not "Cena na upit": this sits in the same slot as "4.500 RSD" on
+  // a card, and three words wrapped to two lines where every neighbour has
+  // one. Same meaning, and the price slot keeps its shape.
+  if (value === null || value === undefined || value === '') return 'Upit';
   return `${nf.format(value)} RSD`;
 }
 
