@@ -61,13 +61,10 @@ export const GROUPS = [
           T('home.heroScrollHint', 'Natpis uz strelicu za skrol'),
         ],
       },
-      {
-        title: 'Odeljenja',
-        fields: [
-          T('home.departmentsEyebrow', 'Nadnaslov'),
-          T('home.departmentsTitle', 'Naslov'),
-        ],
-      },
+      // Odeljenja is gone from the home page — the navigation already carries
+      // the five departments, and the list stood between the visitor and the
+      // stock. Its two fields go with it rather than sitting in the panel
+      // editing nothing.
       {
         title: 'Novo u ponudi',
         fields: [

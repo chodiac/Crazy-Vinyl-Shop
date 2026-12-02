@@ -441,75 +441,175 @@
 :root.rm .grooved::before { animation: none; }
 
 /* ==========================================================================
-   HOME — category crate
+   HOME — the new-arrivals rail
    ========================================================================== */
 
-.crate {
-  display: grid;
-  gap: 0;
-  border-top: var(--rule-paper);
+/* One row you page through, where there used to be a block of rows you
+   scrolled past. Native scrolling does all of the work — the buttons only
+   nudge it — so touch, trackpad, shift-wheel and the keyboard keep working
+   with nothing written for them. */
+
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
 }
 
-.crate__row {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+.sec-head__side {
+  display: flex;
   align-items: center;
-  gap: clamp(.75rem, .3rem + 1.5vw, 2rem);
-  padding-block: clamp(.85rem, .5rem + 1.2vw, 1.6rem);
-  border-bottom: var(--rule-paper);
-  transition: padding-inline-start .45s var(--ease), background .35s var(--ease);
+  gap: clamp(.8rem, .4rem + 1vw, 1.5rem);
 }
 
-.crate__row:hover, .crate__row:focus-visible {
-  background: rgba(23, 20, 14, .05);
-  padding-inline-start: clamp(.5rem, .2rem + 1vw, 1.5rem);
+.rail { position: relative; margin-top: 2rem; }
+
+.rail__track {
+  display: flex;
+  gap: clamp(1rem, .4rem + 1.5vw, 2rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  /* the row is the scroller now, so the sleeve's shadow needs room inside it
+     or the overflow cuts the shadow off at the baseline */
+  padding-block: .35rem 1.4rem;
+  scrollbar-width: none;
 }
 
-.crate__n {
-  font-family: var(--ff-mono);
-  font-size: var(--step--1);
-  color: var(--paper-ink-40);
-  align-self: start;
-  padding-top: .35em;
+.rail__track::-webkit-scrollbar { display: none; }
+
+.rail__track > * {
+  flex: 0 0 clamp(190px, 21vw, 265px);
+  scroll-snap-align: start;
 }
 
-.crate__label {
-  font-variation-settings: 'wdth' 88, 'wght' 900;
-  font-size: clamp(1.8rem, .6rem + 5.5vw, 4.6rem);
-  line-height: .92;
-  letter-spacing: -.02em;
-  text-transform: uppercase;
-  transition: color .35s var(--ease);
+/* The last card bleeds off the edge instead of stopping on it: a row that
+   ends flush looks like the whole of it, and this one is not. The fade goes
+   the moment there is nothing further to scroll to. */
+.rail:not(.is-end):not(.is-static) .rail__track {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 4.5rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 4.5rem), transparent);
 }
 
-.crate__row:hover .crate__label { color: var(--terra-dark); }
+.rail__nav { display: flex; gap: .45rem; }
+.rail.is-static .rail__nav,
+.rail__nav:has(.rail__btn:disabled:first-child):has(.rail__btn:disabled:last-child) { opacity: 0; }
 
-.crate__blurb {
-  font-size: var(--step--1);
-  color: var(--paper-ink-60);
-  max-width: 46ch;
-  padding-top: .25rem;
-}
-
-.crate__side {
+.rail__btn {
+  width: 44px;
+  height: 44px;
   display: grid;
-  justify-items: end;
-  gap: .3rem;
-  text-align: right;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--bone-40);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background .25s var(--ease), border-color .25s var(--ease),
+              color .25s var(--ease), opacity .25s var(--ease);
 }
 
-.crate__count {
-  font-family: var(--ff-mono);
-  font-size: var(--step-1);
-  font-weight: 700;
+.rail__btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.crate__meta {
+.rail__btn:hover:not(:disabled) { background: var(--terra); border-color: var(--terra); color: var(--ink); }
+.rail__btn:disabled { opacity: .28; cursor: default; }
+
+.paper .rail__btn { border-color: var(--paper-ink-40); }
+.paper .rail__btn:hover:not(:disabled) { background: var(--paper-ink); border-color: var(--paper-ink); color: var(--paper); }
+
+@media (max-width: 560px) {
+  .rail__btn { width: 38px; height: 38px; }
+}
+
+/* ==========================================================================
+   a section with a record behind it
+   ========================================================================== */
+
+/* A heading and a grid on an empty white field reads as a gap in the page
+   rather than a part of it. This is the same record the paper band carries,
+   held still and pushed off to one side, so the flat stretches have the
+   shop's own thing behind them instead of something invented for them.
+   Static, not animated: one pulsing disc on the page is a detail, four is a
+   page that never settles. */
+.section--ring { position: relative; overflow: hidden; }
+.section--ring > .wrap { position: relative; z-index: 1; }
+
+/* ::after, not ::before: the hairline lip that every unfilled section already
+   carries is drawn on ::before with three classes of specificity, and it
+   would win this outright. */
+.section--ring::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  right: -17vw;
+  width: min(64vw, 900px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-radial-gradient(circle at 50% 50%,
+    var(--ring-line) 0 1px, transparent 1px 15px);
+  /* no label, no run-out: the rings stop short of the centre and fade before
+     the rim, so it reads as a record and not as a target */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 8%, #000 9% 88%, transparent 100%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 0 8%, #000 9% 88%, transparent 100%);
+}
+
+/* The odd rows of Sa gramofona already put a record on the right; there the
+   backdrop moves to the other side so the two do not sit on top of each
+   other. */
+#tattoo.section--ring::after { right: auto; left: -17vw; }
+
+/* ==========================================================================
+   HOME — the shop in its own numbers
+   ========================================================================== */
+
+/* Counted off the catalogue by the build, so nothing here is a figure
+   somebody typed and then forgot to update. */
+
+.numbers__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  margin-top: clamp(1.5rem, 1rem + 2vw, 3rem);
+  border-top: var(--rule);
+  border-left: var(--rule);
+}
+
+.numbers__cell {
+  display: grid;
+  gap: .5rem;
+  align-content: start;
+  padding: clamp(1.1rem, .7rem + 1.5vw, 2.2rem) clamp(.9rem, .5rem + 1vw, 1.6rem);
+  border-right: var(--rule);
+  border-bottom: var(--rule);
+}
+
+.numbers__n {
+  font-variation-settings: 'wdth' 66, 'wght' 900;
+  font-size: clamp(2.3rem, 1rem + 4.6vw, 4.4rem);
+  line-height: .84;
+  letter-spacing: -.02em;
+}
+
+.numbers__n--wide { font-size: clamp(1.5rem, .9rem + 2.2vw, 2.4rem); }
+
+.numbers__k {
   font-family: var(--ff-mono);
   font-size: var(--step--2);
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--paper-ink-40);
+  color: var(--bone-40);
 }
 
 /* ==========================================================================

@@ -72,6 +72,9 @@
   --ph-fold: rgba(243, 243, 243, .05);
   --ph-shade: rgba(0, 0, 0, .22);
   --grid-line: rgba(243, 243, 243, .035);
+  /* the run-out rings behind a flat section: grid-line is too faint to read
+     at 1px, so it gets its own value rather than a multiplier nobody can see */
+  --ring-line: rgba(243, 243, 243, .07);
 
   /* ---- the counter: the hero's ground, and it follows the theme ---- */
   --deck-top: #15151b;
@@ -190,6 +193,7 @@
   --ph-fold: rgba(25, 21, 16, .07);
   --ph-shade: rgba(25, 21, 16, .055);
   --grid-line: rgba(25, 21, 16, .06);
+  --ring-line: rgba(25, 21, 16, .085);
 
   /* The same room with the lights on: card stock rather than a dark shop,
      warm at the top, sinking to board at the floor. The vignette stays, or a

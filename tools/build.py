@@ -357,20 +357,30 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
     total = len(products)
     avail = sum(1 for p in products if p['available'])
 
-    crate_rows = []
-    for i, c in enumerate(categories):
-        n = counts.get(c['slug'], 0)
-        crate_rows.append(f'''<a class="crate__row" href="{e(c['href'])}">
-        <span class="crate__n">{i + 1:03d}</span>
-        <span>
-          <span class="crate__label">{e(c['label'])}</span>
-          <span class="crate__blurb">{e(c['blurb'])}</span>
-        </span>
-        <span class="crate__side">
-          <span class="crate__count">{n}</span>
-          <span class="crate__meta">{e(c['code'])} · {e(c['rpm'])}</span>
-        </span>
-      </a>''')
+    # The shop in its own numbers. Every one of these is counted off the
+    # catalogue at build time, so none of them can drift away from what is
+    # actually on the shelf — and none of them is a figure anybody typed.
+    genres = {g for p in products for g in genre_list(p)}
+    countries = {c for p in products if (c := str(p.get('country') or '').strip())}
+    years = sorted({y for p in products
+                    if str(p.get('year') or '').strip().isdigit()
+                    and (y := int(p['year'])) > 1900})
+    span = f'{years[0]}–{years[-1]}' if years else '—'
+    numbers = [
+        (f'{total}', 'naslova u katalogu'),
+        (f'{avail}', 'na stanju danas'),
+        (f'{len(genres)}', 'žanrova'),
+        (f'{len(countries)}', 'zemalja izdanja'),
+        (span, 'godine izdanja'),
+    ]
+    # A year range is twice as many characters as a count; at the headline
+    # size it would run out of its own cell, so it is set a step smaller.
+    number_cells = ''.join(
+        f'<div class="numbers__cell">'
+        f'<span class="numbers__n{" numbers__n--wide" if len(n) > 4 else ""}">{e(n)}</span>'
+        f'<span class="numbers__k">{e(k)}</span></div>'
+        for n, k in numbers
+    )
 
     hours_rows = ''.join(
         f'<div class="hours__row{" is-closed" if h["time"].lower().startswith("zatvoreno") else ""}">'
@@ -432,34 +442,53 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   </div>
 </section>
 
+<!-- The hole the record opens lands on this section, so whatever sits here
+     is the first thing the shop shows after the hero. The departments list
+     used to; it was five rows of links the navigation already carries, and
+     it stood between the visitor and the stock. The stock is here instead,
+     as one row you page through rather than a block of rows you scroll past. -->
 <section class="section paper grooved section--under-hero" id="ponuda">
   <div class="wrap">
-    {eyebrow(h['departmentsEyebrow'], paper=True, key='home.departmentsEyebrow')}
-    <h2 class="t-display t-display--lg" style="padding-block:.6rem 1.5rem" data-cms="home.departmentsTitle">{e(h['departmentsTitle'])}</h2>
-    <div class="crate">{''.join(crate_rows)}</div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between">
+    <div class="sec-head">
       <div>
-        {eyebrow(h['newInEyebrow'], key='home.newInEyebrow')}
+        {eyebrow(h['newInEyebrow'], paper=True, key='home.newInEyebrow')}
         <h2 class="t-display t-display--lg" style="padding-top:.5rem" data-cms="home.newInTitle">{e(h['newInTitle'])}</h2>
       </div>
-      <a class="link-cat" href="{e(h['newInLinkHref'])}" data-cms="home.newInLinkLabel">{e(h['newInLinkLabel'])}</a>
+      <div class="sec-head__side">
+        <div class="rail__nav">
+          <button type="button" class="rail__btn" data-rail="prev" aria-controls="newIn" aria-label="Prethodne ploče">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
+          </button>
+          <button type="button" class="rail__btn" data-rail="next" aria-controls="newIn" aria-label="Sledeće ploče">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5"/></svg>
+          </button>
+        </div>
+        <a class="link-cat" href="{e(h['newInLinkHref'])}" data-cms="home.newInLinkLabel">{e(h['newInLinkLabel'])}</a>
+      </div>
     </div>
-    <div class="grid-products" id="newIn" style="padding-top:2rem"></div>
+    <div class="rail" id="newInRail">
+      <div class="rail__track" id="newIn"></div>
+    </div>
   </div>
 </section>
 
 <div id="genreMarquee">{marquee(['ROCK', 'JAZZ', 'METAL', 'PUNK', 'ELECTRONIC', 'HIP HOP', 'POP', 'BLUES', 'EX-YU'])}</div>
 
-<section class="section">
+<section class="section section--ring">
   <div class="wrap">
     {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
     <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
     <div class="selected" id="selected"></div>
+  </div>
+</section>
+
+<!-- Counted off the catalogue at build time: the only honest thing to put in
+     a band this size, and it gives the long white stretch between the
+     editorial spreads and the sale band something with weight in it. -->
+<section class="section numbers" id="brojke">
+  <div class="wrap">
+    <p class="eyebrow">Radnja u brojkama / In numbers</p>
+    <div class="numbers__grid">{number_cells}</div>
   </div>
 </section>
 
@@ -507,7 +536,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   </div>
 </section>
 
-<section class="section" id="tattoo">
+<section class="section section--ring" id="tattoo">
   <div class="wrap">
     <div class="band">
       <div>

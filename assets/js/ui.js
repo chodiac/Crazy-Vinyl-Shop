@@ -716,6 +716,58 @@ function markCurrent() {
 }
 
 /* --------------------------------------------------------------------------
+   rail: a row of cards you page through
+   -------------------------------------------------------------------------- */
+
+/**
+ * Wires the prev/next buttons of a .rail and keeps their state honest.
+ *
+ * The scrolling itself is the browser's: the track is a plain overflow-x box
+ * with scroll snapping, so touch, trackpad, shift-wheel and the keyboard all
+ * work without a line from here. The buttons exist for the mouse, which has
+ * none of those.
+ *
+ * A page is whole cards, never half of one — how many fit, times one card —
+ * so the row never comes to rest showing a sliver of something.
+ */
+export function initRail(box) {
+  if (!box) return;
+  const track = box.querySelector('.rail__track');
+  if (!track || !track.id) return;
+  const btns = $$(`[data-rail][aria-controls="${track.id}"]`);
+
+  const page = () => {
+    const card = track.firstElementChild;
+    if (!card) return track.clientWidth;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const unit = card.getBoundingClientRect().width + gap;
+    return Math.max(1, Math.floor((track.clientWidth + gap) / unit)) * unit;
+  };
+
+  const sync = () => {
+    // A pixel of slack: fractional layout widths mean scrollLeft rarely
+    // reaches the end exactly, and a next button that never switches off is
+    // a next button nobody believes.
+    const max = track.scrollWidth - track.clientWidth - 1;
+    box.classList.toggle('is-end', track.scrollLeft >= max);
+    box.classList.toggle('is-static', max <= 0);
+    btns.forEach((b) => {
+      b.disabled = max <= 0
+        || (b.dataset.rail === 'prev' ? track.scrollLeft <= 0 : track.scrollLeft >= max);
+    });
+  };
+
+  btns.forEach((b) => b.addEventListener('click', () => {
+    track.scrollBy({ left: b.dataset.rail === 'prev' ? -page() : page(), behavior: 'smooth' });
+  }));
+
+  track.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+  return sync;
+}
+
+/* --------------------------------------------------------------------------
    boot
    -------------------------------------------------------------------------- */
 

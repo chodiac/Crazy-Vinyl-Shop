@@ -9,12 +9,13 @@ import {
   loadProducts, newest, isOnSale, formatPrice, effectivePrice,
   taxonomyLine, buildFacets, formatName,
 } from './store.js';
-import { $, $$, esc, renderGrid, buildMarquee, artworkMarkup, vinylMarkup, mountArtwork } from './ui.js';
+import { $, $$, esc, renderGrid, buildMarquee, artworkMarkup, vinylMarkup, mountArtwork, initRail } from './ui.js';
 import { initMotion, initHeroTransition } from './motion.js';
 import { url } from './paths.js';
 
 const SELECTED_COUNT = 3;
-const NEW_COUNT = 8;
+// A rail carries more titles than the grid did without taking more page.
+const NEW_COUNT = 14;
 
 /**
  * Cycles the record on the deck through titles actually in stock.
@@ -109,6 +110,8 @@ export async function initHome() {
   if (newIn) {
     const picks = newest(products, NEW_COUNT);
     renderGrid(newIn, picks);
+    // after the cards exist, or there is nothing to measure a page against
+    initRail($('#newInRail'));
   }
 
   /* ---- genre marquee: real genres, most stocked first ---- */
