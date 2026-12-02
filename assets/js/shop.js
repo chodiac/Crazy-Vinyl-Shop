@@ -271,6 +271,35 @@ export async function initShop() {
     chipsHost.hidden = chips.length === 0;
   }
 
+  /** The tally and the button under the grid, updated in place wherever they
+      can be. Rewriting the button's host replaces the button, and a replaced
+      button is one the keyboard has lost — which is why the old code had to
+      hunt it down and focus it again, and why the page jumped. */
+  function renderTallies(results, shownCount) {
+    if (countHost) {
+      countHost.innerHTML = results.length
+        ? `Prikazano <strong>${formatNumber(shownCount)}</strong> od <strong>${formatNumber(results.length)}</strong>`
+        : 'Nema rezultata';
+    }
+
+    if (!loadMoreHost) return;
+    const remaining = results.length - shownCount;
+    if (remaining <= 0) { loadMoreHost.innerHTML = ''; return; }
+
+    const label = `Prikaži još ${formatNumber(Math.min(PAGE, remaining))}`;
+    const rest = `Još ${formatNumber(remaining)} u ovoj selekciji`;
+    const btn = loadMoreHost.querySelector('[data-load-more]');
+    if (btn) {
+      btn.textContent = label;
+      const note = loadMoreHost.querySelector('[data-load-rest]');
+      if (note) note.textContent = rest;
+      return;
+    }
+    loadMoreHost.innerHTML = `
+      <button type="button" class="btn btn--ghost" data-load-more>${label}</button>
+      <p class="t-meta text-dim" data-load-rest>${rest}</p>`;
+  }
+
   function renderResults(results) {
     const slice = results.slice(0, state.shown);
 
@@ -286,18 +315,20 @@ export async function initShop() {
       renderGrid(grid, slice, { numbered: false });
     }
 
-    if (countHost) {
-      countHost.innerHTML = results.length
-        ? `Prikazano <strong>${formatNumber(slice.length)}</strong> od <strong>${formatNumber(results.length)}</strong>`
-        : 'Nema rezultata';
-    }
+    renderTallies(results, slice.length);
 
-    if (loadMoreHost) {
-      const remaining = results.length - slice.length;
-      loadMoreHost.innerHTML = remaining > 0 ? `
-        <button type="button" class="btn btn--ghost" data-load-more>Prikaži još ${formatNumber(Math.min(PAGE, remaining))}</button>
-        <p class="t-meta text-dim">Još ${formatNumber(remaining)} u ovoj selekciji</p>` : '';
-    }
+    refreshMotion();
+    initMotion(grid);
+  }
+
+  /** One page more, added to the bottom. Nothing already on the screen is
+      touched: the cards stay, their covers stay loaded, the button stays the
+      same element under the same finger, and the page does not move. */
+  function appendResults(results, from) {
+    const slice = results.slice(from, state.shown);
+    if (slice.length) renderGrid(grid, slice, { numbered: false, append: true, indexFrom: from });
+
+    renderTallies(results, Math.min(state.shown, results.length));
 
     refreshMotion();
     initMotion(grid);
@@ -370,12 +401,13 @@ export async function initShop() {
     }
 
     if (e.target.closest('[data-load-more]')) {
+      const from = state.shown;
       state.shown += PAGE;
-      const results = currentResults();
-      renderResults(results);
-      // paging is not part of the shareable URL
-      const btn = $('[data-load-more]');
-      btn?.focus();
+      // Appended, not re-rendered, and nothing is focused or scrolled to
+      // afterwards: the click leaves the visitor exactly where they were
+      // standing, with the next page of records now below them.
+      // Paging stays out of the shareable URL.
+      appendResults(currentResults(), from);
     }
   });
 

@@ -7,7 +7,7 @@
 
 import {
   loadProducts, newest, isOnSale, formatPrice, effectivePrice,
-  taxonomyLine, buildFacets,
+  taxonomyLine, buildFacets, formatName,
 } from './store.js';
 import { $, $$, esc, renderGrid, buildMarquee, artworkMarkup, vinylMarkup, mountArtwork } from './ui.js';
 import { initMotion, initHeroTransition } from './motion.js';
@@ -44,7 +44,10 @@ function initNowPlaying(products) {
   let held = false;   // the visitor took the controls; stop flipping under them
 
   const paint = (p) => {
-    const bits = [p.format, p.year].filter(Boolean).join(' · ');
+    // formatName, not the raw field: that one still holds the whole pressing
+    // description, and "LP, Album, Reissue, Remastered, 180g · 2020" is not a
+    // line anybody reads off a deck.
+    const bits = [formatName(p), p.year].filter(Boolean).join(' · ');
     line.innerHTML = `<span class="now__artist">${esc(p.artist || 'Crazy Vinyl Shop')}</span>`
       + `<span class="now__title">${esc(p.title || p.slug)}</span>`
       + (bits ? `<span class="now__meta">${esc(bits)}</span>` : '');

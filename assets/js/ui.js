@@ -296,9 +296,21 @@ export function productCard(p, { index, showAdd = true } = {}) {
     </article>`;
 }
 
+/**
+ * opts.append adds to what is already there instead of replacing it, which is
+ * what "Prikaži još" wants: rebuilding the grid threw away cards the visitor
+ * was reading, took the page's height with them for a frame, and brought
+ * everything back faded out to enter again. mountArtwork skips slots it has
+ * already filled, so the covers already on screen are left alone.
+ */
 export function renderGrid(host, products, opts = {}) {
   if (!host) return;
-  host.innerHTML = products.map((p, i) => productCard(p, { ...opts, index: opts.numbered ? i : undefined })).join('');
+  const from = opts.indexFrom || 0;
+  const html = products
+    .map((p, i) => productCard(p, { ...opts, index: opts.numbered ? from + i : undefined }))
+    .join('');
+  if (opts.append) host.insertAdjacentHTML('beforeend', html);
+  else host.innerHTML = html;
   mountArtwork(host);
 }
 
