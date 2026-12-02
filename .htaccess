@@ -1,0 +1,77 @@
+# Crazy Vinyl Shop — Apache / cPanel host configuration.
+#
+# The site is static: every page is a real index.html in a real directory, so
+# there is no front controller and nothing to route. What is left is the
+# handful of things a host gets wrong by default — the 404 page, directory
+# listings, compression, and how long a browser may keep an asset.
+#
+# Nothing here is required for the site to work. An nginx host ignores this
+# file entirely; on Apache every block is wrapped in <IfModule> so a missing
+# module is skipped instead of throwing a 500.
+
+DirectoryIndex index.html
+
+# Our own 404 page, not the host's. The leading slash is document-root
+# relative, so this is correct only when the site is served at a domain root
+# (crazyvinylshop.rs), which is how it is built.
+ErrorDocument 404 /404.html
+
+# A directory without an index.html should 404, not print its contents.
+Options -Indexes
+
+<IfModule mod_headers.c>
+  # Nothing on this site is meant to be framed, and no page needs to guess a
+  # content type.
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Serve one address, not four. The canonical link in every page head says
+  # https:// and no www, so the host should say the same thing.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
+  AddOutputFilterByType DEFLATE application/javascript application/json
+  AddOutputFilterByType DEFLATE application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  # CSS and JS carry a ?v=<hash> that changes with their contents, so a long
+  # cache is safe: a changed file is a changed URL.
+  ExpiresByType text/css                 "access plus 1 year"
+  ExpiresByType application/javascript   "access plus 1 year"
+
+  # Covers are replaced in place under the same filename, so a year would
+  # leave a stale sleeve on screen for a year.
+  ExpiresByType image/webp               "access plus 7 days"
+  ExpiresByType image/jpeg               "access plus 7 days"
+  ExpiresByType image/png                "access plus 7 days"
+  ExpiresByType image/svg+xml            "access plus 7 days"
+  ExpiresByType font/woff2               "access plus 1 year"
+
+  # The catalogue JSON is what the shop reads to draw stock and prices. It is
+  # republished on every publish from the admin, so it has to be short.
+  ExpiresByType application/json         "access plus 10 minutes"
+  ExpiresByType text/html                "access plus 10 minutes"
+</IfModule>

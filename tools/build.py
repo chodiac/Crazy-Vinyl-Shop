@@ -32,7 +32,8 @@ for _stream in (sys.stdout, sys.stderr):
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from template import (  # noqa: E402
-    e, page, vinyl, marquee, eyebrow, crumbs, cms, set_logos, set_asset_version,
+    e, page, vinyl, marquee, eyebrow, crumbs, cms, set_logos, set_share_card,
+    set_asset_version,
     set_js_modules, SITE_URL,
 )
 
@@ -238,9 +239,22 @@ def display_name(p):
 # shared blocks
 # ---------------------------------------------------------------------------
 
+def cover_alt(p):
+    """What a cover is a picture of, for anyone who cannot see it.
+
+    The CMS has an alt field per image and nobody has filled in a single one
+    of the 226, which left every sleeve on the site announcing itself as
+    nothing. A sleeve is a picture of its own release, so the release names
+    it: "Omot izdanja — Black Sabbath, Paranoid". The CMS field still wins
+    where somebody does write one.
+    """
+    name = ' – '.join(x for x in (p.get('artist'), p.get('title')) if x)
+    return f'Omot izdanja — {name}' if name else 'Omot izdanja'
+
+
 def artwork(p, tag='OMOT / ARTWORK'):
     """The placeholder names the file it is waiting for."""
-    return f'''<figure class="sleeve" data-art="{e(p['slug'])}">
+    return f'''<figure class="sleeve" data-art="{e(p['slug'])}" data-art-alt="{e(cover_alt(p))}">
         <div class="ph">
           <span class="ph__tag">{e(tag)}</span>
           <span class="ph__mid">
@@ -1154,6 +1168,57 @@ def prepare_logo(stem, target_px, fallback=None):
     return '/images/gen/' + out_name, saved
 
 
+def prepare_share_card():
+    """The picture that comes up when somebody pastes the shop into a chat.
+
+    Every page carried og:title and og:description and no og:image at all,
+    which on Viber, WhatsApp and Facebook — which is how a Kragujevac record
+    shop actually gets passed around — means a bare grey rectangle with a link
+    in it. This draws one card, 1200x630, the size those scrapers want: the
+    shop's own lockup on the dark room colour, with a groove ring behind it.
+
+    One file for the whole site. A per-product card would need the cover, and
+    covers are not ours to compose.
+
+    Returns a root-relative path, or None without Pillow — in which case the
+    pages simply carry no og:image, exactly as before.
+    """
+    src = find_logo('natpislogo2', 'natpislogo')
+    if not src or src.lower().endswith('.svg'):
+        return None
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return None
+
+    W, H = 1200, 630
+    out_dir = os.path.join(ROOT, 'images', 'gen')
+    os.makedirs(out_dir, exist_ok=True)
+    key = hashlib.sha1(('og/%.4f/%.4f/%dx%d' % (TERRA_H, TERRA_S, W, H)).encode()).hexdigest()[:6]
+    out_name = 'share-%s.png' % key
+    out_path = os.path.join(out_dir, out_name)
+
+    if not os.path.isfile(out_path) or os.path.getmtime(out_path) < os.path.getmtime(src):
+        card = Image.new('RGB', (W, H), (14, 14, 16))   # --ink
+        d = ImageDraw.Draw(card)
+        # A record sits off the right edge, grooves only: the same ring the
+        # sections behind the hero draw, at a size that reads as a record.
+        cx, cy, r = W - 150, H // 2, 430
+        for i in range(0, r, 13):
+            d.ellipse((cx - i, cy - i, cx + i, cy + i), outline=(30, 30, 34), width=1)
+        d.ellipse((cx - 96, cy - 96, cx + 96, cy + 96), fill=(168, 52, 32))
+        d.ellipse((cx - 9, cy - 9, cx + 9, cy + 9), fill=(14, 14, 16))
+
+        mark = recolour_red(Image.open(src).convert('RGBA'))
+        target_w = 760
+        mark = mark.resize(
+            (target_w, max(1, round(mark.height * target_w / mark.width))), Image.LANCZOS)
+        card.paste(mark, (84, (H - mark.height) // 2), mark)
+        card.save(out_path, 'PNG', optimize=True)
+
+    return '/images/gen/' + out_name
+
+
 def main():
     ap = argparse.ArgumentParser(description='Build the Crazy Vinyl Shop site.')
     ap.add_argument('--base', default='',
@@ -1173,6 +1238,7 @@ def main():
     label_logo, label_note = prepare_logo('logo-label', 640, fallback='logo')
     wordmark, wordmark_note = prepare_logo('natpislogo2', 1000, fallback='natpislogo')
     set_logos(logo, label_logo, wordmark)
+    set_share_card(prepare_share_card())
 
     products = read('products.json')
     site = read('site.json')

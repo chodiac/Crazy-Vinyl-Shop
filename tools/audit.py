@@ -61,6 +61,76 @@ def resolves(page_path, link):
     return False
 
 
+def catalogue_report(products):
+    """What the catalogue itself is missing, title by title.
+
+    The link audit above answers "does the site hold together". It does not
+    answer "is there a price on everything we are selling", which is the
+    question that matters on the day the doors open. A record with no price,
+    or marked down with no sale price, is a page a customer cannot buy from
+    and nothing in the build complains about it.
+
+    This never fails the build. Every item here is editor's work in /admin —
+    218 of the 220 titles carry a cms- id, which means Supabase holds the live
+    value and anything changed in data/products.json is overwritten on the
+    next publish. So this prints a worklist, not an error.
+    """
+    try:
+        images = json.load(open(os.path.join(ROOT, 'data', 'images.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        images = {}
+
+    def name(p):
+        label = ' – '.join(x for x in (p.get('artist'), p.get('title')) if x)
+        return f"{label or '(bez naziva)'}  [{p['slug']}]"
+
+    def has(p, k):
+        return str(p.get(k) or '').strip() not in ('', '0')
+
+    year_like = re.compile(r'^(19|20)\d\d$')
+    lp_like = re.compile(r'^\d*x?lp$')
+
+    def is_lp(p):
+        return any(lp_like.match(t.strip().lower())
+                   for t in str(p.get('format') or '').split(','))
+
+    checks = [
+        ('bez cene', lambda p: not has(p, 'price')),
+        ('na akciji bez akcijske cene',
+         lambda p: p.get('onSale') and not has(p, 'salePrice')),
+        ('bez godine', lambda p: not has(p, 'year')),
+        # Only worth asking when a manifest exists at all. A local build has
+        # no covers — they live in Supabase and arrive with content.py pull —
+        # so without this guard every title reads as missing its sleeve and
+        # the one that genuinely is gets lost in the list.
+        ('bez omota', lambda p: bool(images) and p['slug'] not in images),
+        ('zanr je godina',
+         lambda p: any(year_like.match(g.strip())
+                       for g in str(p.get('genre') or '').split(','))),
+        ('format je samo "Vinyl"',
+         lambda p: str(p.get('format') or '').strip().lower() == 'vinyl'),
+        ('LP van kategorije ploce',
+         lambda p: is_lp(p) and str(p.get('category') or '').strip().lower() != 'ploce'),
+        ('bez izvodjaca ili naslova',
+         lambda p: not has(p, 'artist') or not has(p, 'title')),
+    ]
+
+    print('\n--- katalog: za doradu u /admin ---')
+    clean = True
+    for label, bad in checks:
+        hits = [p for p in products if bad(p)]
+        if not hits:
+            continue
+        clean = False
+        print(f'{len(hits):>4}  {label}')
+        for p in hits[:12]:
+            print(f'        {name(p)}')
+        if len(hits) > 12:
+            print(f'        ... i još {len(hits) - 12}')
+    if clean:
+        print('   nema primedbi')
+
+
 def main():
     pages = []
     for base, dirs, files in os.walk(ROOT):
@@ -121,6 +191,8 @@ def main():
     print(f'pages missing assets  : {len(missing_assets)}')
     for pg, a in missing_assets[:10]:
         print(f'   ! {pg} -> {a}')
+
+    catalogue_report(products)
 
     ok = not broken and not missing_pages and not missing_assets and index_slugs == data_slugs
     print('\nAUDIT:', 'PASS' if ok else 'FAIL')

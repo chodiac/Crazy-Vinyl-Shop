@@ -185,9 +185,22 @@ export function vinylMarkup(o = {}) {
  * The placeholder is intentionally legible: it names the product it is waiting
  * for, so dropping `images/products/<slug>.jpg` in place is unambiguous.
  */
+/**
+ * What a cover is a picture of, for anyone who cannot see it.
+ *
+ * The CMS has an alt field per image and not one of the 226 has been filled
+ * in, which left every sleeve on the site announcing itself as nothing. A
+ * sleeve is a picture of its own release, so the release names it. A written
+ * alt still wins — see mountArtwork. Mirrors cover_alt() in tools/build.py.
+ */
+export function coverAlt(p) {
+  const name = [p.artist, p.title].filter(Boolean).join(' – ');
+  return name ? `Omot izdanja — ${name}` : 'Omot izdanja';
+}
+
 export function artworkMarkup(p, { tag = 'OMOT / ARTWORK' } = {}) {
   return `
-    <figure class="sleeve" data-art="${esc(p.slug)}">
+    <figure class="sleeve" data-art="${esc(p.slug)}" data-art-alt="${esc(coverAlt(p))}">
       <div class="ph">
         <span class="ph__tag">${esc(tag)}</span>
         <span class="ph__mid">
@@ -402,7 +415,7 @@ function applyTheme(theme) {
   });
 
   const meta = $('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#f4efe4' : '#0e0e10');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#0e0e10');
 }
 
 /* --------------------------------------------------------------------------

@@ -79,6 +79,16 @@ def set_logos(logo, label_logo, wordmark=None):
     LOGO, LABEL_LOGO, WORDMARK = logo, label_logo, wordmark
 
 
+# The one og:image for the whole site, drawn by build.py. None means no
+# og:image tag at all, which is what every page carried until now.
+SHARE_CARD = None
+
+
+def set_share_card(path):
+    global SHARE_CARD
+    SHARE_CARD = path
+
+
 def e(value):
     """Escape for text and attribute contexts."""
     return html.escape('' if value is None else str(value), quote=True)
@@ -332,6 +342,25 @@ def footer(site, categories, counts):
 # page shell
 # ---------------------------------------------------------------------------
 
+def share_tags():
+    """og:image, absolute, or nothing.
+
+    A scraper will not resolve a relative og:image, and the path rewriter
+    turns root-relative links into ../.. hops per page depth — so this is one
+    of the few places that has to carry the full domain.
+    """
+    if not SHARE_CARD:
+        return ''
+    card = e(SITE_URL + SHARE_CARD)
+    return '\n'.join([
+        f'<meta property="og:image" content="{card}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="Crazy Vinyl Shop">',
+        f'<meta name="twitter:image" content="{card}">',
+    ])
+
+
 def page(*, title, description, path, body, site, categories, counts, genres,
          page_kind='', body_class='', jsonld=None, og_type='website'):
     canonical = f'{SITE_URL}{path}'
@@ -348,7 +377,7 @@ def page(*, title, description, path, body, site, categories, counts, genres,
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
 <link rel="canonical" href="{e(canonical)}">
-<meta name="theme-color" content="#0e0e10">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
 <meta property="og:type" content="{e(og_type)}">
@@ -358,6 +387,7 @@ def page(*, title, description, path, body, site, categories, counts, genres,
 <meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{e(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
+{share_tags()}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {import_map(ver)}{BOOT_SCRIPT}

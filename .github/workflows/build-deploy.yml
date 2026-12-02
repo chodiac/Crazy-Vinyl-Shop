@@ -46,11 +46,42 @@ jobs:
       - name: Audit
         run: python tools/audit.py
 
+      # The site is moving to its own host, so the build has to come off CI as
+      # something a person can download and upload. This is the served site
+      # and nothing else: no repository plumbing, no build scripts, no SQL, no
+      # notes. Unzip it into the document root as it is.
+      - name: Package the site
+        run: |
+          mkdir -p _bundle
+          rsync -a ./ _bundle/ \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude '.claude' \
+            --exclude '_bundle' \
+            --exclude 'tools' \
+            --exclude 'supabase' \
+            --exclude 'docs' \
+            --exclude '__pycache__' \
+            --exclude 'images/_unused' \
+            --exclude '.env.example' \
+            --exclude '.gitignore' \
+            --exclude '.gitattributes' \
+            --exclude 'README.md'
+          echo "bundled $(find _bundle -type f | wc -l) files, $(du -sh _bundle | cut -f1)"
+
+      - name: Upload the site bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: crazy-vinyl-shop-site
+          path: _bundle
+          retention-days: 30
+
+      # Pages stays switched on, serving the same bundle as a staging mirror.
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _bundle
 
   deploy:
     needs: build
