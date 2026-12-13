@@ -18,11 +18,11 @@
     "phoneHref": "+381659966623",
     "email": "crazyvinylshopkg@gmail.com",
     "hours": [
-      { "day": "Ponedeljak", "time": "12AM – 9PM" },
-      { "day": "Utorak", "time": "12AM – 9PM" },
-      { "day": "Sreda", "time": "12AM – 9PM" },
-      { "day": "Četvrtak", "time": "12AM – 9PM" },
-      { "day": "Petak", "time": "12AM – 9PM" },
+      { "day": "Ponedeljak", "time": "10AM – 9PM" },
+      { "day": "Utorak", "time": "10AM – 9PM" },
+      { "day": "Sreda", "time": "10AM – 9PM" },
+      { "day": "Četvrtak", "time": "10AM – 9PM" },
+      { "day": "Petak", "time": "10AM – 9PM" },
       { "day": "Subota", "time": "10AM – 9PM" },
       { "day": "Nedelja", "time": "Zatvoreno" }
     ]
