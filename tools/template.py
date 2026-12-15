@@ -215,8 +215,12 @@ def mobile_menu(site, categories, counts):
           <span class="text-terra">Rasprodaja</span><span class="mobile-menu__code">SALE</span>
         </a></li>''')
     items.append('''<li class="mobile-menu__item">
+        <a class="mobile-menu__link" href="/#tattoo" data-close-menu>
+          <span>Tattoo</span><span class="mobile-menu__code">SICARIO</span>
+        </a></li>''')
+    items.append('''<li class="mobile-menu__item">
         <a class="mobile-menu__link" href="/kontakt/" data-close-menu>
-          <span>Kontakt</span><span class="mobile-menu__code">TATTOO</span>
+          <span>Kontakt</span><span class="mobile-menu__code">INFO</span>
         </a></li>''')
 
     return f'''<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Meni" tabindex="-1">
@@ -328,7 +332,9 @@ def footer(site, categories, counts):
       </div>
     </div>
     <div class="footer__bottom">
-      <p class="footer__legal">{e(site['brand']['copyright'])}</p>
+      <p class="footer__legal">{e(site['brand']['copyright'])}<br>
+        <span class="footer__reg">{e(site['brand']['legalEntity'])} &middot; MB {e(site['brand']['companyId'])} &middot; PIB {e(site['brand']['taxId'])}</span>
+      </p>
       <p class="footer__legal">
         <button type="button" class="footer__pref" data-motion-toggle>Animacije</button>
       </p>

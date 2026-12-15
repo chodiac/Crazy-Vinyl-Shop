@@ -571,6 +571,131 @@
    other. */
 #tattoo.section--ring::after { right: auto; left: -17vw; }
 
+/* HOME — tattoo studio -----------------------------------------------------
+
+   Sicario is a second business sharing the shop's floor, and its mark is gold
+   on black: there is no version of it that sits on a white page without
+   looking like a sticker somebody left there. So the section stops being part
+   of the record shop's room and becomes a plate of its own, dark in both
+   themes, with the gold from the mark carried into the rule and the labels.
+
+   The colours here are literals rather than theme tokens on purpose. This
+   block is the studio's identity, not the shop's, and it should not move when
+   the shop's palette does.
+   ------------------------------------------------------------------------ */
+
+.section--tattoo {
+  --tat-gold: #d7ae4d;
+  --tat-fg: #efebe3;
+  --tat-dim: rgba(239, 235, 227, .62);
+  --ring-line: rgba(215, 174, 77, .11);
+  background: #0a0a0b;
+  color: var(--tat-fg);
+  /* The footer is dark too, so without this the plate and the footer run
+     together into one black field at the bottom of the page — hardest to
+     read in the light theme, where that field is already a surprise. */
+  border-bottom: 1px solid rgba(215, 174, 77, .2);
+}
+
+.section--tattoo .eyebrow { color: var(--tat-gold); }
+.section--tattoo .eyebrow::after { background: rgba(215, 174, 77, .3); }
+
+.tattoo {
+  display: grid;
+  gap: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+  justify-items: center;
+  text-align: center;
+}
+
+@media (min-width: 820px) {
+  .tattoo {
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+.tattoo__mark { width: 100%; max-width: 23rem; }
+
+/* The black the mark was exported on is keyed out in the build, so this is
+   artwork with a real alpha channel and needs no blend mode to sit here. */
+.tattoo__logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* No file: the studio's name carries the block instead, the same way the
+   shop falls back to type when images/logo.* is missing. */
+.tattoo__type {
+  display: block;
+  font-family: var(--ff-display);
+  font-size: var(--step-5);
+  line-height: .95;
+  color: var(--tat-gold);
+  text-transform: uppercase;
+}
+
+.tattoo__name { padding-block: .5rem 1rem; }
+.tattoo__note { color: var(--tat-dim); max-width: 48ch; }
+
+.tattoo__contact {
+  display: grid;
+  gap: 0;
+  margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  width: 100%;
+  max-width: 34rem;
+  border-top: 1px solid rgba(215, 174, 77, .22);
+}
+
+.tattoo__line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5rem 1.5rem;
+  padding-block: .85rem;
+  border-bottom: 1px solid rgba(215, 174, 77, .22);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--dur) var(--ease), padding-inline var(--dur) var(--ease);
+}
+
+.tattoo__line:hover,
+.tattoo__line:focus-visible {
+  background: rgba(215, 174, 77, .07);
+  padding-inline: .75rem;
+}
+
+.tattoo__k {
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--tat-gold);
+}
+
+.tattoo__v {
+  font-family: var(--ff-mono);
+  font-size: var(--step--1);
+  color: var(--tat-fg);
+}
+
+/* The studio's address is 29 characters of mono and on a 375px phone it
+   finishes exactly at the gutter. One narrower phone, or one longer address,
+   and it would not — so below this width the label steps above the value
+   instead of sharing the line with it. */
+@media (max-width: 460px) {
+  .tattoo__line {
+    flex-direction: column;
+    align-items: center;
+    gap: .3rem;
+    padding-block: 1rem;
+  }
+  .tattoo__v { font-size: var(--step--2); }
+}
+
 /* ==========================================================================
    HOME — the shop in its own numbers
    ========================================================================== */
@@ -931,7 +1056,37 @@
 
 /* sale page flavour ---------------------------------------------------- */
 
-.sale-head { background: var(--red-deep); color: var(--on-deep); }
+/* The sale head used to be one flat rectangle of red across the page: a
+   colour poured into a box, with nothing in it. It is now the same claret
+   with the groove pattern the rest of the site uses turning behind it, so it
+   reads as a record under the headline rather than a filled shape. */
+.sale-head {
+  position: relative;
+  overflow: hidden;
+  background: var(--red-deep);
+  color: var(--on-deep);
+}
+
+.sale-head::after {
+  content: '';
+  position: absolute;
+  inset-block: -40%;
+  right: -12vw;
+  aspect-ratio: 1;
+  translate: 0 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: repeating-radial-gradient(circle at 50% 50%,
+    rgba(246, 242, 234, .075) 0 1px, transparent 1px 14px);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 7%, #000 8% 86%, transparent 100%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 0 7%, #000 8% 86%, transparent 100%);
+}
+
+/* Black Friday draws its own backdrop; two would fight. */
+.is-bf .sale-head::after { display: none; }
+
+@media (max-width: 699px) { .sale-head::after { opacity: .6; } }
 
 /* The red hero would swallow the transparent header's terracotta wordmark, so
    this page starts with the compact dark bar instead. */

@@ -1675,6 +1675,20 @@
   color: var(--bone-40);
 }
 
+/* The registered name and the two numbers a Serbian shop has to show. It is
+   a long line of mono caps that nobody reads on purpose, so it sits a step
+   quieter than the copyright above it and is allowed to wrap. */
+.footer__reg {
+  display: block;
+  margin-top: .45rem;
+  max-width: 78ch;
+  font-size: var(--step--3, .68rem);
+  letter-spacing: .08em;
+  line-height: 1.6;
+  color: var(--bone-20);
+  text-wrap: pretty;
+}
+
 .footer__legal a { text-decoration: underline; text-underline-offset: .2em; }
 .footer__legal a:hover { color: var(--terra); }
 

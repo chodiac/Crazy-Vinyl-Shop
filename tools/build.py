@@ -367,6 +367,11 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
                          '<span class="hero-word__line"><span>Shop</span></span></h1>')
     store = site['store']
     tattoo = site['tattoo']
+    tattoo_mark = (
+        f'<img class="tattoo__logo" src="{e(TATTOO_LOGO)}" alt="{e(tattoo["name"])}" '
+        f'width="720" height="720" loading="lazy" decoding="async">'
+        if TATTOO_LOGO else
+        f'<span class="tattoo__type">{e(tattoo["name"])}</span>')
     h = pages['home']
     total = len(products)
     avail = sum(1 for p in products if p['available'])
@@ -550,25 +555,23 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   </div>
 </section>
 
-<section class="section section--ring" id="tattoo">
+<section class="section section--ring section--tattoo" id="tattoo">
   <div class="wrap">
-    <div class="band">
-      <div>
+    <div class="tattoo">
+      <div class="tattoo__mark">{tattoo_mark}</div>
+      <div class="tattoo__body">
         {eyebrow(h['tattooEyebrow'], key='home.tattooEyebrow')}
-        <h2 class="t-display t-display--lg" style="padding-block:.5rem 1rem" data-cms="site.tattoo.name">{e(tattoo['name'])}</h2>
-        <p class="t-body text-dim" data-cms="site.tattoo.note">{e(tattoo['note'])}</p>
-      </div>
-      <div class="panel panel--ink">
-        <span class="panel__corner">Sicario</span>
-        <div class="contact-list">
-          <div class="contact-list__row">
-            <span class="contact-list__k">Telefon</span>
-            <span class="contact-list__v"><a href="tel:{e(tattoo['phoneHref'])}">{e(tattoo['phone'])}</a></span>
-          </div>
-          <div class="contact-list__row" style="border-bottom:0;padding-bottom:0">
-            <span class="contact-list__k">E-mail</span>
-            <span class="contact-list__v"><a href="mailto:{e(tattoo['email'])}">{e(tattoo['email'])}</a></span>
-          </div>
+        <h2 class="t-display t-display--lg tattoo__name" data-cms="site.tattoo.name">{e(tattoo['name'])}</h2>
+        <p class="t-body tattoo__note" data-cms="site.tattoo.note">{e(tattoo['note'])}</p>
+        <div class="tattoo__contact">
+          <a class="tattoo__line" href="tel:{e(tattoo['phoneHref'])}">
+            <span class="tattoo__k">Telefon</span>
+            <span class="tattoo__v">{e(tattoo['phone'])}</span>
+          </a>
+          <a class="tattoo__line" href="mailto:{e(tattoo['email'])}">
+            <span class="tattoo__k">E-mail</span>
+            <span class="tattoo__v">{e(tattoo['email'])}</span>
+          </a>
         </div>
       </div>
     </div>
@@ -1059,6 +1062,68 @@ def notfound_body(pages):
 # main
 # ---------------------------------------------------------------------------
 
+# The tattoo studio's mark. Set in main(); None until then, and None for good
+# if images/sicario-logo.* is ever removed.
+TATTOO_LOGO = None
+
+
+def prepare_tattoo_mark(stem='sicario-logo', target_px=720):
+    """Cut the studio's mark off the black square it was exported on.
+
+    The file is gold-and-bone artwork drawn on solid black — a glow on a
+    plate, the way a tattoo flash sheet is photographed. Laid on the page it
+    is a black square, and CSS `mix-blend-mode: screen` only looks like it
+    solves that: the source is lossy, so its black is really a field of 8s and
+    10s, and screening lifts every one of them into a visible rectangle.
+
+    So the conversion is done once, here, properly. For art drawn on black,
+    brightness *is* coverage: alpha = max(r, g, b), and the colour is what is
+    left once that coverage is divided back out. That is the exact inverse of
+    compositing it onto black, so the gold comes back at full strength with
+    clean edges, and the compression noise lands at an alpha of 3 or 4 where
+    nobody will ever meet it.
+
+    The colour is written lossy and the alpha channel lossless. That is the
+    split that matters: a lossy alpha would smear the cut back into a faint
+    square, while the gold itself survives compression without complaint, and
+    the file comes down from 345kB to about 205.
+    """
+    src = find_logo(stem)
+    if not src:
+        return None, None
+    try:
+        from PIL import Image
+    except ImportError:
+        return '/images/' + os.path.basename(src), 'master (install Pillow)'
+
+    out_dir = os.path.join(ROOT, 'images', 'gen')
+    os.makedirs(out_dir, exist_ok=True)
+    out_name = '%s-%d-cut.webp' % (os.path.splitext(os.path.basename(src))[0], target_px)
+    out_path = os.path.join(out_dir, out_name)
+
+    if not os.path.isfile(out_path) or os.path.getmtime(out_path) < os.path.getmtime(src):
+        im = Image.open(src).convert('RGB')
+        if im.width > target_px:
+            im = im.resize(
+                (target_px, max(1, round(im.height * target_px / im.width))), Image.LANCZOS)
+        out = []
+        for r, g, b in im.getdata():
+            a = max(r, g, b)
+            if a < 8:                     # the plate, and the noise on it
+                out.append((0, 0, 0, 0))
+                continue
+            k = 255.0 / a
+            out.append((min(255, round(r * k)), min(255, round(g * k)),
+                        min(255, round(b * k)), a))
+        cut = Image.new('RGBA', im.size)
+        cut.putdata(out)
+        cut.save(out_path, 'WEBP', quality=88, alpha_quality=100, method=6)
+
+    saved = '%dkB from %dkB' % (
+        round(os.path.getsize(out_path) / 1024), round(os.path.getsize(src) / 1024))
+    return '/images/gen/' + out_name, saved
+
+
 def find_logo(stem, fallback=None):
     """The shop's own file for this slot, whatever format it arrived in.
 
@@ -1120,7 +1185,7 @@ def recolour_red(im):
     return im
 
 
-def prepare_logo(stem, target_px, fallback=None):
+def prepare_logo(stem, target_px, fallback=None, recolour=True):
     """Return the URL to use for a logo slot, resizing the master if needed.
 
     The file dropped into images/ is usually an export at full resolution — the
@@ -1149,7 +1214,8 @@ def prepare_logo(stem, target_px, fallback=None):
     # against the source, so changing the orange left every derivative
     # untouched — the source had not moved. A name that carries the settings
     # cannot go stale: new settings, new file, built on the spot.
-    key = hashlib.sha1(('%.4f/%.4f' % (TERRA_H, TERRA_S)).encode()).hexdigest()[:6]
+    key = hashlib.sha1(
+        (('%.4f/%.4f' % (TERRA_H, TERRA_S)) if recolour else 'asis').encode()).hexdigest()[:6]
     out_name = '%s-%d-%s.webp' % (
         os.path.splitext(os.path.basename(src))[0], target_px, key)
     out_path = os.path.join(out_dir, out_name)
@@ -1160,7 +1226,8 @@ def prepare_logo(stem, target_px, fallback=None):
         if im.width > target_px:
             height = max(1, round(im.height * target_px / im.width))
             im = im.resize((target_px, height), Image.LANCZOS)
-        im = recolour_red(im)
+        if recolour:
+            im = recolour_red(im)
         im.save(out_path, 'WEBP', quality=88, method=6)
 
     saved = '%dkB from %dkB' % (
@@ -1234,11 +1301,13 @@ def main():
     set_asset_version(asset_fingerprint())
     set_js_modules(js_modules())
 
+    global TATTOO_LOGO
     logo, logo_note = prepare_logo('logo', 256)
     label_logo, label_note = prepare_logo('logo-label', 640, fallback='logo')
     wordmark, wordmark_note = prepare_logo('natpislogo2', 1000, fallback='natpislogo')
     set_logos(logo, label_logo, wordmark)
     set_share_card(prepare_share_card())
+    TATTOO_LOGO, tattoo_note = prepare_tattoo_mark()
 
     products = read('products.json')
     site = read('site.json')
@@ -1519,6 +1588,8 @@ def main():
           + (' [' + logo_note + ']' if logo_note else ''))
     print('record label logo    : ' + (label_logo or 'typographic fallback')
           + (' [' + label_note + ']' if label_note else ''))
+    print('tattoo mark          : ' + (TATTOO_LOGO or 'typographic fallback')
+          + (f' [{tattoo_note}]' if tattoo_note else ''))
     print('hero wordmark        : ' + (wordmark or 'typographic fallback')
           + (' [' + wordmark_note + ']' if wordmark_note else ''))
 

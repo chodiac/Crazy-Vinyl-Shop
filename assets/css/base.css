@@ -40,10 +40,15 @@
   --terra: #df6f51;
   --terra-dark: #86341b;
   --amber: #fbb040;
-  --red: #ef4136;
-  /* the brand red only reaches 3.4:1 with off-white, so fills that carry
-     text use a deeper shade and keep --red for marks and small accents */
-  --red-deep: #bf2317;
+  /* Claret, not pillar box. The sale red used to be #ef4136 — a fire-engine
+     red that sat two hues off --terra and made every discounted record look
+     like a supermarket shelf tag. A record shop's red is the one on an inner
+     sleeve: deeper, slightly blue of centre, and clearly a different signal
+     from the shop's orange rather than a louder version of it.
+     --red carries marks and small accents; --red-deep carries fills that
+     have text on them, and clears 8:1 against --on-deep. */
+  --red: #e2566a;
+  --red-deep: #8c1c2a;
   --ok: #7fc26b;
 
   /* Fixed pairings. These never flip: amber and red keep their own contrast
@@ -176,8 +181,8 @@
   --terra: #a8482c;
   --terra-dark: #7d3119;
   --amber: #b9780a;
-  --red: #c4271b;
-  --red-deep: #ab1d12;
+  --red: #a81f2d;
+  --red-deep: #7a1f2b;
   --ok: #3f7f2c;
 
   --overlay: rgba(255, 255, 255, .92);

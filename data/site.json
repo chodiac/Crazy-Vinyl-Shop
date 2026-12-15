@@ -7,6 +7,8 @@
     "tagline": "Prodavnica gramofonskih ploča, diskova i muzičke robe",
     "description": "Online shop: prodaja stranih i domaćih diskova (CD, DVD, BluRay) i gramofonskih ploča (Vinili, LP), slagalica, majica, knjiga i ostalo. Jednostavno poručivanje. Plaćanje pouzećem ili karticom. Crazy Vinyl Shop, Srbija.",
     "legalEntity": "MILA DIMITRIJEVIĆ PR TRGOVINA NA MALO POLOVNOM ROBOM CRAZI VINIL RADIONICA KRAGUJEVAC",
+    "companyId": "66212408",
+    "taxId": "112588597",
     "copyright": "Copyright © 2026 – Crazy Vinyl Shop | All rights reserved",
     "poweredBy": { "label": "flowstate.rs", "url": "https://flowstate.rs" }
   },
@@ -44,7 +46,8 @@
     { "label": "Majice", "href": "/majice/" },
     { "label": "Šolje", "href": "/solje/" },
     { "label": "Ostalo", "href": "/ostalo/" },
-    { "label": "Rasprodaja", "href": "/rasprodaja/", "accent": true }
+    { "label": "Rasprodaja", "href": "/rasprodaja/", "accent": true },
+    { "label": "Tattoo", "href": "/#tattoo" }
   ],
   "secondaryNav": [
     { "label": "Proizvodi", "href": "/proizvodi/" },

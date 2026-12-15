@@ -76,6 +76,57 @@ jobs:
           path: _bundle
           retention-days: 30
 
+      # Send the built site to the shop's own host.
+      #
+      # Without this step the chain stops at GitHub: publishing from /admin
+      # would rebuild the site and change nothing a customer can see. With it,
+      # a price edited in the admin is on crazyvinylshop.rs a few minutes
+      # later and nobody has to touch a file.
+      #
+      # It does nothing until the four secrets exist, so the workflow behaves
+      # exactly as before for anyone who has not set them.
+      #
+      # DEPLOY_USER should be an FTP account scoped to the site's own folder,
+      # not the main cPanel login: if this secret ever leaks it must not reach
+      # the other sites on that server.
+      #
+      # Removal is opt-in. A mirror that deletes what it does not recognise is
+      # right for a folder it owns and catastrophic for one it does not, and
+      # the difference is a single mistyped DEPLOY_PATH. Set the DEPLOY_DELETE
+      # variable to 1 once a deploy has been seen to land in the right place.
+      - name: Upload to the shop host
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_DELETE: ${{ vars.DEPLOY_DELETE }}
+        run: |
+          set -eu
+          if [ -z "${DEPLOY_HOST:-}" ] || [ -z "${DEPLOY_USER:-}" ] \
+             || [ -z "${DEPLOY_PASSWORD:-}" ] || [ -z "${DEPLOY_PATH:-}" ]; then
+            echo "Host credentials are not set."
+            echo "Download the crazy-vinyl-shop-site artifact and upload it by hand."
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          DEL=""
+          [ "${DEPLOY_DELETE:-}" = "1" ] && DEL="--delete"
+          # FTPS, and the certificate on shared hosting is usually the host's
+          # own rather than the site's, so the name will not match. The
+          # connection is still encrypted; it is the name check that is off.
+          lftp -c "
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ssl:verify-certificate no;
+            set net:max-retries 3;
+            open -u '$DEPLOY_USER','$DEPLOY_PASSWORD' '$DEPLOY_HOST';
+            mirror --reverse --only-newer --parallel=4 $DEL \
+                   --verbose=1 _bundle '$DEPLOY_PATH';
+          "
+          echo "Deployed to ${DEPLOY_PATH}${DEL:+ (with removals)}"
+
       # Pages stays switched on, serving the same bundle as a staging mirror.
       - uses: actions/configure-pages@v5
 
