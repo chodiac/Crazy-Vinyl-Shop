@@ -175,6 +175,7 @@ def header(site, categories):
       {wordmark}
     </a>
     <nav class="nav" aria-label="Glavna navigacija">{nav}
+      <a class="nav__link" href="/#tattoo">Tattoo</a>
       <a class="nav__link" href="/kontakt/">Kontakt</a>
     </nav>
     <div class="header__tools">
@@ -289,6 +290,25 @@ def footer(site, categories, counts):
     store = site['store']
     tattoo = site['tattoo']
 
+    # Every one of these is read with .get(), and the line is only drawn from
+    # the parts that are there.
+    #
+    # data/site.json is the base, not the truth: content.py pull replaces the
+    # whole file with whatever the CMS has published, and a document written
+    # before a key existed simply does not have it. Reading site['brand']
+    # ['companyId'] directly put a KeyError between a push and a deployed
+    # site — the build passed on this machine, where the file has the key,
+    # and died in CI, where the CMS had handed over one that did not.
+    #
+    # Nothing in the chrome is worth failing a build over.
+    brand = site.get('brand', {})
+    reg = ' · '.join(x for x in (
+        brand.get('legalEntity'),
+        f'MB {brand["companyId"]}' if brand.get('companyId') else '',
+        f'PIB {brand["taxId"]}' if brand.get('taxId') else '',
+    ) if x)
+    registration = f'<br><span class="footer__reg">{e(reg)}</span>' if reg else ''
+
     return f'''<footer class="footer">
   <div class="footer__disc" data-parallax="40">{vinyl(label='CVS', speed=0.55)}</div>
   <div class="wrap footer__inner">
@@ -332,9 +352,7 @@ def footer(site, categories, counts):
       </div>
     </div>
     <div class="footer__bottom">
-      <p class="footer__legal">{e(site['brand']['copyright'])}<br>
-        <span class="footer__reg">{e(site['brand']['legalEntity'])} &middot; MB {e(site['brand']['companyId'])} &middot; PIB {e(site['brand']['taxId'])}</span>
-      </p>
+      <p class="footer__legal">{e(site['brand']['copyright'])}{registration}</p>
       <p class="footer__legal">
         <button type="button" class="footer__pref" data-motion-toggle>Animacije</button>
       </p>
