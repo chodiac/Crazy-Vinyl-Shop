@@ -325,6 +325,14 @@ export const GROUPS = [
           T('brand.city', 'Grad (velikim slovima)'),
           T('brand.country', 'Država'),
           T('brand.legalEntity', 'Pravno lice'),
+          // These two reach the live site only from here. data/site.json is
+          // the base; CI replaces it with the published CMS document, and
+          // that document carries exactly the fields this schema names — so a
+          // key added to the repository and not to this list never arrives.
+          T('brand.companyId', 'Matični broj',
+            { help: 'Prikazuje se u podnožju svake strane, uz pravno lice i PIB.' }),
+          T('brand.taxId', 'PIB',
+            { help: 'Prikazuje se u podnožju svake strane, uz pravno lice i matični broj.' }),
           T('brand.copyright', 'Copyright u podnožju'),
           T('brand.poweredBy.label', 'Izrada sajta — naziv'),
           U('brand.poweredBy.url', 'Izrada sajta — link'),
