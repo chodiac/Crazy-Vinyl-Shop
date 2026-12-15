@@ -1,6 +1,6 @@
 # Uputstvo za uređivanje sajta
 
-Sajt se menja preko admin panela na adresi **crazyvinylshop.rs/admin/**.
+Sajt se menja preko admin panela na adresi **crazyvinylshop.com/admin/**.
 Nije potrebno dirati kod.
 
 ---

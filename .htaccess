@@ -13,7 +13,7 @@ DirectoryIndex index.html
 
 # Our own 404 page, not the host's. The leading slash is document-root
 # relative, so this is correct only when the site is served at a domain root
-# (crazyvinylshop.rs), which is how it is built.
+# (crazyvinylshop.com), which is how it is built.
 ErrorDocument 404 /404.html
 
 # A directory without an index.html should 404, not print its contents.
@@ -39,6 +39,19 @@ Options -Indexes
 
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+  # Prodavnica se preselila sa .rs na .com. Stari domen nosi godine Google
+  # istorije i 1.479 indeksiranih adresa, pa on ne sme da bude stranica sa
+  # porukom "preselili smo se" — to je za čoveka link, a za pretragu ćorsokak.
+  # 301 je jedino što Google čita kao "ovo je isti sajt, prenesi mu rang".
+  #
+  # Pravilo radi samo kad .rs jednom bude uperen na ovaj server. Do tada stoji
+  # i ništa ne košta. Hvata TAČNO .rs domen, a ne svaki host koji nije .com:
+  # privremena cPanel adresa (crazyvinylshop.rs.markmywords.rs) je jedini
+  # način da se sajt vidi dok .com ne prohoda, i mora da nastavi da radi.
+  # Putanja se prenosi, pa se stare /vinyls/ adrese dole i dalje prevode.
+  RewriteCond %{HTTP_HOST} ^(www\.)?crazyvinylshop\.rs$ [NC]
+  RewriteRule ^ https://crazyvinylshop.com%{REQUEST_URI} [R=301,L]
 </IfModule>
 
 # Three records came out of the import with typos in their address and were

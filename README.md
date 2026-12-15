@@ -39,7 +39,7 @@ python tools/audit.py
 Generated pages link **relatively** — `./assets/...` from the root, `../../assets/...`
 from a product page. That is why the site works unchanged at:
 
-- a real domain root (`crazyvinylshop.rs`)
+- a real domain root (`crazyvinylshop.com`)
 - a GitHub Pages **project** site (`user.github.io/repo/`)
 - a GitHub Pages **user** site (`user.github.io/`)
 - a plain folder opened from disk

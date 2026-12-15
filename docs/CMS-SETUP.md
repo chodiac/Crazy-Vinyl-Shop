@@ -128,7 +128,7 @@ Email → Allow new users to sign up: off**.
 ### Password reset e-mails
 
 Supabase sends them. **Authentication → URL Configuration → Redirect URLs** must
-include `https://crazyvinylshop.rs/admin/` (and your Pages URL if different),
+include `https://crazyvinylshop.com/admin/` (and your Pages URL if different),
 or the link in the mail will be rejected.
 
 ## 2. GitHub
@@ -182,8 +182,8 @@ A browser will only call the function from an origin the function names back.
 
 ```
 https://chodiac.github.io      GitHub Pages
-https://crazyvinylshop.rs      the custom domain
-https://www.crazyvinylshop.rs
+https://crazyvinylshop.com     the custom domain
+https://www.crazyvinylshop.com
 http://localhost:5180          local preview
 http://127.0.0.1:5180
 ```
