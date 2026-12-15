@@ -1307,7 +1307,9 @@ def opening_hours(hours):
     absence.
     """
     out = []
-    for h in hours:
+    for h in hours or ():
+        if not isinstance(h, dict):
+            continue
         day = DAY_SCHEMA.get(h.get('day'))
         if not day:
             continue
@@ -1487,7 +1489,7 @@ def main():
              'address': {'@type': 'PostalAddress', 'streetAddress': site['store']['street'],
                          'addressLocality': site['store']['city'], 'addressCountry': 'RS'},
              'sameAs': [s['url'] for s in site['social']],
-             'openingHoursSpecification': opening_hours(site['store']['hours']),
+             'openingHoursSpecification': opening_hours(site['store'].get('hours')),
              **({'image': SITE_URL + share_card, 'logo': SITE_URL + share_card}
                 if share_card else {}),
              'priceRange': price_range(products),
@@ -1593,8 +1595,8 @@ def main():
                                   else 'https://schema.org/UsedCondition')
 
         cover = manifest.get(p['slug'], {}).get('url')
-        cat_label = next((c['label'] for c in categories if c['slug'] == p['category']),
-                         p['category'])
+        cat_label = next((c.get('label') or c['slug'] for c in categories
+                          if c.get('slug') == p['category']), p['category'])
         crumbs_ld = crumb_ld([
             ('Početna', '/'),
             (cat_label, f"/{p['category']}/"),
