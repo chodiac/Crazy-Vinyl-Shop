@@ -533,7 +533,8 @@ function openEditor(slug, afterSave) {
           'Kada je sniženje uključeno, ovo je precrtana stara cena.'),
         field('Snižena cena', bind('salePrice', input(draft.salePrice, { type: 'number', min: '0' }), num)),
         field('Količina na lageru', bind('stock', input(draft.stock, { type: 'number', min: '0' }), num),
-          'Prazno = ne prikazuje se.')),
+          'Kada je upisana, ona odlučuje: 0 znači rasprodato, bez obzira na kvačicu ispod. '
+          + 'Korpa tada ne da da se naruči više primeraka nego što ih ima. Prazno = radi kvačica.')),
       el('div', { style: 'display:grid;gap:.4rem;margin-top:.7rem' },
         check('onSale', 'Na sniženju'),
         check('available', 'Na stanju'))),

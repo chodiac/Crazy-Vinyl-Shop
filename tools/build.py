@@ -45,7 +45,7 @@ DATA = os.path.join(ROOT, 'data')
 INDEX_FIELDS = [
     'id', 'slug', 'artist', 'title', 'category', 'price', 'salePrice', 'currency',
     'available', 'onSale', 'condition', 'format', 'genre', 'year', 'country',
-    'origin', 'addedAt', 'trackCount', 'hasNotes', 'featured',
+    'origin', 'addedAt', 'trackCount', 'hasNotes', 'featured', 'stock',
 ]
 
 
@@ -1286,6 +1286,33 @@ def prepare_share_card():
     return '/images/gen/' + out_name
 
 
+def apply_stock(products):
+    """Let a counted stock decide availability, where there is one.
+
+    The catalogue has carried two ideas of stock since the import: `available`,
+    a yes/no the shop flips by hand, and `stock`, a number that the product
+    page has always been willing to print and that nothing has ever been able
+    to set. One record, two answers, and no rule about which wins.
+
+    The rule is this: a number beats a flag. Where `stock` is an integer it is
+    the truth and `available` is derived from it, so a shop that counts down
+    to zero never has to remember to flip anything. Where it is absent —
+    which is all 220 titles until somebody starts counting — the flag stands
+    exactly as before.
+
+    Nothing is invented. A title with no stock number does not acquire one,
+    because `available: true` says the shop has it, not that it has one.
+    """
+    counted = 0
+    for p in products:
+        n = p.get('stock')
+        if isinstance(n, bool) or not isinstance(n, int):
+            continue
+        p['available'] = n > 0
+        counted += 1
+    return counted
+
+
 def main():
     ap = argparse.ArgumentParser(description='Build the Crazy Vinyl Shop site.')
     ap.add_argument('--base', default='',
@@ -1310,6 +1337,9 @@ def main():
     TATTOO_LOGO, tattoo_note = prepare_tattoo_mark()
 
     products = read('products.json')
+    # before anything reads p['available'], so every page, the index and the
+    # structured data agree on one answer
+    counted = apply_stock(products)
     site = read('site.json')
     categories = read('categories.json')
     privacy = read('privacy.json')
@@ -1336,6 +1366,8 @@ def main():
             p.get('origin', ''), p.get('addedAt', ''),
             len(p.get('tracklist') or []), bool(p.get('notes')),
             bool(p.get('featured')),
+            p.get('stock') if isinstance(p.get('stock'), int)
+            and not isinstance(p.get('stock'), bool) else None,
         ])
     write('data/index.json', json.dumps({'fields': INDEX_FIELDS, 'rows': rows}, ensure_ascii=False))
 
@@ -1571,7 +1603,9 @@ def main():
     print(f'products             : {len(by_slug)}')
     for c in categories:
         print(f'  {c["label"]:<10}: {counts.get(c["slug"], 0)}')
-    print(f'  na stanju  : {sum(1 for p in products if p["available"])}')
+    print(f'  na stanju  : {sum(1 for p in products if p["available"])}'
+          + (f' (od toga {counted} sa prebrojanim stanjem)' if counted else
+             ' (nijedan naslov još nema prebrojano stanje)'))
     print(f'  rasprodato : {sum(1 for p in products if not p["available"])}')
     print(f'  na sniženju: {len(on_sale)}')
     if hidden:

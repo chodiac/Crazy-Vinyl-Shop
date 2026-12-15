@@ -31,7 +31,12 @@ function read() {
         artist: String(l.artist ?? ''),
         title: String(l.title ?? ''),
         price: Number(l.price) || 0,
-        qty: Math.min(MAX_QTY, Math.max(1, parseInt(l.qty, 10) || 1)),
+        // the stored cap comes back with the line, or a cart left open
+        // overnight would forget that the record exists only once
+        ...(Number.isInteger(l.cap) ? { cap: Math.min(MAX_QTY, l.cap) } : {}),
+        qty: Math.min(
+          Number.isInteger(l.cap) ? Math.min(MAX_QTY, l.cap) : MAX_QTY,
+          Math.max(1, parseInt(l.qty, 10) || 1)),
       }));
   } catch {
     return [];
@@ -87,9 +92,26 @@ export const has = (slug) => lines.some((l) => l.slug === slug);
  * the control at all, this is the second line of defence.
  * @returns {{ok:boolean, reason?:string}}
  */
+/**
+ * The most this product may be ordered at once.
+ *
+ * A counted stock is a real limit: these are second-hand records, so most of
+ * them exist once, and a cart that happily takes four of a single copy sets
+ * up a phone call nobody wants to make. Where the shop has not counted, the
+ * old blanket limit stands — the catalogue has not claimed a number, so the
+ * cart must not invent one.
+ */
+function ceiling(product) {
+  const n = product && product.stock;
+  return Number.isInteger(n) && n >= 0 ? Math.min(MAX_QTY, n) : MAX_QTY;
+}
+
 export function add(product, qty = 1) {
   if (!product || !product.slug) return { ok: false, reason: 'invalid' };
   if (product.available === false) return { ok: false, reason: 'soldout' };
+
+  const cap = ceiling(product);
+  if (cap < 1) return { ok: false, reason: 'soldout' };
 
   const price = Number(product.salePrice > 0 && product.onSale ? product.salePrice : product.price);
   if (!Number.isFinite(price) || price <= 0) return { ok: false, reason: 'noprice' };
@@ -98,8 +120,8 @@ export function add(product, qty = 1) {
   const want = Math.max(1, parseInt(qty, 10) || 1);
 
   if (existing) {
-    if (existing.qty >= MAX_QTY) return { ok: false, reason: 'max' };
-    existing.qty = Math.min(MAX_QTY, existing.qty + want);
+    if (existing.qty >= cap) return { ok: false, reason: 'max' };
+    existing.qty = Math.min(cap, existing.qty + want);
   } else {
     lines.push({
       slug: product.slug,
@@ -107,7 +129,10 @@ export function add(product, qty = 1) {
       artist: product.artist || '',
       title: product.title || '',
       price,
-      qty: Math.min(MAX_QTY, want),
+      qty: Math.min(cap, want),
+      // carried on the line so the cart drawer can hold the limit too,
+      // where the product object is no longer to hand
+      ...(Number.isInteger(product.stock) ? { cap: Math.min(MAX_QTY, product.stock) } : {}),
     });
   }
   write();
@@ -126,7 +151,8 @@ export function setQty(slug, qty) {
   if (!line) return;
   const next = parseInt(qty, 10);
   if (!Number.isFinite(next) || next < 1) { remove(slug); return; }
-  line.qty = Math.min(MAX_QTY, next);
+  const cap = Number.isInteger(line.cap) ? Math.min(MAX_QTY, line.cap) : MAX_QTY;
+  line.qty = Math.min(cap, next);
   write();
   emit();
 }
