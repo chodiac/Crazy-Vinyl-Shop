@@ -121,16 +121,44 @@ jobs:
           # happens to contain a quote would otherwise break out of the
           # quoting and fail in a way that looks like a login problem rather
           # than a syntax one. It also keeps the password out of any trace.
-          LFTP_PASSWORD="$DEPLOY_PASSWORD" \
-          lftp -c "
-            set ftp:ssl-force true;
-            set ftp:ssl-protect-data true;
-            set ssl:verify-certificate no;
-            set net:max-retries 3;
-            open -u '$DEPLOY_USER' --env-password '$DEPLOY_HOST';
-            mirror --reverse --only-newer --parallel=4 $DEL \
-                   --verbose=1 _bundle '$DEPLOY_PATH';
-          "
+          # Deljeni cPanel hosting brani se od previše brzih FTP veza: cPHulk
+          # i slične zaštite poseku nalog kad ih nabije. Prva tri deploya su
+          # nosila po nekoliko fajlova i prošla; prvi koji je nosio svih 233
+          # (promena domena dira svaku stranu) pao je posle sedamnaest minuta.
+          # Zato dve veze umesto četiri, i strpljenje umesto žurbe — deploy
+          # sme da traje, ne sme da pukne.
+          #
+          # --continue znači da ponovljeni pokušaj nastavlja gde je stao,
+          # umesto da ceo sajt šalje iz početka. Tri pokušaja, jer je prekinuta
+          # FTP veza stvar trenutka, a ne kvara.
+          ok=0
+          for try in 1 2 3; do
+            echo "::group::FTP prenos, pokušaj $try"
+            if LFTP_PASSWORD="$DEPLOY_PASSWORD" \
+               lftp -c "
+                 set ftp:ssl-force true;
+                 set ftp:ssl-protect-data true;
+                 set ssl:verify-certificate no;
+                 set net:timeout 30;
+                 set net:max-retries 5;
+                 set net:reconnect-interval-base 10;
+                 set net:reconnect-interval-multiplier 1;
+                 open -u '$DEPLOY_USER' --env-password '$DEPLOY_HOST';
+                 mirror --reverse --only-newer --continue --parallel=2 $DEL \
+                        --verbose=1 _bundle '$DEPLOY_PATH';
+               "; then
+              ok=1; echo "::endgroup::"; break
+            fi
+            echo "::endgroup::"
+            echo "Pokušaj $try nije prošao."
+            if [ "$try" -lt 3 ]; then sleep 60; fi
+          done
+          if [ "$ok" != "1" ]; then
+            echo "Prenos nije uspeo ni iz trećeg puta."
+            echo "Sajt je ispravno izgrađen — bundle stoji među artefaktima"
+            echo "ovog run-a i može da se otpremi ručno."
+            exit 1
+          fi
           echo "Deployed to ${DEPLOY_PATH}${DEL:+ (with removals)}"
 
       # Pages stays switched on, serving the same bundle as a staging mirror.
