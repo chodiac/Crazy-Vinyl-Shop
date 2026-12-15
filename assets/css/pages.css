@@ -2008,3 +2008,136 @@
    .wrap — the block itself is the container. Without this the ring is drawn
    over the mark and the contact rows. */
 .tattoo-plate > .tattoo { position: relative; z-index: 1; }
+
+/* ==========================================================================
+   The fan of records
+   ========================================================================== */
+
+.fan-sec {
+  position: relative;
+  padding-bottom: clamp(1rem, .5rem + 2vw, 2rem);
+  overflow: hidden;
+}
+
+.fan-sec__head {
+  display: grid;
+  justify-items: start;
+  gap: .35rem;
+  padding-bottom: clamp(.5rem, .2rem + 1vw, 1.25rem);
+}
+
+.fan-sec__title { line-height: .92; }
+.fan-sec__link { margin-top: .4rem; }
+
+@media (min-width: 760px) {
+  .fan-sec__head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .fan-sec__title { grid-column: 1; }
+  .fan-sec__link { grid-column: 2; grid-row: 2; margin-top: 0; }
+}
+
+/* The stage. A fixed aspect rather than a height, so the fan keeps its shape
+   from a phone to a wide desktop and the canvas never has to be re-laid-out
+   against a height that depends on its own contents. */
+.fan {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  min-height: 15rem;
+  perspective: 1400px;
+  touch-action: pan-y;
+}
+
+@media (max-width: 700px) {
+  .fan { aspect-ratio: 4 / 3; }
+}
+
+.fan__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---- the flat fan: first paint, and the fallback -------------------------
+   Laid out with the same arc the 3D version uses, so the swap is a change of
+   depth rather than a change of composition. */
+.fan__flat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity .6s var(--ease);
+}
+
+.fan__flat.is-replaced {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fan__card {
+  position: absolute;
+  width: clamp(7rem, 17vw, 13rem);
+  aspect-ratio: 1;
+  translate: calc(var(--off) * 58%) calc(abs(var(--off)) * 7%);
+  rotate: var(--rot);
+  transform-origin: 50% 120%;
+  box-shadow: 0 1.2rem 2.4rem rgba(0, 0, 0, .42);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--ink-2, #15151a);
+  z-index: calc(20 - var(--i));
+  transition: translate .5s var(--ease), rotate .5s var(--ease);
+}
+
+/* The middle of the fan sits in front, as it would if you held it. */
+.fan__card:nth-child(5) { z-index: 30; }
+
+.fan__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fan__blank {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: .75rem;
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--bone-40, rgba(255, 255, 255, .4));
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .06) 0 28%, transparent 29%),
+    var(--ink-2, #15151a);
+}
+
+.fan__card:hover,
+.fan__card:focus-visible {
+  translate: calc(var(--off) * 58%) calc(abs(var(--off)) * 7% - 1.2rem);
+}
+
+.fan__hint {
+  margin-top: .75rem;
+  text-align: center;
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--bone-20, rgba(255, 255, 255, .22));
+}
+
+/* Nothing to prompt when there is nothing to move. */
+.fan[data-fan='flat'] ~ .fan__hint { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fan__card { transition: none; }
+}

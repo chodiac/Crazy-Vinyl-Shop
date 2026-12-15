@@ -95,6 +95,8 @@ function initNowPlaying(products) {
   }
 }
 
+const VER = new URL(import.meta.url).search;
+
 export async function initHome() {
   initHeroTransition();
 
@@ -105,13 +107,14 @@ export async function initHome() {
   const products = await loadProducts();
   initNowPlaying(products);
 
-  /* ---- novo u ponudi: real newest titles ---- */
-  const newIn = $('#newIn');
-  if (newIn) {
-    const picks = newest(products, NEW_COUNT);
-    renderGrid(newIn, picks);
-    // after the cards exist, or there is nothing to measure a page against
-    initRail($('#newInRail'));
+  /* ---- the fan ----
+     It replaced the new-arrivals rail and the selected-records spreads. Both
+     read the catalogue here and drew flat cards; the fan reads it itself,
+     because it needs covers and stock as well as titles. */
+  const fan = $('#fan');
+  if (fan) {
+    const { initFan } = await import(`./fan.js${VER}`);
+    await initFan(fan);
   }
 
   /* ---- genre marquee: real genres, most stocked first ---- */

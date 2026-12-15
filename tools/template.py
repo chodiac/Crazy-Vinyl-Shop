@@ -11,6 +11,7 @@ import json
 
 SITE_URL = 'https://crazyvinylshop.rs'
 GSAP = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5'
+THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0'
 
 # Runs before first paint so CSS and JS agree on theme and motion.
 # Motion is on by default at the shop's request, so the operating system's
@@ -57,21 +58,32 @@ def set_js_modules(names):
 
 
 def import_map(ver):
-    """Version every module, not just the entry.
+    """Version every module, not just the entry — and name three.js.
 
     A query on a module's URL is not inherited by the static imports inside
     it: main.js?v=… would load fresh and then pull ui.js, motion.js and the
     rest through their bare names, straight from whatever the browser had
     cached. An import map is matched against resolved URLs, so it reaches
     every module however it was reached.
+
+    three.js belongs in this same map rather than one of its own: a document
+    may carry only one import map, and a second is ignored, so the fan's
+    loader would fail to resolve "three" exactly as it did before this.
+
+    It is named on every page, not only the home page. Naming costs nothing —
+    an import map is a lookup table, not a fetch — and the alternative is a
+    map whose contents vary by page, which is how a cached map on one page
+    comes to be wrong on another.
     """
     if not ver or not JS_MODULES:
         return ''
-    rows = ',\n'.join(
-        f'    "__ROOT__/assets/js/{n}": "__ROOT__/assets/js/{n}{ver}"'
-        for n in JS_MODULES)
+    rows = [f'    "__ROOT__/assets/js/{n}": "__ROOT__/assets/js/{n}{ver}"'
+            for n in JS_MODULES]
+    rows.append(f'    "three": "{THREE_CDN}/build/three.module.js"')
+    rows.append(f'    "three/addons/": "{THREE_CDN}/examples/jsm/"'
+                .replace('"three/addons/":', '"three/addons/":'))
     return ('<script type="importmap">\n{\n  "imports": {\n'
-            + rows + '\n  }\n}\n</script>\n')
+            + ',\n'.join(rows) + '\n  }\n}\n</script>\n')
 
 
 def set_logos(logo, label_logo, wordmark=None):

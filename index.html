@@ -26,25 +26,28 @@
 <script type="importmap">
 {
   "imports": {
-    "./assets/js/cart.js": "./assets/js/cart.js?v=a71bce67",
-    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=a71bce67",
-    "./assets/js/checkout.js": "./assets/js/checkout.js?v=a71bce67",
-    "./assets/js/config.js": "./assets/js/config.js?v=a71bce67",
-    "./assets/js/home.js": "./assets/js/home.js?v=a71bce67",
-    "./assets/js/main.js": "./assets/js/main.js?v=a71bce67",
-    "./assets/js/motion.js": "./assets/js/motion.js?v=a71bce67",
-    "./assets/js/paths.js": "./assets/js/paths.js?v=a71bce67",
-    "./assets/js/pdp.js": "./assets/js/pdp.js?v=a71bce67",
-    "./assets/js/shop.js": "./assets/js/shop.js?v=a71bce67",
-    "./assets/js/store.js": "./assets/js/store.js?v=a71bce67",
-    "./assets/js/ui.js": "./assets/js/ui.js?v=a71bce67"
+    "./assets/js/cart.js": "./assets/js/cart.js?v=356ef7c5",
+    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=356ef7c5",
+    "./assets/js/checkout.js": "./assets/js/checkout.js?v=356ef7c5",
+    "./assets/js/config.js": "./assets/js/config.js?v=356ef7c5",
+    "./assets/js/fan.js": "./assets/js/fan.js?v=356ef7c5",
+    "./assets/js/home.js": "./assets/js/home.js?v=356ef7c5",
+    "./assets/js/main.js": "./assets/js/main.js?v=356ef7c5",
+    "./assets/js/motion.js": "./assets/js/motion.js?v=356ef7c5",
+    "./assets/js/paths.js": "./assets/js/paths.js?v=356ef7c5",
+    "./assets/js/pdp.js": "./assets/js/pdp.js?v=356ef7c5",
+    "./assets/js/shop.js": "./assets/js/shop.js?v=356ef7c5",
+    "./assets/js/store.js": "./assets/js/store.js?v=356ef7c5",
+    "./assets/js/ui.js": "./assets/js/ui.js?v=356ef7c5",
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t='light';try{var v=localStorage.getItem('cvs.theme');if(v==='light'||v==='dark')t=v;}catch(e){}d.setAttribute('data-theme',t);var m=null;try{m=localStorage.getItem('cvs.motion');}catch(e){}if(/[?&]motion=(1|force)/.test(location.search))m='full';else if(/[?&]motion=0/.test(location.search))m='reduced';if(m==='reduced')d.classList.add('rm');})();</script>
-<link rel="stylesheet" href="./assets/css/base.css?v=a71bce67">
-<link rel="stylesheet" href="./assets/css/components.css?v=a71bce67">
-<link rel="stylesheet" href="./assets/css/pages.css?v=a71bce67">
+<link rel="stylesheet" href="./assets/css/base.css?v=356ef7c5">
+<link rel="stylesheet" href="./assets/css/components.css?v=356ef7c5">
+<link rel="stylesheet" href="./assets/css/pages.css?v=356ef7c5">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Crazy Vinyl Shop", "url": "https://crazyvinylshop.rs", "telephone": "+381 65 9966 623", "email": "crazyvinylshopkg@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Crvenog Barjaka 21", "addressLocality": "Kragujevac", "addressCountry": "RS"}, "sameAs": ["https://www.facebook.com/crazyvinylshop/", "https://www.instagram.com/crazyvinylshop/?hl=en"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Monday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Tuesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Wednesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Thursday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Friday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Saturday", "opens": "10:00", "closes": "21:00"}], "image": "https://crazyvinylshop.rs/images/gen/share-c32bd2.png", "logo": "https://crazyvinylshop.rs/images/gen/share-c32bd2.png", "priceRange": "2.000–7.500 RSD"}</script>
 </head>
 <body data-page="home" class="">
@@ -218,29 +221,26 @@
      used to; it was five rows of links the navigation already carries, and
      it stood between the visitor and the stock. The stock is here instead,
      as one row you page through rather than a block of rows you scroll past. -->
-<section class="section paper grooved section--under-hero" id="ponuda">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow eyebrow--paper" data-cms="home.newInEyebrow">Novo u ponudi</p>
-        <h2 class="t-display t-display--lg" style="padding-top:.5rem" data-cms="home.newInTitle">Sveže na polici</h2>
-      </div>
-      <div class="sec-head__side">
-        <div class="rail__nav">
-          <button type="button" class="rail__btn" data-rail="prev" aria-controls="newIn" aria-label="Prethodne ploče">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
-          </button>
-          <button type="button" class="rail__btn" data-rail="next" aria-controls="newIn" aria-label="Sledeće ploče">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5"/></svg>
-          </button>
-        </div>
-        <a class="link-cat" href="./proizvodi/?sort=newest" data-cms="home.newInLinkLabel">Ceo katalog</a>
-      </div>
-    </div>
-    <div class="rail" id="newInRail">
-      <div class="rail__track" id="newIn"></div>
-    </div>
+<!-- The fan replaces two rails that said the same thing twice: a row of
+     new arrivals and a row of selected titles, both flat, both scrolled
+     sideways, both competing with the hero above them. One spread of real
+     sleeves carries the catalogue better than either, and it is the first
+     thing on the page that rewards standing still and looking. -->
+<section class="section fan-sec" id="ponuda">
+  <div class="wrap fan-sec__head">
+    <p class="eyebrow" data-cms="home.newInEyebrow">Novo u ponudi</p>
+    <h2 class="t-display t-display--xl fan-sec__title" data-cms="home.newInTitle">Sveže na polici</h2>
+    <a class="link-cat fan-sec__link" href="./proizvodi/?sort=newest" data-cms="home.newInLinkLabel">Ceo katalog</a>
   </div>
+
+  <div class="fan" id="fan" role="group" aria-label="Lepeza ploča iz kataloga">
+    <!-- Real covers and real links, in the HTML from the start: the section is
+         never empty, never waits on the network for content, and this is also
+         what stands in with no WebGL or a reduced-motion preference. -->
+    <div class="fan__flat"></div>
+  </div>
+
+  <p class="fan__hint" aria-hidden="true">Prevuci pogledom · klikni ploču</p>
 </section>
 
 <div id="genreMarquee"><div class="marquee " style="--speed:42s" aria-hidden="true">
@@ -249,14 +249,6 @@
         <div class="marquee__group"><span class="marquee__item">ROCK</span><span class="marquee__dot"></span><span class="marquee__item">JAZZ</span><span class="marquee__dot"></span><span class="marquee__item">METAL</span><span class="marquee__dot"></span><span class="marquee__item">PUNK</span><span class="marquee__dot"></span><span class="marquee__item">ELECTRONIC</span><span class="marquee__dot"></span><span class="marquee__item">HIP HOP</span><span class="marquee__dot"></span><span class="marquee__item">POP</span><span class="marquee__dot"></span><span class="marquee__item">BLUES</span><span class="marquee__dot"></span><span class="marquee__item">EX-YU</span><span class="marquee__dot"></span></div>
       </div>
     </div></div>
-
-<section class="section section--ring">
-  <div class="wrap">
-    <p class="eyebrow" data-cms="home.selectedEyebrow">Izbor radnje / Selected</p>
-    <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.selectedTitle">Sa gramofona</h2>
-    <div class="selected" id="selected"></div>
-  </div>
-</section>
 
 <!-- Counted off the catalogue at build time: the only honest thing to put in
      a band this size, and it gives the long white stretch between the
@@ -372,6 +364,6 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script type="module" src="./assets/js/main.js?v=a71bce67"></script>
+<script type="module" src="./assets/js/main.js?v=356ef7c5"></script>
 </body>
 </html>
