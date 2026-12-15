@@ -58,6 +58,26 @@ PRODUCT_FIELDS = {
 # supplies these.
 PRODUCT_OWN_FIELDS = {'slug', 'id', 'currency', 'image', 'addedAt', 'sourceUrl'}
 
+# Three slugs came out of the import mistyped and were corrected in
+# data/products.json before the shop opened. The database still answers under
+# the old spellings until 0006_fix_slugs.sql is run against it — and the CMS
+# row and the cover are keyed by slug, so without this a pull would find an
+# overlay with no base to lay it over, and a cover with no record to hang it
+# on. Three sleeves would quietly go missing.
+#
+# Translating on the way in means the repository and the database can be
+# corrected in either order, or the database never. The migration becomes a
+# tidy-up rather than a prerequisite, and this map can go once it has run.
+SLUG_FIXES = {
+    'ohn-lee-hooker-blues-on-fire-vinil': 'john-lee-hooker-blues-on-fire-vinil',
+    'smak-antologija-vinil1': 'smak-antologija-vinil',
+    'haustor-treci-svijet-vinill': 'haustor-treci-svijet-vinil',
+}
+
+
+def fixed_slug(slug):
+    return SLUG_FIXES.get(slug, slug)
+
 
 # ---------------------------------------------------------------- utilities
 
@@ -253,7 +273,7 @@ def merge_products(media_urls):
 
     changed = created = removed = 0
     for row in rows:
-        slug = row['slug']
+        slug = fixed_slug(row['slug'])
         patch = row.get('published') or {}
 
         gone = row.get('published_deleted') if gated else row.get('deleted')
@@ -292,7 +312,12 @@ def merge_products(media_urls):
 
         for key, value in patch.items():
             if key in PRODUCT_FIELDS or (row.get('origin') == 'cms' and key in PRODUCT_OWN_FIELDS):
-                target[key] = value
+                target[key] = fixed_slug(value) if key == 'slug' else value
+
+        # related titles are slugs too, and one of them may be a corrected one
+        rel = target.get('related')
+        if isinstance(rel, list):
+            target['related'] = [fixed_slug(r) for r in rel]
 
         # Gallery entries are stored as media ids; the site needs URLs.
         gallery = target.get('gallery')
@@ -333,8 +358,8 @@ def pull():
         m = row.get('media') or {}
         if not m.get('storage_path'):
             continue
-        manifest[row['slug']] = {'url': public_url(m['storage_path']),
-                                 'alt': m.get('alt') or ''}
+        manifest[fixed_slug(row['slug'])] = {'url': public_url(m['storage_path']),
+                                             'alt': m.get('alt') or ''}
     write_json(os.path.join(DATA, 'images.json'), manifest)
     download_product_covers(imgs)
 

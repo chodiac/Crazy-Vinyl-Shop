@@ -634,10 +634,10 @@
     "catalogNumber": "DBG LP 001"
   },
   {
-    "slug": "smak-antologija-vinil1",
+    "slug": "smak-antologija-vinil",
     "id": "cms-smak-antologija-vinil1",
     "currency": "RSD",
-    "image": "/images/products/smak-antologija-vinil1.jpg",
+    "image": "/images/products/smak-antologija-vinil.jpg",
     "addedAt": "2026-11-08",
     "sourceUrl": "",
     "category": "ploce",
@@ -1221,10 +1221,10 @@
     "catalogNumber": "MOSH006FDR"
   },
   {
-    "slug": "haustor-treci-svijet-vinill",
+    "slug": "haustor-treci-svijet-vinil",
     "id": "cms-haustor-treci-svijet-vinill",
     "currency": "RSD",
-    "image": "/images/products/haustor-treci-svijet-vinill.jpg",
+    "image": "/images/products/haustor-treci-svijet-vinil.jpg",
     "addedAt": "2026-11-08",
     "sourceUrl": "",
     "category": "ploce",
@@ -3921,10 +3921,10 @@
     "catalogNumber": "VJLP 1007 / WAX 772120"
   },
   {
-    "slug": "ohn-lee-hooker-blues-on-fire-vinil",
+    "slug": "john-lee-hooker-blues-on-fire-vinil",
     "id": "cms-ohn-lee-hooker-blues-on-fire-vinil",
     "currency": "RSD",
-    "image": "/images/products/ohn-lee-hooker-blues-on-fire-vinil.jpg",
+    "image": "/images/products/john-lee-hooker-blues-on-fire-vinil.jpg",
     "addedAt": "2026-11-09",
     "sourceUrl": "",
     "category": "ploce",

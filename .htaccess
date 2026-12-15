@@ -41,6 +41,17 @@ Options -Indexes
   RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 </IfModule>
 
+# Three records came out of the import with typos in their address and were
+# renamed before the shop opened — see supabase/migrations/0006_fix_slugs.sql.
+# Nothing should ever have linked to the old spellings, but a preview link
+# written down somewhere costs nothing to honour, and a 301 is how you say
+# "this moved for good" to both a person and a search engine.
+<IfModule mod_alias.c>
+  RedirectPermanent /proizvod/ohn-lee-hooker-blues-on-fire-vinil/ /proizvod/john-lee-hooker-blues-on-fire-vinil/
+  RedirectPermanent /proizvod/smak-antologija-vinil1/             /proizvod/smak-antologija-vinil/
+  RedirectPermanent /proizvod/haustor-treci-svijet-vinill/        /proizvod/haustor-treci-svijet-vinil/
+</IfModule>
+
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
   AddOutputFilterByType DEFLATE application/javascript application/json
