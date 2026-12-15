@@ -1286,6 +1286,78 @@ def prepare_share_card():
     return '/images/gen/' + out_name
 
 
+DAY_SCHEMA = {
+    'Ponedeljak': 'Monday', 'Utorak': 'Tuesday', 'Sreda': 'Wednesday',
+    'Četvrtak': 'Thursday', 'Petak': 'Friday', 'Subota': 'Saturday',
+    'Nedelja': 'Sunday',
+}
+HOUR_RE = re.compile(r'(\d{1,2})(?::(\d{2}))?\s*(AM|PM)', re.I)
+
+
+def opening_hours(hours):
+    """The shop's week in the form Google reads.
+
+    The site has shown opening hours since the first build and never told a
+    search engine about them, which for a shop with a door is the single most
+    valuable thing structured data can carry: it is what fills the panel
+    beside the result, and what answers "is it open now".
+
+    Days it cannot parse are left out rather than guessed — "Zatvoreno" is a
+    closed day and simply has no entry, which is what schema.org means by
+    absence.
+    """
+    out = []
+    for h in hours:
+        day = DAY_SCHEMA.get(h.get('day'))
+        if not day:
+            continue
+        found = HOUR_RE.findall(h.get('time') or '')
+        if len(found) != 2:
+            continue                      # Zatvoreno, or a form we do not know
+        def h24(hh, mm, ap):
+            hh = int(hh) % 12
+            if ap.upper() == 'PM':
+                hh += 12
+            return f'{hh:02d}:{mm or "00"}'
+        out.append({
+            '@type': 'OpeningHoursSpecification',
+            'dayOfWeek': f'https://schema.org/{day}',
+            'opens': h24(*found[0]),
+            'closes': h24(*found[1]),
+        })
+    return out
+
+
+def price_range(products):
+    """What a visitor should expect to spend, as a range.
+
+    Google shows this beside a local result and has nowhere else to get it.
+    Built from the catalogue rather than written down, so it cannot drift.
+    """
+    prices = [p['price'] for p in products
+              if isinstance(p.get('price'), (int, float)) and p['price'] > 0]
+    if not prices:
+        return ''
+    return f'{min(prices):,.0f}–{max(prices):,.0f} RSD'.replace(',', '.')
+
+
+def crumb_ld(trail):
+    """Breadcrumbs as data, not just as a row of links.
+
+    The site has drawn a breadcrumb on every product page from the start. A
+    search engine cannot read a row of <a> elements as a path, so results show
+    the bare URL where they could show Crazy Vinyl Shop > Ploče > the record.
+    """
+    return {
+        '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+        'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': name,
+             **({'item': SITE_URL + href} if href else {})}
+            for i, (name, href) in enumerate(trail)
+        ],
+    }
+
+
 def apply_stock(products):
     """Let a counted stock decide availability, where there is one.
 
@@ -1333,7 +1405,8 @@ def main():
     label_logo, label_note = prepare_logo('logo-label', 640, fallback='logo')
     wordmark, wordmark_note = prepare_logo('natpislogo2', 1000, fallback='natpislogo')
     set_logos(logo, label_logo, wordmark)
-    set_share_card(prepare_share_card())
+    share_card = prepare_share_card()
+    set_share_card(share_card)
     TATTOO_LOGO, tattoo_note = prepare_tattoo_mark()
 
     products = read('products.json')
@@ -1414,6 +1487,10 @@ def main():
              'address': {'@type': 'PostalAddress', 'streetAddress': site['store']['street'],
                          'addressLocality': site['store']['city'], 'addressCountry': 'RS'},
              'sameAs': [s['url'] for s in site['social']],
+             'openingHoursSpecification': opening_hours(site['store']['hours']),
+             **({'image': SITE_URL + share_card, 'logo': SITE_URL + share_card}
+                if share_card else {}),
+             'priceRange': price_range(products),
          })
 
     # ---- catalogue -------------------------------------------------------
@@ -1508,19 +1585,39 @@ def main():
         }
         if eff_price(p):
             offer['price'] = eff_price(p)
+        # Second-hand is the shop's whole proposition and the catalogue has
+        # always known it. Saying so here is what puts "polovno" in a result
+        # instead of leaving a buyer to assume new.
+        cond = str(p.get('condition') or '').strip().lower()
+        offer['itemCondition'] = ('https://schema.org/NewCondition' if cond.startswith('nov')
+                                  else 'https://schema.org/UsedCondition')
+
+        cover = manifest.get(p['slug'], {}).get('url')
+        cat_label = next((c['label'] for c in categories if c['slug'] == p['category']),
+                         p['category'])
+        crumbs_ld = crumb_ld([
+            ('Početna', '/'),
+            (cat_label, f"/{p['category']}/"),
+            (label, None),
+        ])
         emit(f'proizvod/{p["slug"]}/index.html',
              title=p.get('seoTitle') or f'{label} | Crazy Vinyl Shop',
              description=p.get('seoDescription') or desc[:300],
              path=f'/proizvod/{p["slug"]}/', page_kind='product', og_type='product',
              body=product_body(p, site, by_slug),
-             jsonld={
+             jsonld=[{
                  '@context': 'https://schema.org', '@type': 'Product',
                  'name': label,
                  'sku': p.get('catalogNumber') or f"CVS-{p['id']}",
                  'brand': {'@type': 'Brand', 'name': p.get('artist') or 'Crazy Vinyl Shop'},
-                 'category': p['category'],
+                 'category': cat_label,
+                 # A result with a picture of the sleeve is a different result
+                 # from one without. Absolute, because a crawler will not
+                 # resolve ../.. from here.
+                 **({'image': cover if cover.startswith('http') else SITE_URL + cover}
+                    if cover else {}),
                  'offers': offer,
-             })
+             }, crumbs_ld])
 
     # ---- the rest --------------------------------------------------------
     emit('korpa/index.html', title=pages['cart']['seoTitle'],
