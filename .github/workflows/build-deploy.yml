@@ -116,12 +116,18 @@ jobs:
           # FTPS, and the certificate on shared hosting is usually the host's
           # own rather than the site's, so the name will not match. The
           # connection is still encrypted; it is the name check that is off.
+          # The password is handed over in the environment, not written into
+          # the script. cPanel generates these, and a generated password that
+          # happens to contain a quote would otherwise break out of the
+          # quoting and fail in a way that looks like a login problem rather
+          # than a syntax one. It also keeps the password out of any trace.
+          LFTP_PASSWORD="$DEPLOY_PASSWORD" \
           lftp -c "
             set ftp:ssl-force true;
             set ftp:ssl-protect-data true;
             set ssl:verify-certificate no;
             set net:max-retries 3;
-            open -u '$DEPLOY_USER','$DEPLOY_PASSWORD' '$DEPLOY_HOST';
+            open -u '$DEPLOY_USER' --env-password '$DEPLOY_HOST';
             mirror --reverse --only-newer --parallel=4 $DEL \
                    --verbose=1 _bundle '$DEPLOY_PATH';
           "
