@@ -44,6 +44,33 @@ pravilo za https vrti redirekciju u krug.
 
 ## 4. Katalog — posao u `/admin`
 
+### Prvo: količina na lageru
+
+Polje **Količina na lageru** u adminu je od sada glavno. Kada je upisana, ona
+odlučuje: 0 znači rasprodato bez obzira na kvačicu „Na stanju", a korpa ne
+dozvoljava da se naruči više primeraka nego što ih zaista ima. Kada je polje
+prazno, radi kvačica kao i do sada.
+
+Za polovne ploče to praktično znači **1** na skoro svemu. Nije upisano nigde
+jer `available: true` kaže da radnja ima ploču, ne da ima tačno jednu — to je
+podatak koji samo ti znaš. Dok se ne upiše, sve radi kao do sada.
+
+Ovo je obavezno pre plaćanja karticom: dok se naplaćuje pouzećem, dupla
+prodaja je telefonski poziv; čim se naplati kartica, postaje povraćaj novca.
+
+### Drugo: ispravljene adrese tri ploče
+
+Tri sluga su imala greške u kucanju i ispravljeni su (John Lee Hooker je
+ostao bez J, Smak je imao višak jedinice, Haustor duplo l). Sajt i stare
+adrese preusmerava, tako da ništa ne može da pukne.
+
+U Supabaseu i dalje stoje stari slugovi dok ne pokreneš
+`supabase/migrations/0006_fix_slugs.sql` u SQL editoru. **Nije hitno** —
+`tools/content.py` prevodi sva tri u hodu, pa i omoti i izmene stižu kako
+treba i bez migracije. Migracija je čišćenje, ne uslov.
+
+### Ostalo
+
 Ovo ne mogu da popravim iz koda. Od 220 naslova, 218 nosi `cms-` id, što znači
 da Supabase drži pravu vrednost — sve što bih promenio u `data/products.json`
 bude pregaženo pri sledećem objavljivanju.
