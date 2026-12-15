@@ -86,3 +86,193 @@ Options -Indexes
   ExpiresByType application/json         "access plus 10 minutes"
   ExpiresByType text/html                "access plus 10 minutes"
 </IfModule>
+
+# ----------------------------------------------------------------------
+# Adrese sa starog WordPress sajta
+#
+# crazyvinylshop.rs nije nov domen: do prebacivanja je na njemu stajao
+# WordPress sa 1.479 indeksiranih adresa, od čega 1.468 ploča. Nove adrese
+# imaju drugi oblik (/vinyls/<slug>/ je postao /proizvod/<slug>/), pa bi bez
+# ovoga svaka podeljena veza i svaki rezultat u Google-u vodio na 404.
+#
+# Stranice su se poklopile same od sebe — /ploce/, /diskovi/, /majice/,
+# /solje/, /ostalo/, /proizvodi/, /rasprodaja/ i /kontakt/ postoje pod istim
+# imenima na novom sajtu. Jedina koja se pomerila je politika privatnosti.
+#
+# Ploče su uparene poređenjem izvođača i naslova, uz visok prag kod labavijih
+# poklapanja: pogrešno preusmerenje šalje kupca na pogrešnu ploču, što je
+# gore od poštenog 404. Uparilo se 168; ostalih 1.301 su ploče kojih u novom
+# katalogu nema — vidi docs/STARE-ADRESE.md.
+# ----------------------------------------------------------------------
+<IfModule mod_alias.c>
+  RedirectPermanent /privacy-policy/ /politika-privatnosti/
+
+  RedirectPermanent /vinyls/ac-dc-the-razors-edge/ /proizvod/ac-dc-the-razors-edge-vinil/
+  RedirectPermanent /vinyls/alice-in-chains-facelift-gramofonska-ploca/ /proizvod/alice-in-chains-facelift-vinil/
+  RedirectPermanent /vinyls/anthrax-state-of-euphoria-vinyl/ /proizvod/anthrax-state-of-euphoria-vinil/
+  RedirectPermanent /vinyls/architects-the-sky-the-earth-all-between/ /proizvod/architects-the-sky-the-earth-and-all-between-vinil/
+  RedirectPermanent /vinyls/aretha-franklin-the-tender-the-moving-the-swinging-aretha-franklin/ /proizvod/aretha-franklin-the-tender-the-moving-the-swinging-vinil/
+  RedirectPermanent /vinyls/aretha-franklin-try-a-little-tenderness/ /proizvod/aretha-franklin-try-a-little-tenderness-vinil/
+  RedirectPermanent /vinyls/assassin-interstellar-experience-vinyl/ /proizvod/assassin-interstellar-experience-vinil/
+  RedirectPermanent /vinyls/awolnation-run/ /proizvod/awolnation-run-vinil/
+  RedirectPermanent /vinyls/azra-ravno-do-dna-2/ /proizvod/azra-ravno-do-dna-reizdanje/
+  RedirectPermanent /vinyls/bebi-dol-covek-rado-izvan-sebe-zivi/ /proizvod/bebi-dol-covek-rado-izvan-sebe-zivi-vinil/
+  RedirectPermanent /vinyls/behemoth-3-in-absentia-dei/ /proizvod/behemoth-in-absentia-dei-vinil/
+  RedirectPermanent /vinyls/benediction-scriptures-vinyl/ /proizvod/benediction-scriptures-vinil/
+  RedirectPermanent /vinyls/beth-hart-37-days/ /proizvod/beth-hart-37-days-vinil/
+  RedirectPermanent /vinyls/black-sabbath-black-sabbath-vol-4/ /proizvod/black-sabbath-vol-4-vinil/
+  RedirectPermanent /vinyls/black-sabbath-black-sabbath/ /proizvod/black-sabbath-black-sabbath-vinil/
+  RedirectPermanent /vinyls/black-sabbath-master-of-reality/ /proizvod/black-sabbath-master-of-reality-vinil/
+  RedirectPermanent /vinyls/black-sabbath-sabbath-bloody-sabbath-vinyl/ /proizvod/black-sabbath-sabbath-bloody-sabbath-vinyl/
+  RedirectPermanent /vinyls/black-sabbath-sabotage/ /proizvod/black-sabbath-sabotage-vinil/
+  RedirectPermanent /vinyls/black-sabbath-technical-ecstasy/ /proizvod/black-sabbath-technical-ecstasy-vinil/
+  RedirectPermanent /vinyls/blind-guardian-twilight-orchestra-legacy-of-the-dark-lands/ /proizvod/blind-guardian-twilight-orchestra-legacy-of-the-dark-lands-vinil/
+  RedirectPermanent /vinyls/boye-prevariti-naviku/ /proizvod/boye-prevariti-naviku-vinil/
+  RedirectPermanent /vinyls/burzum-belus/ /proizvod/burzum-belus-vinil/
+  RedirectPermanent /vinyls/caliban-dystopia/ /proizvod/caliban-dystopia-vinil/
+  RedirectPermanent /vinyls/caliban-zeitgeister/ /proizvod/caliban-zeitgeister-vinil/
+  RedirectPermanent /vinyls/cannibal-corpse-chaos-horrific-vinyl/ /proizvod/cannibal-corpse-chaos-horrific-vinil/
+  RedirectPermanent /vinyls/cannibal-corpse-red-before-black-vinyl/ /proizvod/cannibal-corpse-red-before-black-vinil/
+  RedirectPermanent /vinyls/cannibal-corpse-the-wretched-spawn-vinyl/ /proizvod/cannibal-corpse-the-wretched-spawn-vinil/
+  RedirectPermanent /vinyls/cardinal-point-man-or-island/ /proizvod/cardinal-point-man-or-island-vinil/
+  RedirectPermanent /vinyls/cheap-trick-were-all-alright/ /proizvod/cheap-trick-were-all-alright-vinil/
+  RedirectPermanent /vinyls/chet-baker-art-pepper-playboys/ /proizvod/chet-baker-art-pepper-playboys-vinil/
+  RedirectPermanent /vinyls/chet-baker-chet-baker-sings-vinyl/ /proizvod/chet-baker-chet-baker-sings-vinil/
+  RedirectPermanent /vinyls/daft-punk-random-access-memories/ /proizvod/daft-punk-random-access-memories-vinil/
+  RedirectPermanent /vinyls/def-leppard-greatest-hits-vinyl/ /proizvod/def-leppard-greatest-hits-vinil/
+  RedirectPermanent /vinyls/def-leppard-pyromania/ /proizvod/def-leppard-pyromania-vinil/
+  RedirectPermanent /vinyls/destruction-infernal-overkill-vinyl/ /proizvod/destruction-infernal-overkill-vinil/
+  RedirectPermanent /vinyls/detente-recognize-no-authority-vinyl/ /proizvod/detente-recognize-no-authority-vinil/
+  RedirectPermanent /vinyls/dick-dale-and-his-del-tones-surfers-choice/ /proizvod/dick-dale-and-his-del-tones-surfers-choice-vinil/
+  RedirectPermanent /vinyls/dimmu-borgir-inspiratio-profanus/ /proizvod/dimmu-borgir-inspiratio-profanus-vinil/
+  RedirectPermanent /vinyls/dio-angry-machines-vinyl/ /proizvod/dio-angry-machines-vinil/
+  RedirectPermanent /vinyls/discharge-protest-and-survive-the-anthology/ /proizvod/discharge-protest-and-survive-the-anthology-vinil/
+  RedirectPermanent /vinyls/disturbed-indestructible/ /proizvod/disturbed-indestructible-vinil/
+  RedirectPermanent /vinyls/doors-l-a-woman/ /proizvod/the-doors-la-woman-vinil/
+  RedirectPermanent /vinyls/eagles-lives-of-outlaw-men/ /proizvod/eagles-lives-of-outlaw-men-vinil/
+  RedirectPermanent /vinyls/ekatarina-velika-ekatarina-velika/ /proizvod/ekatarina-velika-ekatarina-velika-vinil/
+  RedirectPermanent /vinyls/ekatarina-velika-katarina-ii-vinyl/ /proizvod/katarina-ii-katarina-ii-vinil/
+  RedirectPermanent /vinyls/elektricni-orgazam-gde-smo-sad/ /proizvod/elektricni-orgazam-gde-smo-sad-vinil/
+  RedirectPermanent /vinyls/elvis-presley-a-date-with-elvis/ /proizvod/elvis-presley-a-date-with-elvis-vinil/
+  RedirectPermanent /vinyls/elvis-presley-king-creole/ /proizvod/elvis-presley-king-creole-vinil/
+  RedirectPermanent /vinyls/exhorder-defectum-omnium-vinyl/ /proizvod/exhorder-defectum-omnium-vinil/
+  RedirectPermanent /vinyls/fats-domino-the-fabulous-mr-d/ /proizvod/fats-domino-the-fabulous-mr-d-vinil/
+  RedirectPermanent /vinyls/florence-the-machine-ceremonials/ /proizvod/florence-the-machine-ceremonials-vinil/
+  RedirectPermanent /vinyls/frank-sinatra-nice-n-easy/ /proizvod/frank-sinatra-nice-n-easy-vinil/
+  RedirectPermanent /vinyls/franz-ferdinand-right-thoughts-right-words-right-action/ /proizvod/franz-ferdinand-right-thoughts-right-words-right-action-vinil/
+  RedirectPermanent /vinyls/ghost-ceremony-and-devotion/ /proizvod/ghost-ceremony-and-devotion-vinil/
+  RedirectPermanent /vinyls/ghost-meliora/ /proizvod/ghost-meliora-vinil/
+  RedirectPermanent /vinyls/ghost-skeleta/ /proizvod/ghost-skeleta-vinil/
+  RedirectPermanent /vinyls/goblini-roba-s-greskom-vinyl/ /proizvod/goblini-roba-s-greskom-vinil/
+  RedirectPermanent /vinyls/goran-jovic-san-koji-mi-se-ne-privida/ /proizvod/goran-jovic-san-koji-mi-se-ne-privida-vinil/
+  RedirectPermanent /vinyls/gorgoroth-instinctus-bestialis/ /proizvod/gorgoroth-instinctus-bestialis-vinil/
+  RedirectPermanent /vinyls/gorillaz-demon-days/ /proizvod/gorillaz-demon-days-vinil/
+  RedirectPermanent /vinyls/gorillaz-gorillaz/ /proizvod/gorillaz-gorillaz-vinil/
+  RedirectPermanent /vinyls/grant-green-green-street/ /proizvod/grant-green-green-street-vinil/
+  RedirectPermanent /vinyls/grim-reaper-reaping-the-whirlwind-vinyl/ /proizvod/grim-reaper-reaping-the-whirlwind-vinil/
+  RedirectPermanent /vinyls/groovasheen-join-the-groove/ /proizvod/groovasheen-join-the-groove-vinil/
+  RedirectPermanent /vinyls/gwar-the-blood-of-gods-vinyl/ /proizvod/gwar-the-blood-of-gods-vinil/
+  RedirectPermanent /vinyls/haustor-bolero/ /proizvod/haustor-bolero-vinil/
+  RedirectPermanent /vinyls/haustor-tajni-grad/ /proizvod/haustor-tajni-grad-vinil/
+  RedirectPermanent /vinyls/haustor-treci-svijet/ /proizvod/haustor-treci-svijet-vinil/
+  RedirectPermanent /vinyls/helloween-pink-bubbles-go-ape-vinyl/ /proizvod/helloween-pink-bubbles-go-ape-vinil/
+  RedirectPermanent /vinyls/helloween-walls-of-jericho-vinyl/ /proizvod/helloween-walls-of-jericho-vinil/
+  RedirectPermanent /vinyls/helloween-walls-of-jericho/ /proizvod/helloween-walls-of-jericho-vinil/
+  RedirectPermanent /vinyls/iced-earth-framing-armageddon-something-wicked-part-1-colour/ /proizvod/iced-earth-framing-armageddon-something-wicked-part-1-vinil/
+  RedirectPermanent /vinyls/immortal-war-against-all/ /proizvod/immortal-war-against-all-vinil/
+  RedirectPermanent /vinyls/imperial-triumphant-an-evening-with-imperial-triumphant/ /proizvod/imperial-triumphant-an-evening-with-imperial-triumphant-vinil/
+  RedirectPermanent /vinyls/iron-maiden-the-book-of-souls-live-chapter/ /proizvod/iron-maiden-the-book-of-souls-live-chapter-vinil/
+  RedirectPermanent /vinyls/james-brown-and-his-famous-flames-good-good-twistin/ /proizvod/james-brown-good-good-twistin-vinil/
+  RedirectPermanent /vinyls/joe-bonamassa-now-serving-royal-tea-live-from-the-ryman/ /proizvod/joe-bonamassa-now-serving-royal-tea-live-from-the-ryman-vinil/
+  RedirectPermanent /vinyls/joe-louis-walker-everybody-wants-a-piece/ /proizvod/joe-louis-walker-everybody-wants-a-piece-vinil/
+  RedirectPermanent /vinyls/john-lee-hooker-blue/ /proizvod/john-lee-hooker-blue-vinil/
+  RedirectPermanent /vinyls/john-lee-hooker-blues-on-fire/ /proizvod/john-lee-hooker-blues-on-fire-vinil/
+  RedirectPermanent /vinyls/john-lee-hooker-im-john-lee-hooker/ /proizvod/john-lee-hooker-im-john-lee-hooker-vinil/
+  RedirectPermanent /vinyls/john-lee-hooker-mambo-chillun-veejay-singles-1955-1958/ /proizvod/john-lee-hooker-mambo-chillun-veejay-singles-vinil/
+  RedirectPermanent /vinyls/john-mayall-road-show-blues/ /proizvod/john-mayall-road-show-blues-vinil/
+  RedirectPermanent /vinyls/korn-requiem-mass/ /proizvod/korn-requiem-mass-vinil/
+  RedirectPermanent /vinyls/lacuna-coil-live-from-the-apocalypse/ /proizvod/2xlp-album-reissue-gatefold-180g/
+  RedirectPermanent /vinyls/lacuna-coil-unleashed-memories-vinyl/ /proizvod/lacuna-coil-unleashed-memories-vinil/
+  RedirectPermanent /vinyls/lana-del-rey-chemtrails-over-the-country-club/ /proizvod/lana-del-rey-chemtrails-over-the-country-club-vinil/
+  RedirectPermanent /vinyls/leb-i-sol-i-taka-nataka-vinyl/ /proizvod/leb-i-sol-i-taka-nataka-vinil/
+  RedirectPermanent /vinyls/legend-moonshine/ /proizvod/legend-moonshine-vinil/
+  RedirectPermanent /vinyls/let-3-jedina/ /proizvod/let-3-jedina-vinil/
+  RedirectPermanent /vinyls/linkin-park-from-zero/ /proizvod/linkin-park-from-zero-vinil/
+  RedirectPermanent /vinyls/linkin-park-living-things-vinyl/ /proizvod/linkin-park-living-things-vinil/
+  RedirectPermanent /vinyls/linkin-park-lost-demos-vinyl/ /proizvod/linkin-park-lost-demos-vinil/
+  RedirectPermanent /vinyls/lorna-shore-pain-remains/ /proizvod/lorna-shore-pain-remains-vinil/
+  RedirectPermanent /vinyls/love-hunters-everclassic/ /proizvod/love-hunters-everclassic-vinil/
+  RedirectPermanent /vinyls/machine-head-the-burning-red/ /proizvod/machine-head-the-burning-red-vinil/
+  RedirectPermanent /vinyls/magna-carta-tomorrow-never-comes-the-anthology-1969-2006/ /proizvod/magna-carta-tomorrow-never-comes-the-anthology-1969-2006-vinil/
+  RedirectPermanent /vinyls/mastodon-stairway-to-nick-john/ /proizvod/mastodon-stairway-to-nick-john-vinil/
+  RedirectPermanent /vinyls/mayhem-deathcrush/ /proizvod/mayhem-deathcrush-vinil/
+  RedirectPermanent /vinyls/metal-church-damned-if-you-do/ /proizvod/metal-church-damned-if-you-do-vinil/
+  RedirectPermanent /vinyls/miles-davis-lester-young-live-in-europe-1956-vinyl/ /proizvod/miles-davis-lester-young-live-in-europe-1956-vinil/
+  RedirectPermanent /vinyls/morbid-saint-destruction-system-vinyl/ /proizvod/morbid-saint-destruction-system-vinil/
+  RedirectPermanent /vinyls/motley-crue-girls-girls-girls/ /proizvod/motley-crue-girls-girls-girls-vinil/
+  RedirectPermanent /vinyls/motley-crue-too-fast-for-love-vinyl/ /proizvod/motley-crue-too-fast-for-love-vinil/
+  RedirectPermanent /vinyls/motorhead-bastards-vinyl/ /proizvod/motorhead-bastards-vinil/
+  RedirectPermanent /vinyls/motorhead-bomber-vinyl/ /proizvod/motorhead-bomber-vinil/
+  RedirectPermanent /vinyls/motorhead-bomber/ /proizvod/motorhead-bomber-vinil/
+  RedirectPermanent /vinyls/motorhead-overkill-vinyl/ /proizvod/motorhead-overkill-vinil/
+  RedirectPermanent /vinyls/mott-the-hoople-brain-capers/ /proizvod/mott-the-hoople-brain-capers-vinil/
+  RedirectPermanent /vinyls/mott-the-hoople-mad-shadows/ /proizvod/mott-the-hoople-mad-shadows-vinil/
+  RedirectPermanent /vinyls/mott-the-hoople-wildlife/ /proizvod/mott-the-hoople-wildlife-vinil/
+  RedirectPermanent /vinyls/muddy-waters-muddy-waters-sings-big-bill/ /proizvod/muddy-waters-sings-big-bill-vinil/
+  RedirectPermanent /vinyls/my-chemical-romance-the-black-parade-is-dead-vinyl/ /proizvod/my-chemical-romance-the-black-parade-is-dead-vinil/
+  RedirectPermanent /vinyls/napalm-death-time-waits-for-no-slave-vinyl/ /proizvod/napalm-death-time-waits-for-no-slave-vinil/
+  RedirectPermanent /vinyls/notorious-b-i-g-ready-to-die/ /proizvod/the-notorious-big-ready-to-die-vinil/
+  RedirectPermanent /vinyls/ornette-coleman-something-else-the-music-of-ornette-coleman/ /proizvod/ornette-coleman-something-else-vinil/
+  RedirectPermanent /vinyls/ozzy-osbourne-bark-at-the-moon/ /proizvod/ozzy-osbourne-bark-at-the-moon-vinil/
+  RedirectPermanent /vinyls/portishead-dummy/ /proizvod/portishead-dummy-vinil/
+  RedirectPermanent /vinyls/portishead-portishead/ /proizvod/portishead-portishead-vinil/
+  RedirectPermanent /vinyls/pungent-stench-ampeauty/ /proizvod/pungent-stench-ampeauty-vinil/
+  RedirectPermanent /vinyls/pungent-stench-for-god-your-soul-for-me-your-flesh/ /proizvod/pungent-stench-for-god-your-soul-for-me-your-flesh-vinil/
+  RedirectPermanent /vinyls/pungent-stench-smut-kingdom/ /proizvod/pungent-stench-smut-kingdom-vinil/
+  RedirectPermanent /vinyls/puscifer-dont-shoot-the-messenger-e-p/ /proizvod/puscifer-dont-shoot-the-messenger-e-p-vinil/
+  RedirectPermanent /vinyls/queensryche-digital-noise-alliance/ /proizvod/queensryche-digital-noise-alliance-vinil/
+  RedirectPermanent /vinyls/rammstein-liebe-ist-fur-alle-da/ /proizvod/rammstein-liebe-ist-fur-alle-da-vinil/
+  RedirectPermanent /vinyls/renaissance-illusion/ /proizvod/renaissance-illusion-vinil/
+  RedirectPermanent /vinyls/renaissance-renaissance/ /proizvod/renaissance-renaissance-vinil/
+  RedirectPermanent /vinyls/riot-archives-volume-2-1982-1983-vinyl/ /proizvod/riot-archives-volume-2-1982-1983-vinil/
+  RedirectPermanent /vinyls/riot-archives-volume-3-1987-1988-vinyl/ /proizvod/riot-archives-volume-3-1987-1988-vinil/
+  RedirectPermanent /vinyls/riot-narita-vinyl/ /proizvod/riot-narita-vinil/
+  RedirectPermanent /vinyls/rory-gallagher-irish-tour-74/ /proizvod/rory-gallagher-irish-tour-74-vinil/
+  RedirectPermanent /vinyls/rory-gallagher-live-at-montreux/ /proizvod/rory-gallagher-live-at-montreux-vinil/
+  RedirectPermanent /vinyls/rosset-meyer-geiger-trialogue-vinyl/ /proizvod/rosset-meyer-geiger-trialogue-vinil/
+  RedirectPermanent /vinyls/ry-cooder-acoustic-performance-radio-ranch-12-12-1972/ /proizvod/ry-cooder-acoustic-performance-radio-ranch-12-12-1972-vinil/
+  RedirectPermanent /vinyls/ry-cooder-johnny-handsome-vinyl/ /proizvod/ry-cooder-johnny-handsome-vinil/
+  RedirectPermanent /vinyls/sam-cooke-tribute-to-the-lady/ /proizvod/sam-cooke-tribute-to-the-lady-vinil/
+  RedirectPermanent /vinyls/saxon-destiny/ /proizvod/saxon-destiny-vinil/
+  RedirectPermanent /vinyls/saxon-rock-the-nations/ /proizvod/saxon-rock-the-nations-vinil/
+  RedirectPermanent /vinyls/scott-walker-scott/ /proizvod/scott-walker-scott-vinil/
+  RedirectPermanent /vinyls/serj-tankian-elasticity/ /proizvod/serj-tankian-elasticity-vinil/
+  RedirectPermanent /vinyls/six-feet-under-commandment-vinyl/ /proizvod/six-feet-under-commandment-vinil/
+  RedirectPermanent /vinyls/six-feet-under-double-dead-vinyl/ /proizvod/six-feet-under-double-dead-vinil/
+  RedirectPermanent /vinyls/six-feet-under-graveyard-classics-iii-vinyl/ /proizvod/six-feet-under-graveyard-classics-iii-vinil/
+  RedirectPermanent /vinyls/six-feet-under-killing-for-revenge-vinyl/ /proizvod/six-feet-under-killing-for-revenge-vinil/
+  RedirectPermanent /vinyls/six-feet-under-maximum-violence-vinyl/ /proizvod/six-feet-under-maximum-violence-vinil/
+  RedirectPermanent /vinyls/six-feet-under-nightmares-of-the-decomposed-vinyl/ /proizvod/six-feet-under-nightmares-of-the-decomposed-vinil/
+  RedirectPermanent /vinyls/six-feet-under-torment-vinyl/ /proizvod/six-feet-under-torment-vinil/
+  RedirectPermanent /vinyls/smak-antologija/ /proizvod/smak-antologija-vinil/
+  RedirectPermanent /vinyls/soilwork-the-panic-broadcast/ /proizvod/soilwork-the-panic-broadcast-vinil/
+  RedirectPermanent /vinyls/sortilege-metamorphose-vinyl/ /proizvod/sortilege-metamorphose-vinil/
+  RedirectPermanent /vinyls/system-of-a-down-steal-this-album-vinyl/ /proizvod/system-of-a-down-steal-this-album-vinil/
+  RedirectPermanent /vinyls/system-of-a-down-system-of-a-down/ /proizvod/system-of-a-down-system-of-a-down-vinil/
+  RedirectPermanent /vinyls/the-drifters-the-drifters-golden-hits-vinyl/ /proizvod/the-drifters-golden-hits-vinil/
+  RedirectPermanent /vinyls/the-fall-live-at-the-knitting-factory-new-york-9th-april-2004/ /proizvod/the-fall-live-at-the-knitting-factory-new-york-9th-april-2004-vinil/
+  RedirectPermanent /vinyls/the-grateful-dead-wake-of-the-flood/ /proizvod/grateful-dead-wake-of-the-flood-vinil/
+  RedirectPermanent /vinyls/the-notorious-b-i-g-greatest-hits/ /proizvod/the-notorious-big-greatest-hits-vinil/
+  RedirectPermanent /vinyls/the-paul-butterfield-blues-band-the-paul-butterfield-blues-band-2/ /proizvod/the-paul-butterfield-blues-band-the-paul-butterfield-blues-band-vinil/
+  RedirectPermanent /vinyls/the-weeknd-hurry-up-tomorrow-vinyl/ /proizvod/the-weeknd-hurry-up-tomorrow-vinil/
+  RedirectPermanent /vinyls/the-who-bbc-sessions/ /proizvod/the-who-bbc-sessions-vinil/
+  RedirectPermanent /vinyls/the-who-endless-wire/ /proizvod/the-who-endless-wire-vinil/
+  RedirectPermanent /vinyls/tony-bennett-with-count-basie-and-his-orchestra-in-person/ /proizvod/tony-bennett-count-basie-in-person-vinil/
+  RedirectPermanent /vinyls/tool-opiate/ /proizvod/tool-opiate-vinil/
+  RedirectPermanent /vinyls/type-o-negative-slow-deep-and-hard/ /proizvod/type-o-negative-slow-deep-and-hard-vinil/
+  RedirectPermanent /vinyls/vio-lence-let-the-world-burn/ /proizvod/vio-lence-let-the-world-burn/
+  RedirectPermanent /vinyls/whitesnake-still-good-to-be-bad/ /proizvod/whitesnake-still-good-to-be-bad-vinil/
+  RedirectPermanent /vinyls/willie-nelson-south-of-the-border/ /proizvod/willie-nelson-south-of-the-border-vinil/
+  RedirectPermanent /vinyls/yes-in-the-beginning/ /proizvod/yes-in-the-beginning-vinil/
+  RedirectPermanent /vinyls/yungblud-21st-century-liability/ /proizvod/yungblud-21st-century-liability-vinil/
+</IfModule>
