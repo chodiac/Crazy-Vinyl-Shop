@@ -366,12 +366,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
                          '<span class="hero-word__line"><span>Vinyl</span></span>'
                          '<span class="hero-word__line"><span>Shop</span></span></h1>')
     store = site['store']
-    tattoo = site['tattoo']
-    tattoo_mark = (
-        f'<img class="tattoo__logo" src="{e(TATTOO_LOGO)}" alt="{e(tattoo["name"])}" '
-        f'width="720" height="720" loading="lazy" decoding="async">'
-        if TATTOO_LOGO else
-        f'<span class="tattoo__type">{e(tattoo["name"])}</span>')
     h = pages['home']
     total = len(products)
     avail = sum(1 for p in products if p['available'])
@@ -555,28 +549,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   </div>
 </section>
 
-<section class="section section--ring section--tattoo" id="tattoo">
-  <div class="wrap">
-    <div class="tattoo">
-      <div class="tattoo__mark">{tattoo_mark}</div>
-      <div class="tattoo__body">
-        {eyebrow(h['tattooEyebrow'], key='home.tattooEyebrow')}
-        <h2 class="t-display t-display--lg tattoo__name" data-cms="site.tattoo.name">{e(tattoo['name'])}</h2>
-        <p class="t-body tattoo__note" data-cms="site.tattoo.note">{e(tattoo['note'])}</p>
-        <div class="tattoo__contact">
-          <a class="tattoo__line" href="tel:{e(tattoo['phoneHref'])}">
-            <span class="tattoo__k">Telefon</span>
-            <span class="tattoo__v">{e(tattoo['phone'])}</span>
-          </a>
-          <a class="tattoo__line" href="mailto:{e(tattoo['email'])}">
-            <span class="tattoo__k">E-mail</span>
-            <span class="tattoo__v">{e(tattoo['email'])}</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>'''
+'''
 
 
 # ---------------------------------------------------------------------------
@@ -912,6 +885,44 @@ def checkout_body(site, pages):
 </section>'''
 
 
+def tattoo_block(site, eyebrow_text='Tattoo studio'):
+    """The studio's plate: its mark, its name, and the two ways to reach it.
+
+    It used to sit on the home page, below the shop. It belongs on the contact
+    page instead — somebody looking for a tattoo appointment goes to Kontakt,
+    and on the home page it stood between a visitor and the records they came
+    for. The page already carried the studio's details in a plain card; this
+    is that card with the studio's own face on it.
+    """
+    t = site['tattoo']
+    mark = (
+        f'<img class="tattoo__logo" src="{e(TATTOO_LOGO)}" alt="{e(t["name"])}" '
+        f'width="720" height="720" loading="lazy" decoding="async">'
+        if TATTOO_LOGO else
+        f'<span class="tattoo__type">{e(t["name"])}</span>')
+    return f'''<div class="tattoo-plate section--ring" id="tattoo">
+  <span class="panel__corner">Tattoo</span>
+  <div class="tattoo">
+    <div class="tattoo__mark">{mark}</div>
+    <div class="tattoo__body">
+      {eyebrow(eyebrow_text)}
+      <h2 class="t-display t-display--lg tattoo__name" data-cms="site.tattoo.name">{e(t['name'])}</h2>
+      <p class="t-body tattoo__note" data-cms="site.tattoo.note">{e(t['note'])}</p>
+      <div class="tattoo__contact">
+        <a class="tattoo__line" href="tel:{e(t['phoneHref'])}">
+          <span class="tattoo__k">Telefon</span>
+          <span class="tattoo__v">{e(t['phone'])}</span>
+        </a>
+        <a class="tattoo__line" href="mailto:{e(t['email'])}">
+          <span class="tattoo__k">E-mail</span>
+          <span class="tattoo__v">{e(t['email'])}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>'''
+
+
 def contact_body(site, pages):
     c = pages['contact']
     store = site['store']
@@ -934,7 +945,7 @@ def contact_body(site, pages):
 
 <section class="section paper">
   <div class="wrap">
-    <div class="backcover">
+    <div class="backcover backcover--solo">
       <div class="panel">
         <span class="panel__corner">Radnja</span>
         {eyebrow('Crazy Vinyl Shop', paper=True)}
@@ -960,23 +971,9 @@ def contact_body(site, pages):
         </div>
       </div>
 
-      <div class="panel panel--ink">
-        <span class="panel__corner">Tattoo</span>
-        {eyebrow(tattoo['name'])}
-        <p class="t-body text-dim">{e(tattoo['note'])}</p>
-        <div class="contact-list">
-          <div class="contact-list__row">
-            <span class="contact-list__k">Broj</span>
-            <span class="contact-list__v"><a href="tel:{e(tattoo['phoneHref'])}">{e(tattoo['phone'])}</a></span>
-          </div>
-          <div class="contact-list__row" style="border-bottom:0;padding-bottom:0">
-            <span class="contact-list__k">E-mail</span>
-            <span class="contact-list__v"><a href="mailto:{e(tattoo['email'])}">{e(tattoo['email'])}</a></span>
-          </div>
-        </div>
-      </div>
     </div>
 
+    {tattoo_block(site)}
     <div style="padding-top:clamp(2rem,1rem+3vw,4rem)">
       {eyebrow(c['mapEyebrow'], paper=True, key='contact.mapEyebrow')}
       <div class="map-embed" style="margin-top:.9rem">

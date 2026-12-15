@@ -46,8 +46,7 @@
     { "label": "Majice", "href": "/majice/" },
     { "label": "Šolje", "href": "/solje/" },
     { "label": "Ostalo", "href": "/ostalo/" },
-    { "label": "Rasprodaja", "href": "/rasprodaja/", "accent": true },
-    { "label": "Tattoo", "href": "/#tattoo" }
+    { "label": "Rasprodaja", "href": "/rasprodaja/", "accent": true }
   ],
   "secondaryNav": [
     { "label": "Proizvodi", "href": "/proizvodi/" },

@@ -584,21 +584,33 @@
    the shop's palette does.
    ------------------------------------------------------------------------ */
 
-.section--tattoo {
+/* The studio's plate, on the contact page.
+   It was a full-bleed band on the home page. Here it is a block inside the
+   page instead: the contact page is paper, and a black band running edge to
+   edge between two paper areas reads as a seam rather than as a plate. Kept
+   dark in both themes on purpose — the studio's own identity is black and
+   gold, and it should not turn into a light card because the shop did. */
+.tattoo-plate {
   --tat-gold: #d7ae4d;
   --tat-fg: #efebe3;
   --tat-dim: rgba(239, 235, 227, .62);
   --ring-line: rgba(215, 174, 77, .11);
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(1.5rem, .8rem + 3vw, 3rem);
+  padding: clamp(1.75rem, 1rem + 3vw, 3.25rem);
   background: #0a0a0b;
   color: var(--tat-fg);
-  /* The footer is dark too, so without this the plate and the footer run
-     together into one black field at the bottom of the page — hardest to
-     read in the light theme, where that field is already a surprise. */
-  border-bottom: 1px solid rgba(215, 174, 77, .2);
+  border: 1px solid rgba(215, 174, 77, .2);
 }
 
-.section--tattoo .eyebrow { color: var(--tat-gold); }
-.section--tattoo .eyebrow::after { background: rgba(215, 174, 77, .3); }
+.tattoo-plate .panel__corner {
+  color: var(--tat-gold);
+  border-color: rgba(215, 174, 77, .3);
+}
+
+.tattoo-plate .eyebrow { color: var(--tat-gold); }
+.tattoo-plate .eyebrow::after { background: rgba(215, 174, 77, .3); }
 
 .tattoo {
   display: grid;
@@ -1984,3 +1996,15 @@
 
   .now__btn--play { padding-inline: .7rem; }
 }
+
+
+/* With the studio moved to its own plate below, the shop panel is alone in
+   the row and should not sit in half of it. */
+@media (min-width: 900px) {
+  .backcover--solo { grid-template-columns: 1fr; }
+}
+
+/* .section--ring lifts `> .wrap` above its groove ring, and this plate has no
+   .wrap — the block itself is the container. Without this the ring is drawn
+   over the mark and the contact rows. */
+.tattoo-plate > .tattoo { position: relative; z-index: 1; }

@@ -175,7 +175,7 @@ def header(site, categories):
       {wordmark}
     </a>
     <nav class="nav" aria-label="Glavna navigacija">{nav}
-      <a class="nav__link" href="/#tattoo">Tattoo</a>
+      <a class="nav__link" href="/kontakt/#tattoo">Tattoo</a>
       <a class="nav__link" href="/kontakt/">Kontakt</a>
     </nav>
     <div class="header__tools">
@@ -216,7 +216,7 @@ def mobile_menu(site, categories, counts):
           <span class="text-terra">Rasprodaja</span><span class="mobile-menu__code">SALE</span>
         </a></li>''')
     items.append('''<li class="mobile-menu__item">
-        <a class="mobile-menu__link" href="/#tattoo" data-close-menu>
+        <a class="mobile-menu__link" href="/kontakt/#tattoo" data-close-menu>
           <span>Tattoo</span><span class="mobile-menu__code">SICARIO</span>
         </a></li>''')
     items.append('''<li class="mobile-menu__item">
