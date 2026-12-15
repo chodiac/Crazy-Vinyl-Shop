@@ -208,7 +208,7 @@ def mobile_menu(site, categories, counts):
         n = counts.get(cat['slug'], 0)
         items.append(f'''<li class="mobile-menu__item">
         <a class="mobile-menu__link" href="{e(cat['href'])}" data-close-menu>
-          <span>{e(cat['label'])}</span>
+          <span>{e(cat.get('label') or cat['slug'])}</span>
           <span class="mobile-menu__code">{e(cat['code'])} · {n}</span>
         </a></li>''')
     items.append('''<li class="mobile-menu__item">
@@ -279,14 +279,14 @@ CART_DRAWER = '''<div class="scrim" id="scrim"></div>
 
 def footer(site, categories, counts):
     cats = ''.join(
-        f'<li><a href="{e(c["href"])}">{e(c["label"])} <span class="text-dim">({counts.get(c["slug"], 0)})</span></a></li>'
+        f'<li><a href="{e(c["href"])}">{e(c.get("label") or c.get("slug") or "")} <span class="text-dim">({counts.get(c["slug"], 0)})</span></a></li>'
         for c in categories
     )
     socials = ''.join(
         f'<li><a href="{e(s["url"])}" target="_blank" rel="noopener">{e(s["label"])}</a></li>'
         for s in site['social']
     )
-    hours = site['store']['hours']
+    hours = site['store'].get('hours') or []
     store = site['store']
     tattoo = site['tattoo']
 

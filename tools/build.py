@@ -272,7 +272,7 @@ def cat_rail(categories, current):
         return f'<a class="cat-rail__link" href="{e(href)}"{cur}>{e(label)}</a>'
 
     links = [link('/proizvodi/', 'Sve', 'all')]
-    links += [link(c['href'], c['label'], c['slug']) for c in categories]
+    links += [link(c['href'], cat_label(c), c['slug']) for c in categories]
     links.append(link('/rasprodaja/', 'Rasprodaja', 'rasprodaja'))
     return f'<nav class="cat-rail" aria-label="Kategorije">{"".join(links)}</nav>'
 
@@ -404,7 +404,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
     hours_rows = ''.join(
         f'<div class="hours__row{" is-closed" if h["time"].lower().startswith("zatvoreno") else ""}">'
         f'<span>{e(h["day"])}</span><span>{e(h["time"])}</span></div>'
-        for h in store['hours']
+        for h in store.get('hours') or ()
     )
 
     return f'''<section class="hero-rig" id="heroRig">
@@ -919,7 +919,7 @@ def contact_body(site, pages):
     hours_rows = ''.join(
         f'<div class="hours__row{" is-closed" if h["time"].lower().startswith("zatvoreno") else ""}">'
         f'<span>{e(h["day"])}</span><span>{e(h["time"])}</span></div>'
-        for h in store['hours']
+        for h in store.get('hours') or ()
     )
     return f'''<section class="page-head">
   <div class="page-head__disc" aria-hidden="true">{vinyl(label='KG', speed=0.6)}</div>
@@ -1330,6 +1330,17 @@ def opening_hours(hours):
     return out
 
 
+def cat_label(c):
+    """What to call a category when the published document omits its label.
+
+    Every category label on the site comes from the CMS, and the companyId
+    failure showed what a missing key costs: the build dies and the live site
+    goes with it. A slug is an ugly label and an unarguably better outcome
+    than no site.
+    """
+    return c.get('label') or c.get('slug') or ''
+
+
 def price_range(products):
     """What a visitor should expect to spend, as a range.
 
@@ -1513,19 +1524,20 @@ def main():
         if n == 0:
             empty_hint = f'''<div class="empty" style="margin-top:2rem">
               <div class="empty__disc">{vinyl(label=c['code'], spin=False)}</div>
-              <p class="t-display">{e(c['emptyState'])}</p>
+              <p class="t-display">{e(c.get('emptyState') or 'Trenutno nema naslova u ovoj kategoriji.')}</p>
               <p class="text-dim" style="max-width:44ch">{e(pages['category']['emptyHintBody'])}</p>
               <a class="btn" href="{e(pages['category']['emptyHintCtaHref'])}">{e(pages['category']['emptyHintCtaLabel'])}</a>
             </div>'''
         emit(f'{c["slug"]}/index.html',
-             title=f'{c["label"]} | Crazy Vinyl Shop',
-             description=f'{c["blurb"]} {n} naslova u ponudi.' if n else f'{c["blurb"]} {c["emptyState"]}',
+             title=f'{cat_label(c)} | Crazy Vinyl Shop',
+             description=(f'{c.get("blurb", "")} {n} naslova u ponudi.' if n
+                          else f'{c.get("blurb", "")} {c.get("emptyState", "")}').strip(),
              path=c['href'], page_kind='shop',
-             body=shop_body(title=e(c['label']), lede=e(c['blurb']),
+             body=shop_body(title=e(cat_label(c)), lede=e(c.get('blurb') or ''),
                             title_key=f"categories.{c['slug']}.label",
                             lede_key=f"categories.{c['slug']}.blurb",
                             categories=categories, current=c['slug'],
-                            breadcrumb=[('Početna', '/'), ('Proizvodi', '/proizvodi/'), (c['label'], None)],
+                            breadcrumb=[('Početna', '/'), ('Proizvodi', '/proizvodi/'), (cat_label(c), None)],
                             empty_hint=empty_hint))
 
     # ---- sale ------------------------------------------------------------
@@ -1595,11 +1607,11 @@ def main():
                                   else 'https://schema.org/UsedCondition')
 
         cover = manifest.get(p['slug'], {}).get('url')
-        cat_label = next((c.get('label') or c['slug'] for c in categories
+        crumb_cat = next((cat_label(c) for c in categories
                           if c.get('slug') == p['category']), p['category'])
         crumbs_ld = crumb_ld([
             ('Početna', '/'),
-            (cat_label, f"/{p['category']}/"),
+            (crumb_cat, f"/{p['category']}/"),
             (label, None),
         ])
         emit(f'proizvod/{p["slug"]}/index.html',
@@ -1612,7 +1624,7 @@ def main():
                  'name': label,
                  'sku': p.get('catalogNumber') or f"CVS-{p['id']}",
                  'brand': {'@type': 'Brand', 'name': p.get('artist') or 'Crazy Vinyl Shop'},
-                 'category': cat_label,
+                 'category': crumb_cat,
                  # A result with a picture of the sleeve is a different result
                  # from one without. Absolute, because a crawler will not
                  # resolve ../.. from here.
@@ -1701,7 +1713,7 @@ def main():
     print(f'pages written        : {len(written)}')
     print(f'products             : {len(by_slug)}')
     for c in categories:
-        print(f'  {c["label"]:<10}: {counts.get(c["slug"], 0)}')
+        print(f'  {cat_label(c):<10}: {counts.get(c["slug"], 0)}')
     print(f'  na stanju  : {sum(1 for p in products if p["available"])}'
           + (f' (od toga {counted} sa prebrojanim stanjem)' if counted else
              ' (nijedan naslov još nema prebrojano stanje)'))
