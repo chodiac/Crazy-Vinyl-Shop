@@ -1264,6 +1264,22 @@
 
 .cat-rail::-webkit-scrollbar { display: none; }
 
+/* The tabs stay on screen while the catalogue scrolls: under the compact
+   header while it shows, at the very top once it slides away. */
+.cat-rail {
+  position: sticky;
+  top: 62px;
+  z-index: 700;
+  background: var(--ink);
+  transition: top .45s var(--ease);
+}
+.paper .cat-rail { background: var(--paper); }
+:root:has(.header.is-hidden) .cat-rail { top: 0; }
+
+/* the filter column sticks under the tabs */
+:root:has(.cat-rail) { --shop-stick: calc(62px + 3.6rem); }
+:root:has(.cat-rail):has(.header.is-hidden) { --shop-stick: 3.6rem; }
+
 .paper .cat-rail { border-color: var(--paper-ink-16); }
 
 .cat-rail__link {
@@ -1426,7 +1442,11 @@
   }
 }
 
-.pdp__main { min-width: 0; }
+.pdp__main { min-width: 0; position: relative; z-index: 1; }
+
+/* the record that slides out of the sleeve passes under the name, price and
+   tracklist, never over them */
+.pdp__art { z-index: 0; }
 
 .pdp__tablist {
   display: flex;

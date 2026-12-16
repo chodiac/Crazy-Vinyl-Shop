@@ -329,11 +329,10 @@ def shop_main(*, categories, current, empty_hint=''):
 <section class="section section--tight">
   <div class="wrap">
     <div class="shop" id="shop" data-fixed-category="{e(fixed)}" data-sale-only="{'true' if current == 'rasprodaja' else 'false'}">
-      <aside class="filters" aria-label="Filteri">{FILTERS_HOST}</aside>
-      <div>
+      <div class="shop__side">
         <form class="toolbar" role="search">
           <label class="sr-only" for="shopSearch">Pretraga u ovoj selekciji</label>
-          <input class="range__input" id="shopSearch" type="search" placeholder="Pretraži izvođača ili naslov" style="max-width:20rem">
+          <input class="range__input toolbar__search" id="shopSearch" type="search" placeholder="Pretraži izvođača ili naslov">
           <p class="toolbar__count" id="resultCount" role="status" aria-live="polite"></p>
           <div class="toolbar__right">
             <button type="button" class="btn btn--ghost filter-toggle" data-open-filters aria-expanded="false" aria-controls="filterSheet">Filteri</button>
@@ -343,6 +342,9 @@ def shop_main(*, categories, current, empty_hint=''):
             </span>
           </div>
         </form>
+        <aside class="filters" aria-label="Filteri">{FILTERS_HOST}</aside>
+      </div>
+      <div>
         <div class="chips" id="activeFilters" style="padding-block:.9rem" hidden></div>
         <div class="grid-products" id="grid">
           <noscript><p class="text-dim">Katalog sa filterima zahteva JavaScript. Svi naslovi su dostupni i preko <a href="/sitemap.xml">mape sajta</a>.</p></noscript>

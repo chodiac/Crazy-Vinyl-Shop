@@ -1524,6 +1524,40 @@
 
 @media (min-width: 1024px) { .filter-toggle { display: none; } }
 
+/* Search, count and sort live at the head of the filter column on a wide
+   screen, so the grid starts right under the category tabs. On a phone the
+   filters are a sheet, and the toolbar stays above the grid. */
+.toolbar__search { max-width: 20rem; }
+
+@media (min-width: 1024px) {
+  .shop__side {
+    position: sticky;
+    top: calc(var(--shop-stick, 62px) + 1rem);
+    max-height: calc(100vh - var(--shop-stick, 62px) - 2rem);
+    display: flex;
+    flex-direction: column;
+    transition: top .45s var(--ease), max-height .45s var(--ease);
+  }
+  .shop__side .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .7rem;
+    padding-top: 0;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+  }
+  .shop__side .toolbar__search { max-width: none; width: 100%; }
+  .shop__side .toolbar__right { margin-inline-start: 0; }
+  .shop__side .select,
+  .shop__side .select select { width: 100%; }
+  .shop__side .filters {
+    position: static;
+    max-height: none;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
 /* mobile filter sheet -------------------------------------------------- */
 
 .sheet {

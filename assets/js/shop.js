@@ -58,6 +58,7 @@ export async function initShop() {
   if (!scope.length) {
     root.querySelector('.filters')?.remove();
     root.querySelector('.toolbar')?.remove();
+    root.querySelector('.shop__side')?.remove();
     $('#filterSheet')?.remove();
     if (grid) grid.remove();
     if (loadMoreHost) loadMoreHost.remove();
