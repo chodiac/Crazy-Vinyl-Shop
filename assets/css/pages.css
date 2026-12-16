@@ -472,7 +472,11 @@
   color: var(--deck-dim);
   text-align: center;
 }
-.hero-inner--crate .hero-actions { justify-content: center; }
+.hero-inner--crate .hero-actions {
+  justify-content: center;
+  gap: clamp(1rem, .7rem + 1vw, 1.75rem);
+}
+.hero-inner--crate > .hero-actions { margin-top: clamp(1rem, .6rem + 1.2vw, 1.75rem); }
 
 .hero-inner--crate .hero-actions .btn {
   flex: 0 0 auto;
