@@ -215,19 +215,13 @@ def header(site, categories):
         wordmark = ('<span class="wordmark__disc" aria-hidden="true"></span>'
                     '<span class="wordmark__type"><span>Crazy</span><span>Vinyl</span>'
                     '<span>Shop</span></span>')
-    nav = ''.join(
-        f'<a class="nav__link{" nav__link--accent" if item.get("accent") else ""}" '
-        f'href="{e(item["href"])}">{e(item["label"])}</a>'
-        for item in site['nav']
-    )
     return f'''<header class="header">
   <div class="header__inner">
     <a class="wordmark" href="/" aria-label="Crazy Vinyl Shop, početna">
       {wordmark}
     </a>
-    <nav class="nav" aria-label="Glavna navigacija">{nav}
-      <a class="nav__link" href="/kontakt/">Kontakt</a>
-    </nav>
+    <!-- No row of links: four icons, and the burger opens the full menu
+         on every screen size, the same one a phone gets. -->
     <div class="header__tools">
       <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Prebaci na svetlu temu">
         <svg viewBox="0 0 20 20" aria-hidden="true">

@@ -437,7 +437,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         <div class="crate__stage"></div>
       </div>
 
-      <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
+      <p class="hero-lede" data-cms="home.heroLede">{e(h.get('heroLede') or (site['brand']['tagline'] + '. ' + h['heroLedeSuffix']))}</p>
 
       <div class="now now--crate" id="nowPlaying">
         <!-- the record on the deck, turning behind its own name -->

@@ -302,7 +302,7 @@
   margin-inline: calc(50% - 50vw);
   min-height: calc(var(--c) + 1.25rem);
   /* room for the ends of the arc, which stand lower than the middle */
-  margin-bottom: calc(var(--c) * .02);
+  margin-bottom: calc(var(--c) * .01);
   pointer-events: auto;
 }
 
@@ -422,7 +422,7 @@
 .hero-inner--crate .hero-rail { justify-content: center; text-align: center; }
 .hero-inner--crate .hero-lede {
   align-self: center;
-  max-width: 60ch;
+  max-width: min(36rem, 100%);
   padding-top: 0;
   /* set like the label and the buttons under it, not like body copy */
   font-family: var(--ff-mono);
