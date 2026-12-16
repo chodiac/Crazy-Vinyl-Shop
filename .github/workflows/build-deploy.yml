@@ -131,6 +131,13 @@ jobs:
           # --continue znači da ponovljeni pokušaj nastavlja gde je stao,
           # umesto da ceo sajt šalje iz početka. Tri pokušaja, jer je prekinuta
           # FTP veza stvar trenutka, a ne kvara.
+          # Može li se uopšte doći do servera? Ako ni port 21 ne odgovara,
+          # hosting je blokirao adresu GitHub-a i FTP prenos nema šta da radi.
+          if timeout 15 bash -c "exec 3<>/dev/tcp/$DEPLOY_HOST/21" 2>/dev/null; then
+            echo "Server se javlja na portu 21."
+          else
+            echo "::warning::Server se ne javlja na portu 21 sa GitHub-a (blokada ili pogrešan DEPLOY_HOST)."
+          fi
           ok=0
           for try in 1 2 3; do
             echo "::group::FTP prenos, pokušaj $try"
@@ -143,12 +150,15 @@ jobs:
                  set net:max-retries 5;
                  set net:reconnect-interval-base 10;
                  set net:reconnect-interval-multiplier 1;
+                 debug -o /tmp/lftp.log -t 3;
                  open -u '$DEPLOY_USER' --env-password '$DEPLOY_HOST';
                  mirror --reverse --only-newer --continue --parallel=2 $DEL \
                         --verbose=1 _bundle '$DEPLOY_PATH';
                "; then
               ok=1; echo "::endgroup::"; break
             fi
+            # what the server actually said, without the login line
+            [ -f /tmp/lftp.log ] && grep -v -i 'PASS\|USER' /tmp/lftp.log | tail -n 25 || true
             echo "::endgroup::"
             echo "Pokušaj $try nije prošao."
             if [ "$try" -lt 3 ]; then sleep 60; fi
