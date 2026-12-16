@@ -439,6 +439,10 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
       <p class="hero-lede" data-cms="home.heroLede">{e(h.get('heroLede') or (site['brand']['tagline'] + '. ' + h['heroLedeSuffix']))}</p>
 
+      <div class="hero-actions">
+        <a class="btn btn--ghost" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
+        <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
+      </div>
       <div class="now now--crate" id="nowPlaying">
         <!-- the record on the deck, turning behind its own name -->
         <div class="now__disc" aria-hidden="true">{vinyl(label='CVS', speed=1)}</div>
@@ -461,10 +465,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         </div>
       </div>
 
-      <div class="hero-actions">
-        <a class="btn btn--ghost" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
-        <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
-      </div>
     </div>
   </div>
 </section>
