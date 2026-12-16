@@ -629,11 +629,13 @@ def tracks_markup(tracks):
         if side:
             label = f'Strana {side}'
         elif only:
-            label = 'Numere'
+            # One unnamed group: the section is already headed "Numere", and a
+            # second "Numere" straight under it was the same word twice.
+            label = ''
         else:
             # lines the source carries alongside the sides (venue, broadcast notes)
             label = 'Uz izdanje'
-        head = f'<p class="tracks__sidehead">{label}</p>'
+        head = f'<p class="tracks__sidehead">{label}</p>' if label else ''
         body = ''.join(
             f'''<div class="tracks__row">
               <span class="tracks__pos">{e(pos) if pos else '·'}</span>
@@ -677,7 +679,7 @@ def product_body(p, site, by_slug=None):
     notes_html = ''
     if p.get('notes'):
         paras = ''.join(f'<p>{e(para)}</p>' for para in p['notes'].split('\n\n') if para.strip())
-        notes_html = f'''<section style="padding-top:2rem">
+        notes_html = f'''<section class="pdp__notes">
         {eyebrow('Beleške')}
         <div class="notes" style="padding-top:.9rem">{paras}</div>
       </section>'''
@@ -692,7 +694,7 @@ def product_body(p, site, by_slug=None):
         gallery_html = f'<div class="pdp__gallery">{shots}</div>'
 
     tl = tracks_markup(p.get('tracklist') or [])
-    tracks_html = f'''<section style="padding-top:2rem">
+    tracks_html = f'''<section class="pdp__tracks">
       {eyebrow('Numere')}
       <div style="padding-top:.9rem">{tl}</div>
     </section>''' if tl else ''
@@ -706,7 +708,7 @@ def product_body(p, site, by_slug=None):
         items = ''.join(
             f'<li><a class="link-cat" href="/proizvod/{e(r["slug"])}/">{e(display_name(r))}</a></li>'
             for r in rel[:8])
-        related_html = f'''<section style="padding-top:2rem">
+        related_html = f'''<section class="pdp__linked">
       {eyebrow('Povezani naslovi')}
       <ul class="related" style="padding-top:.9rem">{items}</ul>
     </section>'''
@@ -725,7 +727,7 @@ def product_body(p, site, by_slug=None):
         <span class="pdp__status pdp__status--in">Na stanju</span>'''
     )
 
-    return f'''<section class="page-head">
+    return f'''<section class="page-head page-head--slim">
   <div class="wrap">
     {folio(('kat. ' + e(p.get('catalogNumber') or f"CVS-{p['id']}"),
             'na stanju' if p['available'] else 'rasprodato'),
@@ -735,7 +737,7 @@ def product_body(p, site, by_slug=None):
   </div>
 </section>
 
-<section class="section section--tight">
+<section class="section section--tight section--pdp">
   <div class="wrap">
     <div class="pdp" id="pdp" data-slug="{e(p['slug'])}">
       <div class="pdp__art">
@@ -751,7 +753,7 @@ def product_body(p, site, by_slug=None):
         </div>
       </div>
 
-      <div>
+      <div class="pdp__head">
         {eyebrow(kind_line(p))}
         {f'<h1 class="pdp__artist">{e(p["artist"])}</h1>' if p.get('artist') else ''}
         <p class="pdp__title">{e(p.get('title') or p['slug'])}</p>
@@ -764,15 +766,17 @@ def product_body(p, site, by_slug=None):
           </span>
           {buy}
         </div>
+      </div>
 
+      <section class="pdp__info">
         {eyebrow('Informacije')}
         <div class="specs" style="margin-top:.9rem">{spec_rows}</div>
+      </section>
 
-        {tracks_html}
-        {related_html}
-        {notes_html}
-      </div>
+      {tracks_html}
     </div>
+
+    {f'<div class="pdp__more">{notes_html}{related_html}</div>' if (notes_html or related_html) else ''}
   </div>
 </section>
 
