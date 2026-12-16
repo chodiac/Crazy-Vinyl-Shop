@@ -1094,11 +1094,31 @@ def contact_body(site, pages):
       <div class="delivery__head">
         {eyebrow(c['deliveryEyebrow'], paper=True, key='contact.deliveryEyebrow')}
         <h2 class="t-display delivery__title" data-cms="contact.deliveryTitle">{e(c['deliveryTitle'])}</h2>
+        <!-- the way a record goes, as stops on a route -->
+        <ol class="route">
+          <li class="route__stop"><span class="route__n">01</span><b>Kasa</b><span>pošaljete narudžbenicu</span></li>
+          <li class="route__stop"><span class="route__n">02</span><b>Post Express</b><span>pakujemo i šaljemo</span></li>
+          <li class="route__stop"><span class="route__n">03</span><b>Vaša adresa</b><span>pouzećem u Srbiji, export u inostranstvo</span></li>
+        </ol>
       </div>
-      <div class="t-body delivery__body">
-        <p><span data-cms="contact.deliveryBodyBefore">{e(c['deliveryBodyBefore'])}</span>
-        <a href="{e(site['checkout']['priceListUrl'])}" target="_blank" rel="noopener" data-cms="contact.deliveryLinkLabel">{e(c['deliveryLinkLabel'])}</a><span data-cms="contact.deliveryBodyAfter">{e(c['deliveryBodyAfter'])}</span></p>
-        <p class="delivery__note" data-cms="contact.deliveryNote">{e(c['deliveryNote'])}</p>
+      <!-- the terms, set as the label on the parcel -->
+      <div class="parcel">
+        <div class="parcel__top">
+          <span class="parcel__tag">Prioritetno · Ploče</span>
+          <span class="parcel__code" aria-hidden="true"></span>
+        </div>
+        <div class="parcel__from">
+          <span class="parcel__k">Pošiljalac</span>
+          <span class="parcel__v">Crazy Vinyl Shop · {e(store['street'])}, {e(store['city'])}</span>
+        </div>
+        <div class="t-body parcel__body">
+          <p><span data-cms="contact.deliveryBodyBefore">{e(c['deliveryBodyBefore'])}</span>
+          <a href="{e(site['checkout']['priceListUrl'])}" target="_blank" rel="noopener" data-cms="contact.deliveryLinkLabel">{e(c['deliveryLinkLabel'])}</a><span data-cms="contact.deliveryBodyAfter">{e(c['deliveryBodyAfter'])}</span></p>
+        </div>
+        <div class="parcel__foot">
+          <p class="parcel__note" data-cms="contact.deliveryNote">{e(c['deliveryNote'])}</p>
+          <a class="parcel__stamp" href="tel:{e(store['phoneHref'])}"><span>Pozovite</span><b>{e(store['phone'])}</b></a>
+        </div>
       </div>
     </div>
   </div>

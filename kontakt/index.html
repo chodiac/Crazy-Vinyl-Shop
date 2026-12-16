@@ -26,28 +26,28 @@
 <script type="importmap">
 {
   "imports": {
-    "../assets/js/cart.js": "../assets/js/cart.js?v=391c2587",
-    "../assets/js/cartpage.js": "../assets/js/cartpage.js?v=391c2587",
-    "../assets/js/checkout.js": "../assets/js/checkout.js?v=391c2587",
-    "../assets/js/config.js": "../assets/js/config.js?v=391c2587",
-    "../assets/js/home.js": "../assets/js/home.js?v=391c2587",
-    "../assets/js/main.js": "../assets/js/main.js?v=391c2587",
-    "../assets/js/motion.js": "../assets/js/motion.js?v=391c2587",
-    "../assets/js/paths.js": "../assets/js/paths.js?v=391c2587",
-    "../assets/js/pdp.js": "../assets/js/pdp.js?v=391c2587",
-    "../assets/js/rack.js": "../assets/js/rack.js?v=391c2587",
-    "../assets/js/shop.js": "../assets/js/shop.js?v=391c2587",
-    "../assets/js/store.js": "../assets/js/store.js?v=391c2587",
-    "../assets/js/ui.js": "../assets/js/ui.js?v=391c2587",
+    "../assets/js/cart.js": "../assets/js/cart.js?v=203bc2f9",
+    "../assets/js/cartpage.js": "../assets/js/cartpage.js?v=203bc2f9",
+    "../assets/js/checkout.js": "../assets/js/checkout.js?v=203bc2f9",
+    "../assets/js/config.js": "../assets/js/config.js?v=203bc2f9",
+    "../assets/js/home.js": "../assets/js/home.js?v=203bc2f9",
+    "../assets/js/main.js": "../assets/js/main.js?v=203bc2f9",
+    "../assets/js/motion.js": "../assets/js/motion.js?v=203bc2f9",
+    "../assets/js/paths.js": "../assets/js/paths.js?v=203bc2f9",
+    "../assets/js/pdp.js": "../assets/js/pdp.js?v=203bc2f9",
+    "../assets/js/rack.js": "../assets/js/rack.js?v=203bc2f9",
+    "../assets/js/shop.js": "../assets/js/shop.js?v=203bc2f9",
+    "../assets/js/store.js": "../assets/js/store.js?v=203bc2f9",
+    "../assets/js/ui.js": "../assets/js/ui.js?v=203bc2f9",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t='dark';try{var v=localStorage.getItem('cvs.theme');if(v==='light'||v==='dark')t=v;}catch(e){}d.setAttribute('data-theme',t);var m=null;try{m=localStorage.getItem('cvs.motion');}catch(e){}if(/[?&]motion=(1|force)/.test(location.search))m='full';else if(/[?&]motion=0/.test(location.search))m='reduced';if(m==='reduced')d.classList.add('rm');})();</script>
-<link rel="stylesheet" href="../assets/css/base.css?v=391c2587">
-<link rel="stylesheet" href="../assets/css/components.css?v=391c2587">
-<link rel="stylesheet" href="../assets/css/pages.css?v=391c2587">
+<link rel="stylesheet" href="../assets/css/base.css?v=203bc2f9">
+<link rel="stylesheet" href="../assets/css/components.css?v=203bc2f9">
+<link rel="stylesheet" href="../assets/css/pages.css?v=203bc2f9">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Crazy Vinyl Shop", "address": {"@type": "PostalAddress", "streetAddress": "Crvenog Barjaka 21", "addressLocality": "Kragujevac", "addressCountry": "RS"}, "telephone": "+381 65 9966 623", "email": "crazyvinylshopkg@gmail.com"}</script>
 </head>
 <body data-page="contact" class="">
@@ -256,11 +256,31 @@
       <div class="delivery__head">
         <p class="eyebrow eyebrow--paper" data-cms="contact.deliveryEyebrow">Poručivanje i dostava</p>
         <h2 class="t-display delivery__title" data-cms="contact.deliveryTitle">Kako ide isporuka</h2>
+        <!-- the way a record goes, as stops on a route -->
+        <ol class="route">
+          <li class="route__stop"><span class="route__n">01</span><b>Kasa</b><span>pošaljete narudžbenicu</span></li>
+          <li class="route__stop"><span class="route__n">02</span><b>Post Express</b><span>pakujemo i šaljemo</span></li>
+          <li class="route__stop"><span class="route__n">03</span><b>Vaša adresa</b><span>pouzećem u Srbiji, export u inostranstvo</span></li>
+        </ol>
       </div>
-      <div class="t-body delivery__body">
-        <p><span data-cms="contact.deliveryBodyBefore">Narudžbenica se šalje sa stranice Kasa. Isporuka i plaćanje idu preko Post Express-a — pouzećem u Srbiji, export u inostranstvo. Troškovi dostave za Srbiju se obračunavaju po</span>
-        <a href="http://www.postexpress.rs/struktura/lat/cenovnik/cenovnik-unutrasnji-saobracaj.asp" target="_blank" rel="noopener" data-cms="contact.deliveryLinkLabel">cenovniku Post Express-a</a><span data-cms="contact.deliveryBodyAfter">, a za inostranstvo po zonama koje se vide na kasi.</span></p>
-        <p class="delivery__note" data-cms="contact.deliveryNote">Za pitanja o stanju ploče, rezervaciji ili ličnom preuzimanju u radnji — pozovite ili pišite.</p>
+      <!-- the terms, set as the label on the parcel -->
+      <div class="parcel">
+        <div class="parcel__top">
+          <span class="parcel__tag">Prioritetno · Ploče</span>
+          <span class="parcel__code" aria-hidden="true"></span>
+        </div>
+        <div class="parcel__from">
+          <span class="parcel__k">Pošiljalac</span>
+          <span class="parcel__v">Crazy Vinyl Shop · Crvenog Barjaka 21, Kragujevac</span>
+        </div>
+        <div class="t-body parcel__body">
+          <p><span data-cms="contact.deliveryBodyBefore">Narudžbenica se šalje sa stranice Kasa. Isporuka i plaćanje idu preko Post Express-a — pouzećem u Srbiji, export u inostranstvo. Troškovi dostave za Srbiju se obračunavaju po</span>
+          <a href="http://www.postexpress.rs/struktura/lat/cenovnik/cenovnik-unutrasnji-saobracaj.asp" target="_blank" rel="noopener" data-cms="contact.deliveryLinkLabel">cenovniku Post Express-a</a><span data-cms="contact.deliveryBodyAfter">, a za inostranstvo po zonama koje se vide na kasi.</span></p>
+        </div>
+        <div class="parcel__foot">
+          <p class="parcel__note" data-cms="contact.deliveryNote">Za pitanja o stanju ploče, rezervaciji ili ličnom preuzimanju u radnji — pozovite ili pišite.</p>
+          <a class="parcel__stamp" href="tel:+381659966623"><span>Pozovite</span><b>+381 65 9966 623</b></a>
+        </div>
       </div>
     </div>
   </div>
@@ -335,6 +355,6 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script type="module" src="../assets/js/main.js?v=391c2587"></script>
+<script type="module" src="../assets/js/main.js?v=203bc2f9"></script>
 </body>
 </html>
