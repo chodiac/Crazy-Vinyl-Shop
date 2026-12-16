@@ -467,6 +467,7 @@
 
 @media (max-width: 860px) {
   .crate { --c: min(62vw, 36svh); }
+  .hero-inner--crate .hero-lede { font-size: var(--step--2); letter-spacing: .1em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
