@@ -3331,3 +3331,10 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   .visit-home__tattoo-logo { width: calc(var(--u) * 6); height: calc(var(--u) * 6); }
   .visit-home__tattoo-name { font-size: clamp(1rem, var(--u) * 2.6, 1.8rem); }
 }
+
+/* Kontakt & Tattoo: the title in one line and the line beside it in one */
+.page-head__title--one { font-size: clamp(2.2rem, .4rem + 7.4vw, 8rem); }
+@media (min-width: 900px) {
+  .page-head__title--one { white-space: nowrap; }
+  .page-head__lede--one { max-width: none; white-space: nowrap; }
+}

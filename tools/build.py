@@ -1039,8 +1039,8 @@ def contact_body(site, pages):
   <div class="wrap page-head__inner">
     {folio((e(site['store']['street']), e(site['store']['city']) + ' · ' + e(site['brand']['country'])),
            [('Početna', '/'), ('Kontakt & Tattoo', None)])}
-    <h1 class="page-head__title"><span data-cms="contact.titleLine1">{e(c['titleLine1'])}</span><br><span data-cms="contact.titleLine2">{e(c['titleLine2'])}</span></h1>
-    <p class="page-head__lede" data-cms="contact.lede">{e(c['lede'])}</p>
+    <h1 class="page-head__title page-head__title--one"><span data-cms="contact.titleLine1">{e(c['titleLine1'])}</span> <span data-cms="contact.titleLine2">{e(c['titleLine2'])}</span></h1>
+    <p class="page-head__lede page-head__lede--one" data-cms="contact.lede">{e(c['lede'])}</p>
   </div>
 </section>
 
