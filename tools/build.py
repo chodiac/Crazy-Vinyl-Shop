@@ -427,7 +427,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         <span id="heroTally"><b>{total}</b> naslova &nbsp;/&nbsp; <b>{avail}</b> na stanju</span>
       </p>
 
-      <h1 class="sr-only">Crazy Vinyl Shop</h1>
 
       <!-- The crate: one line of sleeves across the whole width, in black
            and white until the pointer finds one. The record in the middle is
@@ -437,7 +436,8 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         <div class="crate__stage"></div>
       </div>
 
-      <p class="hero-lede" data-cms="home.heroLede">{e(h.get('heroLede') or (site['brand']['tagline'] + '. ' + h['heroLedeSuffix']))}</p>
+      <!-- The line under the sleeves is the page's heading now. -->
+      <h1 class="hero-lede" data-cms="home.heroLede">{e(h.get('heroLede') or (site['brand']['tagline'] + '. ' + h['heroLedeSuffix']))}</h1>
 
       <div class="hero-actions">
         <a class="btn btn--ghost" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>

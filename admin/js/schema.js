@@ -52,8 +52,8 @@ export const GROUPS = [
       {
         title: 'Hero',
         fields: [
-          A('home.heroLede', 'Tekst ispod omota',
-            { help: 'Kratko, da stane u dva reda: piše se velikim slovima ispod linije omota.' }),
+          A('home.heroLede', 'Naslov ispod omota',
+            { help: 'Jedna kratka rečenica: to je glavni naslov početne, krupno ispod linije omota.' }),
           T('home.heroPrimaryLabel', 'Glavno dugme — tekst'),
           U('home.heroPrimaryHref', 'Glavno dugme — link'),
           T('home.heroSecondaryLabel', 'Drugo dugme — tekst'),
