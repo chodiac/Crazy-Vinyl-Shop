@@ -3724,3 +3724,9 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 /* and on the picks */
 .home-frame .selected .sticker { font-size: var(--step-1); padding: .3em .7em; }
 .home-frame .selected .btn { padding: 1.05em 1.6em; font-size: var(--step--1); }
+
+/* the hero line can be grabbed and pulled sideways */
+.crate__stage { touch-action: pan-y; transition: translate .75s var(--ease); cursor: grab; }
+.crate.is-dragging .crate__stage { transition: none; cursor: grabbing; }
+.crate.is-dragging .crate__item { cursor: grabbing; }
+.crate__item img { -webkit-user-drag: none; user-select: none; }

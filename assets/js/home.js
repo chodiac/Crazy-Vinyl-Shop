@@ -130,7 +130,10 @@ function initNowPlaying(pool, onChange) {
   // open on the same record.
   let i = Math.floor(Math.random() * pool.length);
   let timer = null;
-  let held = false;   // the visitor took the controls; stop flipping under them
+  let over = false;     // pointer on the records: wait
+  let seen = true;      // hero on screen
+  let resume = 0;       // after somebody steps, the deck waits, then goes on
+  const RESUME_MS = 7000;
 
   const paint = (p) => {
     // formatName, not the raw field: that one still holds the whole pressing
@@ -160,8 +163,19 @@ function initNowPlaying(pool, onChange) {
     }, 450);
   };
 
-  const start = () => { if (!timer && !held) timer = setInterval(() => step(1), 4200); };
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = () => {
+    if (calm || timer || over || !seen || document.hidden) return;
+    timer = setInterval(() => step(1), 4200);
+  };
   const stop = () => { clearInterval(timer); timer = null; };
+  /** The visitor moved the records: stop under their hand, start again a
+      little after they let go. */
+  const pause = () => {
+    stop();
+    clearTimeout(resume);
+    resume = setTimeout(start, RESUME_MS);
+  };
 
   /* The way in from outside - the rack calls this when somebody clicks a
      sleeve. It goes through step() like the buttons do, so the text fade, the
@@ -173,23 +187,22 @@ function initNowPlaying(pool, onChange) {
   const goTo = (n) => {
     const target = ((n % pool.length) + pool.length) % pool.length;
     if (target === i) return;
-    held = true;
-    stop();
+    pause();
     step(target - i);
   };
   /* By a number of places, for the crate: a sleeve three to the left is
      three back, whatever its place in the pool. */
   const goBy = (d) => {
     if (!d) return;
-    held = true;
-    stop();
+    pause();
     step(d);
   };
   // Pointer over the line: the deck waits rather than sliding a record out
   // from under it. Off again, it carries on, unless the visitor took over.
   const hold = (on) => {
+    over = on;
     if (on) stop();
-    else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+    else { clearTimeout(resume); resume = setTimeout(start, 1200); }
   };
   const api = { goTo, goBy, hold };
 
@@ -198,21 +211,22 @@ function initNowPlaying(pool, onChange) {
   // through it is a list that loses their place.
   for (const btn of $$('[data-now]', host)) {
     btn.addEventListener('click', () => {
-      held = true;
-      stop();
+      pause();
       step(btn.dataset.now === 'prev' ? -1 : 1);
     });
   }
 
   paint(pool[i]);
   onChange?.(i, 0);
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return api;
+  if (calm) return api;
 
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()),
-      { rootMargin: '0px' }).observe(host);
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      seen ? start() : stop();
+    }, { rootMargin: '0px' }).observe(host);
   } else {
     start();
   }
@@ -330,8 +344,63 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
       onPick?.(d);
     }
   });
-  root.addEventListener('pointerenter', () => onHover?.(true));
-  root.addEventListener('pointerleave', () => onHover?.(false));
+  /* Grab and pull: the whole line follows the hand, and on letting go it
+     settles on the sleeve nearest the middle. A pull of a few pixels is
+     still a click. */
+  let drag = null;
+  let dragged = false;
+  const pitch = () => { const m = metrics(); return m.s + m.gap; };
+  stage.addEventListener('dragstart', (ev) => ev.preventDefault());
+  stage.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0) return;
+    drag = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, dx: 0, live: false };
+    dragged = false;
+  });
+  stage.addEventListener('pointermove', (ev) => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const dx = ev.clientX - drag.x;
+    if (!drag.live) {
+      // sideways first; up and down is left to the page's own scroll
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(ev.clientY - drag.y)) return;
+      drag.live = true;
+      dragged = true;
+      stage.setPointerCapture(ev.pointerId);
+      root.classList.add('is-dragging');
+      onHover?.(true);
+    }
+    drag.dx = dx;
+    stage.style.translate = `${dx.toFixed(1)}px 0`;
+  });
+  const drop = (ev) => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const { dx, live } = drag;
+    drag = null;
+    if (!live) return;
+    root.classList.remove('is-dragging');
+    const d = -Math.round(dx / pitch());
+    stage.style.translate = '';
+    if (d) onPick?.(d);
+    if (ev.pointerType !== 'mouse') onHover?.(false);
+  };
+  stage.addEventListener('pointerup', drop);
+  stage.addEventListener('pointercancel', drop);
+  // A click that ends a pull is not a click on a sleeve.
+  stage.addEventListener('click', (ev) => {
+    if (dragged) { ev.preventDefault(); ev.stopImmediatePropagation(); dragged = false; }
+  }, true);
+  // Two-finger sideways swipe on a trackpad: one sleeve per gesture.
+  let wheelAt = 0;
+  root.addEventListener('wheel', (ev) => {
+    if (Math.abs(ev.deltaX) <= Math.abs(ev.deltaY) || Math.abs(ev.deltaX) < 12) return;
+    ev.preventDefault();
+    const now = performance.now();
+    if (now - wheelAt < 450) return;
+    wheelAt = now;
+    onPick?.(ev.deltaX > 0 ? 1 : -1);
+  }, { passive: false });
+
+  root.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') onHover?.(true); });
+  root.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') onHover?.(false); });
   // The middle sleeve is as big as the row lets it be: the height left once
   // the address, heading, deck and buttons have theirs, capped by the width
   // so three sleeves still show across. A tall screen gets bigger records,
