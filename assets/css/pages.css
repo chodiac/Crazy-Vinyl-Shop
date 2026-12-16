@@ -82,19 +82,19 @@
 
 .hero-rig {
   position: relative;
-  z-index: 1;             /* the stage paints over the section lying under it */
-  height: 250svh;         /* 150svh of pinned travel + the stage's own screen */
+  z-index: 1;
 
-  /* its last screen lies on top of Odeljenja, so the rig itself must be
-     transparent to input; the hero blocks below opt back in */
-  pointer-events: none;
+  /* Was 250svh: a screen of hero plus a screen and a half of scrolling into
+     the record's spindle hole. The hole was the best thing on the page and it
+     cost two screens of nothing to reach the shop with — which is most of the
+     empty space this redesign set out to close. The records are the hero now,
+     and the catalogue starts where the first screen ends. */
+  min-height: 100svh;
 }
 
 .hero-stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
+  position: relative;
+  min-height: 100svh;
   overflow: hidden;
   display: grid;
   isolation: isolate;
@@ -107,35 +107,11 @@
   background: var(--deck-ink);
   color: var(--deck-fg);
 
-  /* Where the record's centre sits, as a share of the stage. One declaration,
-     two consumers: .hero-disc positions itself by it and the hole aims at it.
-     That is what keeps them together at every width, instead of a nudge that
-     happens to look right on one phone. */
-  --disc-top: 50%;
+  /* Where the rack stands, as a share of the stage. One declaration, so the
+     sleeves and anything that has to line up with them read the same number
+     instead of each being nudged until it looks right on one screen. */
+  --rack-top: 50%;
 
-  /* The spindle hole is punched clean through the whole stage, so what shows
-     inside it is the real Odeljenja section underneath rather than a paper
-     stand-in you then have to scroll a screenful past. --ap still counts in
-     the same numbers the timeline has always used. */
-  /* .75vmax per unit of --ap: at 100 that is 75vmax, and the furthest a
-     viewport corner can ever be from its centre is 70.7vmax (a square one),
-     so the hole always clears the corners instead of leaving dark wedges. */
-  /* The centre is the record's centre, tracked through the whole animation:
-     --disc-x is the same number that moves the disc and --disc-top the same
-     share that positions it. Scaling does not enter into it — the disc scales
-     about its own centre, so the centre does not move. */
-  --apr: calc(var(--ap, 0) * .75vmax);
-  --apx: calc(50% + var(--disc-x, 13) * 1vw);
-  -webkit-mask-image:
-    radial-gradient(circle var(--apr) at var(--apx) var(--disc-top), #0000 0 99%, #000 100%);
-  mask-image:
-    radial-gradient(circle var(--apr) at var(--apx) var(--disc-top), #0000 0 99%, #000 100%);
-
-  /* once the hole is open the stage still overlaps the crate for a screenful;
-     nothing here may swallow a click meant for it. Only the three hero blocks
-     take input, and each is tweened with autoAlpha, so the moment they fade
-     they are visibility:hidden and stop capturing too. */
-  pointer-events: none;
 }
 
 .hero-inner { pointer-events: none; }
@@ -150,11 +126,14 @@
    follows 20svh later, already in frame as the record clears, and tops out at
    0.89 with the rest of the pin still to run. The two numbers are one sum —
    move either and the other has to move with it. */
+/* This used to be pulled 136svh up the page, so that it lay underneath the
+   pinned hero and showed through the hole the record opened. Nothing is
+   pinned any more and nothing is cut out, so it simply follows the hero —
+   and the catalogue now starts one screen in rather than three. */
 .section--under-hero {
   position: relative;
   z-index: 0;
-  margin-top: -136svh;   /* 100svh of stage + 16svh early + 20svh of landing */
-  padding-top: 20svh;
+  padding-top: clamp(3.5rem, 2rem + 6vw, 8rem);
 }
 
 /* ambient lamp glow behind the record */
@@ -300,35 +279,85 @@
   50% { transform: translateX(10px); opacity: 1; }
 }
 
-/* --- the record --- */
+/* --- the rack --- */
 
-/* Offset and scale are animated as custom properties so the transition stays
-   on the compositor and the no-JS resting position still reads correctly. */
-.hero-disc {
+.hero-rack {
   position: absolute;
   z-index: 1;
-  top: var(--disc-top, 50%);
-  left: 50%;
-  width: min(74vh, 53vw);
-  /* --disc-x is a unitless number of vw and --disc-s a plain ratio, so the
-     scroll timeline only ever interpolates numbers */
-  translate: calc(-50% + var(--disc-x, 13) * 1vw) -50%;
-  scale: var(--disc-s, 1);
-  will-change: translate, scale;
-  pointer-events: none;
+  top: var(--rack-top, 50%);
+  right: 0;
+  translate: 0 -50%;
+  width: min(64vw, 68rem);
+  aspect-ratio: 16 / 11;
+
+  /* The sleeves are the one thing in the hero worth clicking, so the rack
+     opts back in even though nothing else in the stage does. */
+  pointer-events: auto;
+}
+
+.rack__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* The flat rack: what stands here before three.js arrives, and instead of it
+   where there is no WebGL. CSS perspective gives the sleeves the same lean the
+   real ones have, so the swap is a sharpening rather than a jump. */
+.rack__flat {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  transition: opacity .5s ease;
+}
+
+.rack__flat.is-replaced { opacity: 0; pointer-events: none; }
+
+.rack__card {
+  position: absolute;
+  top: 50%;
+  left: 34%;
+  width: 42%;
+  aspect-ratio: 1;
+  transform:
+    translate(-50%, -50%)
+    translate(calc(var(--k) * 15%), calc(var(--k) * -9%))
+    rotateY(-24deg)
+    rotate(2deg)
+    scale(calc(1 - var(--k) * .055));
+  box-shadow: 0 1.4rem 3rem rgb(0 0 0 / .45);
+  background: #241f1c;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.rack__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* A record with no cover is still a record: a card that reads as one, not a
+   hole in the rack. The same way the rest of the site treats a missing sleeve. */
+.rack__blank {
+  font: 600 clamp(.6rem, 1.1vw, .9rem)/1.3 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 12%;
+  color: rgb(255 255 255 / .62);
 }
 
 @media (max-width: 860px) {
-  /* The record drops below the lockup on a phone, so the hole drops with it.
-     Setting the share on the stage moves both at once. */
-  .hero-stage { --disc-top: 70%; }
+  /* The rack drops below the lockup on a phone and comes back to centre:
+     there is no room beside the type, and a rack pushed off the right edge is
+     three slivers of cardboard. */
+  .hero-stage { --rack-top: 72%; }
 
-  .hero-disc {
-    /* Smaller than the screen on a phone too, for the same reason as on a
-       desktop: it is a record on the counter, not the counter. */
-    width: min(62vh, 78vw);
-    translate: calc(-50% + var(--disc-x, 13) * 1vw) -50%;
-    opacity: .92;
+  .hero-rack {
+    right: auto;
+    left: 50%;
+    translate: -50% -50%;
+    width: 94vw;
+    aspect-ratio: 5 / 4;
   }
 
   .hero-word { font-size: min(clamp(2.8rem, 1rem + 15vw, 7rem), 17vh); }
@@ -420,22 +449,13 @@
   }
 }
 
-/* --- degrade: no pin, no hole --- */
+/* --- degrade --- */
 
-:root.rm .hero-rig, .no-js .hero-rig { height: auto; z-index: auto; }
+/* The hero used to pin for a screen and a half and open a hole in itself;
+   these rules undid that where it could not run. Both are gone, and the hero
+   is now the same static screen for everybody, so only the spacing below it
+   still needs saying. */
 
-:root.rm .hero-stage, .no-js .hero-stage {
-  position: static;
-  height: auto;
-  min-height: 100svh;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-:root.rm .section--under-hero, .no-js .section--under-hero {
-  margin-top: 0;
-  padding-top: clamp(3.5rem, 2rem + 6vw, 8rem);
-}
 
 :root.rm .hero-scroll__line { animation: none; }
 :root.rm .grooved::before { animation: none; }
@@ -2008,136 +2028,3 @@
    .wrap — the block itself is the container. Without this the ring is drawn
    over the mark and the contact rows. */
 .tattoo-plate > .tattoo { position: relative; z-index: 1; }
-
-/* ==========================================================================
-   The fan of records
-   ========================================================================== */
-
-.fan-sec {
-  position: relative;
-  padding-bottom: clamp(1rem, .5rem + 2vw, 2rem);
-  overflow: hidden;
-}
-
-.fan-sec__head {
-  display: grid;
-  justify-items: start;
-  gap: .35rem;
-  padding-bottom: clamp(.5rem, .2rem + 1vw, 1.25rem);
-}
-
-.fan-sec__title { line-height: .92; }
-.fan-sec__link { margin-top: .4rem; }
-
-@media (min-width: 760px) {
-  .fan-sec__head {
-    grid-template-columns: 1fr auto;
-    align-items: end;
-  }
-  .fan-sec__title { grid-column: 1; }
-  .fan-sec__link { grid-column: 2; grid-row: 2; margin-top: 0; }
-}
-
-/* The stage. A fixed aspect rather than a height, so the fan keeps its shape
-   from a phone to a wide desktop and the canvas never has to be re-laid-out
-   against a height that depends on its own contents. */
-.fan {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 7;
-  min-height: 15rem;
-  perspective: 1400px;
-  touch-action: pan-y;
-}
-
-@media (max-width: 700px) {
-  .fan { aspect-ratio: 4 / 3; }
-}
-
-.fan__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* ---- the flat fan: first paint, and the fallback -------------------------
-   Laid out with the same arc the 3D version uses, so the swap is a change of
-   depth rather than a change of composition. */
-.fan__flat {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  transition: opacity .6s var(--ease);
-}
-
-.fan__flat.is-replaced {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.fan__card {
-  position: absolute;
-  width: clamp(7rem, 17vw, 13rem);
-  aspect-ratio: 1;
-  translate: calc(var(--off) * 58%) calc(abs(var(--off)) * 7%);
-  rotate: var(--rot);
-  transform-origin: 50% 120%;
-  box-shadow: 0 1.2rem 2.4rem rgba(0, 0, 0, .42);
-  border-radius: 2px;
-  overflow: hidden;
-  background: var(--ink-2, #15151a);
-  z-index: calc(20 - var(--i));
-  transition: translate .5s var(--ease), rotate .5s var(--ease);
-}
-
-/* The middle of the fan sits in front, as it would if you held it. */
-.fan__card:nth-child(5) { z-index: 30; }
-
-.fan__card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.fan__blank {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: .75rem;
-  font-family: var(--ff-mono);
-  font-size: var(--step--2);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--bone-40, rgba(255, 255, 255, .4));
-  background:
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .06) 0 28%, transparent 29%),
-    var(--ink-2, #15151a);
-}
-
-.fan__card:hover,
-.fan__card:focus-visible {
-  translate: calc(var(--off) * 58%) calc(abs(var(--off)) * 7% - 1.2rem);
-}
-
-.fan__hint {
-  margin-top: .75rem;
-  text-align: center;
-  font-family: var(--ff-mono);
-  font-size: var(--step--2);
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: var(--bone-20, rgba(255, 255, 255, .22));
-}
-
-/* Nothing to prompt when there is nothing to move. */
-.fan[data-fan='flat'] ~ .fan__hint { display: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .fan__card { transition: none; }
-}

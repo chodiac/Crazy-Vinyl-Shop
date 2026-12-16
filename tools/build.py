@@ -448,9 +448,14 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
       </div>
     </div>
 
-    <div class="hero-disc" id="heroDisc">
-      {vinyl(label='CVS', speed=1)}
-    </div>
+    <!-- The records themselves, where the spinning disc used to be. The disc
+         was one record that was not for sale, turning; this is six that are,
+         and the front one is whatever the line under the wordmark says is on
+         the deck. Prev and next move both, so the hero never shows one record
+         and names another. Filled by rack.js; empty here because its contents
+         come from the live catalogue, and a hard-coded sleeve would be a
+         record the shop might have sold yesterday. -->
+    <div class="hero-rack" id="heroRack"></div>
 
   </div>
 </section>
@@ -460,29 +465,40 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
      used to; it was five rows of links the navigation already carries, and
      it stood between the visitor and the stock. The stock is here instead,
      as one row you page through rather than a block of rows you scroll past. -->
-<!-- The fan replaces two rails that said the same thing twice: a row of
-     new arrivals and a row of selected titles, both flat, both scrolled
-     sideways, both competing with the hero above them. One spread of real
-     sleeves carries the catalogue better than either, and it is the first
-     thing on the page that rewards standing still and looking. -->
-<section class="section fan-sec" id="ponuda">
-  <div class="wrap fan-sec__head">
-    {eyebrow(h['newInEyebrow'], key='home.newInEyebrow')}
-    <h2 class="t-display t-display--xl fan-sec__title" data-cms="home.newInTitle">{e(h['newInTitle'])}</h2>
-    <a class="link-cat fan-sec__link" href="{e(h['newInLinkHref'])}" data-cms="home.newInLinkLabel">{e(h['newInLinkLabel'])}</a>
+<section class="section paper grooved section--under-hero" id="ponuda">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        {eyebrow(h['newInEyebrow'], paper=True, key='home.newInEyebrow')}
+        <h2 class="t-display t-display--lg" style="padding-top:.5rem" data-cms="home.newInTitle">{e(h['newInTitle'])}</h2>
+      </div>
+      <div class="sec-head__side">
+        <div class="rail__nav">
+          <button type="button" class="rail__btn" data-rail="prev" aria-controls="newIn" aria-label="Prethodne ploče">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
+          </button>
+          <button type="button" class="rail__btn" data-rail="next" aria-controls="newIn" aria-label="Sledeće ploče">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5"/></svg>
+          </button>
+        </div>
+        <a class="link-cat" href="{e(h['newInLinkHref'])}" data-cms="home.newInLinkLabel">{e(h['newInLinkLabel'])}</a>
+      </div>
+    </div>
+    <div class="rail" id="newInRail">
+      <div class="rail__track" id="newIn"></div>
+    </div>
   </div>
-
-  <div class="fan" id="fan" role="group" aria-label="Lepeza ploča iz kataloga">
-    <!-- Real covers and real links, in the HTML from the start: the section is
-         never empty, never waits on the network for content, and this is also
-         what stands in with no WebGL or a reduced-motion preference. -->
-    <div class="fan__flat"></div>
-  </div>
-
-  <p class="fan__hint" aria-hidden="true">Prevuci pogledom · klikni ploču</p>
 </section>
 
 <div id="genreMarquee">{marquee(['ROCK', 'JAZZ', 'METAL', 'PUNK', 'ELECTRONIC', 'HIP HOP', 'POP', 'BLUES', 'EX-YU'])}</div>
+
+<section class="section section--ring">
+  <div class="wrap">
+    {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
+    <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
+    <div class="selected" id="selected"></div>
+  </div>
+</section>
 
 <!-- Counted off the catalogue at build time: the only honest thing to put in
      a band this size, and it gives the long white stretch between the

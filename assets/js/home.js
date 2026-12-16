@@ -7,11 +7,15 @@
 
 import {
   loadProducts, newest, isOnSale, formatPrice, effectivePrice,
-  taxonomyLine, buildFacets, formatName,
+  taxonomyLine, buildFacets, formatName, loadImageManifest,
 } from './store.js';
 import { $, $$, esc, renderGrid, buildMarquee, artworkMarkup, vinylMarkup, mountArtwork, initRail } from './ui.js';
-import { initMotion, initHeroTransition } from './motion.js';
+import { initMotion } from './motion.js';
 import { url } from './paths.js';
+
+/* Modules are versioned through the import map; a dynamic import has to
+   carry the same query or it reaches for an unversioned twin. */
+const VER = new URL(import.meta.url).search;
 
 const SELECTED_COUNT = 3;
 // A rail carries more titles than the grid did without taking more page.
@@ -29,13 +33,55 @@ const NEW_COUNT = 14;
  * work nobody asked for — and on a slow phone that is the kind of work that
  * shows.
  */
-function initNowPlaying(products) {
+/**
+ * The records the hero steps through — one list, used twice.
+ *
+ * The line under the wordmark and the rack of sleeves beside it have to be
+ * showing the same record, and the only way to be sure of that is for them to
+ * be reading the same array in the same order rather than each picking their
+ * own favourites and hoping.
+ *
+ * Featured first because the shop said so, then newest, and records with a
+ * sleeve ahead of records without — the rack is a picture, and a picture of
+ * six blank cards is not one.
+ */
+async function heroPool(products) {
+  let manifest;
+  try {
+    manifest = await loadImageManifest();
+  } catch {
+    manifest = new Map();
+  }
+  const rank = (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)
+    || String(b.addedAt).localeCompare(String(a.addedAt));
+
+  const withArt = [];
+  const without = [];
+  for (const p of products) {
+    if (!p.available || !(p.artist || p.title)) continue;
+    const cover = manifest.get(p.slug)?.url || '';
+    (cover ? withArt : without).push({ ...p, cover });
+  }
+  withArt.sort(rank);
+  without.sort(rank);
+
+  /* Records without a sleeve do not belong in the hero. The rack is a picture
+     of the shop's stock, and a picture of blank cardboard is not one — a
+     visitor who lands on six of those has been shown nothing. They are still
+     in the catalogue below, where a listing can say in words what a sleeve
+     would have said in a glance.
+
+     Unless there are not enough covers to fill the rack, in which case a short
+     rack of real records beats an empty hero. */
+  return withArt.length >= 8 ? withArt : [...withArt, ...without];
+}
+
+function initNowPlaying(pool, onChange) {
   const host = $('#nowPlaying');
   if (!host) return;
 
   const line = $('.now__line', host);
   const play = $('#nowPlay', host);
-  const pool = products.filter((p) => p.available && (p.artist || p.title));
   if (!line || pool.length < 2) return;
 
   // Start somewhere different on each visit, so the shop does not always
@@ -61,6 +107,10 @@ function initNowPlaying(products) {
       transition in CSS; nothing is animated from here. */
   const step = (n) => {
     i = (i + n + pool.length) % pool.length;
+    // The rack is told straight away, not after the fade: the sleeves should
+    // already be sliding while the text is still dissolving, the way a record
+    // is out of the sleeve before you have finished reading the label.
+    onChange?.(i);
     host.classList.add('is-turning');
     setTimeout(() => {
       paint(pool[i]);
@@ -83,6 +133,7 @@ function initNowPlaying(products) {
   }
 
   paint(pool[i]);
+  onChange?.(i);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
@@ -95,26 +146,32 @@ function initNowPlaying(products) {
   }
 }
 
-const VER = new URL(import.meta.url).search;
-
 export async function initHome() {
-  initHeroTransition();
-
   // The label — logo included — is a child of .vinyl__spin, so the rotation
   // engine already turns it with the record at scroll velocity. Do not add a
   // second tween here; it would spin the logo out of step with the disc.
 
   const products = await loadProducts();
-  initNowPlaying(products);
 
-  /* ---- the fan ----
-     It replaced the new-arrivals rail and the selected-records spreads. Both
-     read the catalogue here and drew flat cards; the fan reads it itself,
-     because it needs covers and stock as well as titles. */
-  const fan = $('#fan');
-  if (fan) {
-    const { initFan } = await import(`./fan.js${VER}`);
-    await initFan(fan);
+  /* ---- the hero: one list, a line of text and a rack of sleeves ---- */
+  const pool = await heroPool(products);
+  let moveRack = null;
+  if (pool.length) {
+    const rack = $('#heroRack');
+    if (rack) {
+      const { initRack } = await import(`./rack.js${VER}`);
+      moveRack = await initRack(rack, pool);
+    }
+    initNowPlaying(pool, (i) => moveRack?.(i));
+  }
+
+  /* ---- novo u ponudi: real newest titles ---- */
+  const newIn = $('#newIn');
+  if (newIn) {
+    const picks = newest(products, NEW_COUNT);
+    renderGrid(newIn, picks);
+    // after the cards exist, or there is nothing to measure a page against
+    initRail($('#newInRail'));
   }
 
   /* ---- genre marquee: real genres, most stocked first ---- */
