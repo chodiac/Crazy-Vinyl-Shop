@@ -3237,3 +3237,14 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 /* the heading in full white, over everything else in the hero */
 .hero-stage .hero-inner--crate .hero-lede { color: var(--deck-fg); }
 :root:not([data-theme='light']) .hero-stage .hero-inner--crate .hero-lede { color: #fff; }
+
+/* The heading in two lines at every width: as large as the screen's height
+   allows, but never wider than two lines of the page's width. */
+.hero-stage .hero-inner--crate .hero-lede {
+  max-width: none;
+  text-wrap: balance;
+  font-size: min(clamp(var(--step-3), 4.3svh, 4.75rem), calc((100vw - 2 * var(--gut)) / var(--lede-fit, 20)));
+}
+@media (max-width: 860px) {
+  .hero-stage .hero-inner--crate .hero-lede { font-size: calc((100vw - 2 * var(--gut)) / var(--lede-fit, 20)); }
+}
