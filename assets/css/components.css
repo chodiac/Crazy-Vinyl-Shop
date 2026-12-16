@@ -1906,3 +1906,85 @@
 
 @keyframes toast-in { from { opacity: 0; translate: 0 14px; } }
 @keyframes toast-out { to { opacity: 0; translate: 0 -8px; } }
+
+/* --- phone: search, filters and sort stick under the category tabs ---- */
+@media (max-width: 1023.98px) {
+  .shop__side {
+    position: sticky;
+    top: calc(62px + var(--rail-h, 61px) - 1px);
+    z-index: 690;
+    margin-inline: calc(-1 * var(--gut));
+    padding-inline: var(--gut);
+    background: var(--ink);
+    transition: top .45s var(--ease);
+  }
+  :root:has(.header.is-hidden) .shop__side { top: calc(var(--rail-h, 61px) - 1px); }
+  .paper .shop__side { background: var(--paper); }
+  .shop__side .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .5rem;
+    padding-block: .7rem .6rem;
+  }
+  .shop__side .toolbar__search { max-width: none; width: 100%; grid-column: 1; grid-row: 1; }
+  .shop__side .toolbar__right { grid-column: 2; grid-row: 1; margin: 0; gap: .5rem; }
+  .shop__side .toolbar__count { grid-column: 1 / -1; grid-row: 2; font-size: .62rem; }
+  .shop__side .filter-toggle {
+    padding: .75em .9em;
+    font-size: var(--step--2);
+    line-height: 1.2;
+    border-color: var(--bone-20);
+  }
+  .shop__side .select select { max-width: 8.5rem; }
+}
+@media (max-width: 420px) {
+  /* the sort shrinks to its arrow-sized label so the search keeps its room */
+  .shop__side .select select { max-width: 6.6rem; text-overflow: ellipsis; }
+}
+
+/* --- phone footer: tidy blocks instead of one long column ------------- */
+@media (max-width: 720px) {
+  .footer__cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.6rem 1.2rem;
+    padding-block: 2rem 1.6rem;
+  }
+  /* Radnja and Tattoo across, Katalog and Radno vreme side by side */
+  .footer__cols > div:nth-child(1) { grid-column: 1 / -1; order: 0; }
+  .footer__cols > div:nth-child(2) { order: 1; }
+  .footer__cols > div:nth-child(3) { order: 2; }
+  .footer__cols > div:nth-child(4) { grid-column: 1 / -1; order: 3; }
+  .footer__cols > div:nth-child(1),
+  .footer__cols > div:nth-child(4) {
+    padding: 1rem;
+    border: 1px solid var(--bone-12, rgba(246, 242, 234, .12));
+    background: color-mix(in srgb, var(--ink) 80%, transparent);
+  }
+  .footer__col-title { padding-bottom: .6rem; }
+  .footer__col-title--sub { padding-top: 1rem; }
+  .footer__list { gap: .35rem; }
+  .footer__list a, .footer__list span { font-size: .86rem; }
+  /* the short lists of the two framed blocks run on one line where they fit */
+  .footer__cols > div:nth-child(1) .footer__list:last-of-type,
+  .footer__cols > div:nth-child(4) .footer__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+  }
+  .footer__cols > div:nth-child(1) .footer__list:first-of-type {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: .35rem 1rem;
+  }
+  .footer__cols > div:nth-child(1) .footer__list:first-of-type li:nth-child(n+3) { grid-column: 1 / -1; }
+  .footer__list a { overflow-wrap: anywhere; }
+  .footer__reg { font-size: .6rem; padding-top: 1rem; }
+  .footer__bottom {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: .5rem;
+    padding-block: .9rem 1.4rem;
+  }
+  .footer__disc { width: 300px; bottom: -6%; right: -30%; opacity: .25; }
+}

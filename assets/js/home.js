@@ -409,8 +409,33 @@ function fitPicks() {
   set();
 }
 
+/** On a phone the heading sits halfway between the bar at the top and the
+    record in the middle, rather than pressed up under the bar. */
+function centreLede() {
+  const h = document.querySelector('.hero-stage .hero-lede');
+  const crate = document.getElementById('crate');
+  const bar = document.querySelector('.header');
+  if (!h || !crate || !bar) return;
+  const set = () => {
+    h.style.translate = '';
+    if (window.innerWidth >= 860) return;
+    const c = parseFloat(getComputedStyle(crate).getPropertyValue('--c')) || 0;
+    const y = window.scrollY;
+    const cr = crate.getBoundingClientRect();
+    const top = cr.top + y + cr.height / 2 - c * 0.55;      // the middle sleeve's top edge
+    const barEnd = bar.getBoundingClientRect().bottom + y;
+    const hr = h.getBoundingClientRect();
+    const want = barEnd + (top - barEnd - hr.height) / 2;
+    const d = Math.max(0, want - (hr.top + y));
+    h.style.translate = `0 ${d.toFixed(0)}px`;
+  };
+  new ResizeObserver(set).observe(crate);
+  set();
+}
+
 export async function initHome() {
   initLede();
+  centreLede();
   fitPicks();
   fitLastScreen();
 
