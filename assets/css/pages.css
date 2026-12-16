@@ -115,7 +115,11 @@
 }
 
 .hero-inner { pointer-events: none; }
-.hero-rail, .hero-type, .hero-actions { pointer-events: auto; }
+/* .hero-lede is named here because it used to sit inside a wrapper that
+   turned events back on for everything in it. The wrapper is gone — the
+   hero's children are placed in the grid directly now — so the line of copy
+   has to say so for itself, or it cannot be selected. */
+.hero-rail, .hero-type, .hero-lede, .hero-actions { pointer-events: auto; }
 
 /* Odeljenja lies under the tail of the rig so the hole widens onto it rather
    than onto nothing.
@@ -157,24 +161,13 @@
   margin-inline: auto;
   padding: calc(var(--header-h) + clamp(.75rem, .4rem + 1.2vw, 1.75rem)) var(--gut) clamp(1rem, .6rem + 1.2vw, 2rem);
   display: grid;
-  /* rail · (wordmark + deck) · buttons. The middle row is one block and takes
-     all the slack, so the spare height of the screen falls above and below it
-     rather than between the wordmark and the deck — which is where it used to
-     land, as a hole in the middle of the left column. */
-  grid-template-rows: auto 1fr auto;
-  gap: clamp(1rem, .5rem + 1.5vw, 2rem);
-}
-
-/* The wordmark and the deck, packed. A tighter gap between them than the
-   hero's own: these two belong to each other. */
-.hero-main {
-  align-self: center;
-  display: grid;
-  gap: clamp(.75rem, .4rem + 1vw, 1.5rem);
+  /* A flat list of rows — rail, sign, records, line, deck, buttons — packed
+     to the middle of the screen, with the spare height falling above and
+     below rather than between them. On a wide screen the block below lifts
+     the records out of this stack and stands them in a second column. */
   align-content: center;
-  min-height: 0;
+  row-gap: clamp(.8rem, .4rem + 1vw, 1.4rem);
 }
-.hero-main { pointer-events: auto; }
 
 /* --- top rail: sleeve-print metadata --- */
 
@@ -297,24 +290,14 @@
 /* --- the rack --- */
 
 .hero-rack {
-  /* In the flow and centred, which is the whole point: every other thing in
-     the hero is centred in the same column, so the middle record of the fan
-     and the middle of the words are the same vertical line. Floating it to
-     one side, as it was, made that impossible to line anything up on. */
   position: relative;
-  width: min(100%, 74rem);
-  margin-inline: auto;
+  width: 100%;
   /* Cut to the row's own shape — about two and a half sleeves across by one
      and an eighth tall. The framing in rack.js sizes the records to whichever
      edge runs out first, so a box the wrong shape wastes the records' size on
      empty margin: too short and they shrink to fit the height, too tall and
      the hero grows for nothing. */
   aspect-ratio: 21 / 10;
-
-  /* Pulled up over the foot of the wordmark. The records sit in front of the
-     sign, the way they do in a shop window — and the overlap is what keeps
-     the whole hero inside one screen. */
-  margin-top: clamp(-11rem, -8vw, -2.5rem);
   z-index: 3;
 
   /* Catches nothing. The hero listens instead and asks the scene whether a
@@ -374,6 +357,26 @@
   text-align: center;
   padding: 12%;
   color: rgb(255 255 255 / .62);
+}
+
+/* Stacked, the records still come up over the foot of the sign — they stand
+   in front of it the way they do in a shop window, and the overlap is what
+   keeps the whole stack inside one screen. Side by side there is nothing to
+   overlap, so the wide block below takes it off again. */
+@media (max-width: 1079.98px) {
+  .hero-rack { margin-top: clamp(-9rem, -7vw, -2rem); }
+}
+
+/* The awkward band: too narrow for two columns, too wide for the phone
+   rules. Left at full width here the row is wider than it is on a 1440
+   screen — the records come out enormous and push the deck and the buttons
+   off the bottom. So the row keeps to part of the measure, ranged left with
+   everything else, and leans harder on the sign above it. */
+@media (min-width: 861px) and (max-width: 1079.98px) {
+  .hero-rack {
+    width: min(100%, 32rem);
+    margin-top: clamp(-9rem, -8vw, -3rem);
+  }
 }
 
 @media (max-width: 860px) {
@@ -2268,35 +2271,58 @@
 }
 
 
-/* The words keep to their column.
+/* The hero, ranged left, with the records in a column of their own.
 
-   Their blocks used to run the full width of the content, under the rack —
-   invisibly, since there is nothing in them over there to see, but a block
-   catches the mouse along its whole width whether or not it has anything in
-   it. That is what made the records look dead to the cursor. */
-/* Everything in the hero stands on one line: the middle of the fan.
+   It was centred for a while: sign, records, line, deck and buttons all on
+   one axis, with the record in the middle of the row directly under the
+   middle of the words. That reads well on its own and badly next to the rest
+   of the site, which is ranged left on every page — the folio rule, the
+   headline, the standfirst beside it. A visitor who comes in at the home
+   page and clicks through to the catalogue should not feel the page jump.
 
-   The column used to be ranged left with the records off to the right, so
-   there was no shared centre to line anything up on. Now the wordmark, the
-   fan, the deck and the buttons all sit in the same centred column, and the
-   record in the middle of the fan is directly under the middle of the words. */
-.hero-inner { justify-items: center; text-align: center; }
-.hero-main { width: 100%; justify-items: center; }
-.hero-type { width: 100%; }
-.hero-rail { justify-content: center; }
-.hero-actions { justify-content: center; }
-/* The deck's block is width-capped somewhere further up, so centring its
-   contents was not enough — the block itself had to be moved. Auto margins,
-   same as the lede. */
-.now { margin-inline: auto; }
-.now__line { justify-content: center; }
-.now__transport { justify-content: center; }
+   So the words go back to the left margin, where the headline of every other
+   page starts, and the records take the right-hand column. The sign no
+   longer has to be short enough for the row to come out from behind it,
+   because nothing is behind anything. */
+.hero-lede { max-width: 42ch; }
 
-/* The one thing that is not full width: a line of running text is read, and a
-   read line has a comfortable length whatever the screen is doing. */
-.hero-lede { max-width: 42ch; margin-inline: auto; }
+@media (min-width: 1080px) {
+  .hero-inner {
+    /* A share of the window, floored and capped.
 
-/* The wordmark is a block image, so text-align does nothing to it — it sat
-   hard against the left edge of a column that was otherwise centred, and the
-   fan below it had no shared centre line to stand on. */
-.hero-word img, .hero-word svg { margin-inline: auto; }
+       Fixed at its cap the column ate most of a 1024-wide screen and left
+       the records a strip barely wider than one sleeve — two columns need
+       width before they are worth having, which is also why this block
+       starts at 1080 rather than at the tablet. Floored, because below
+       about nineteen rems the deck's titles break into four lines. */
+    grid-template-columns: clamp(19rem, 36vw, 32rem) minmax(0, 1fr);
+    column-gap: clamp(1.25rem, .4rem + 2.5vw, 3.5rem);
+  }
+
+  .hero-rail    { grid-column: 1 / -1; grid-row: 1; }
+  .hero-type    { grid-column: 1; grid-row: 2; align-self: end; }
+  .hero-lede    { grid-column: 1; grid-row: 3; }
+  .now          { grid-column: 1; grid-row: 4; }
+  .hero-actions { grid-column: 1; grid-row: 5; }
+
+  .hero-rack {
+    grid-column: 2;
+    grid-row: 2 / 6;
+    align-self: center;
+    margin-top: 0;
+
+    /* Run off the right edge of the page.
+
+       Boxed inside the column the records come out about a third smaller
+       than they were, which is the whole of what the centred hero was
+       buying. Letting the row carry on past the margin gives most of that
+       back, and a row of records running out of the frame says there are
+       more of them than the frame holds — which is the thing the shop
+       would like said. The stage clips it, so nothing scrolls sideways. */
+    width: calc(100% + var(--gut) + 5vw);
+  }
+
+  /* The sign fills its column rather than a share of the window: 44vw is
+     wider than the column it now lives in. */
+  .hero-word--img img { max-width: 100%; max-height: 32svh; }
+}

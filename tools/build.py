@@ -425,24 +425,24 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         <span id="heroTally"><b>{total}</b> naslova &nbsp;/&nbsp; <b>{avail}</b> na stanju</span>
       </p>
 
-      <!-- The wordmark and the deck are one block, not two rows of a grid.
-           Apart, the grid put its slack between them and the left column had
-           a hole in the middle; together they read as one piece of the page
-           and the slack goes where slack belongs, at the edges. -->
-      <div class="hero-main">
+      <!-- One flat list, not a column inside a column.
+
+           The pieces of the hero used to be wrapped in a block of their own
+           so they could be centred together under the wordmark. They are
+           ranged left now, like every other page, with the records standing
+           in a column of their own to the right — which the CSS does by
+           placing each of these in the grid directly. A wrapper around four
+           of the six would only be something to place as well.
+
+           The order here is the order a narrow screen gets, where there is
+           no "to the right of" and everything stacks: sign, records, line,
+           deck, buttons. -->
       <div class="hero-type">
         {hero_wordmark}
       </div>
 
-      <!-- Inside the content, not floating behind it. On a wide screen the
-           CSS lifts it out and stands it to the right of the type, which is
-           where the design wants it; on a phone there is no "to the right of"
-           and it stays here, between the wordmark and the deck, instead of
-           sitting behind the text as a shadow nobody can make out. -->
       <div class="hero-rack" id="heroRack"></div>
 
-      <!-- Under the fan, not above it: the records overlap the bottom of the
-           wordmark, so there is nothing to put between them. -->
       <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
 
       <!-- What is on the deck right now. Filled by home.js from the shop's
@@ -468,7 +468,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l7 5-7 5V3z"/><rect x="11.2" y="3" width="1.8" height="10" rx=".6"/></svg>
           </button>
         </div>
-      </div>
       </div>
 
       <div class="hero-actions">
