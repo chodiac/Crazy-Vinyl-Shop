@@ -234,7 +234,10 @@
    artwork, so they have to be kept apart: the lockup sits high under the rail
    and the record drops below it. */
 @media (max-width: 860px) {
-  .hero-word--img img { max-width: min(66vw, 380px); max-height: 26svh; }
+  /* A couple of points of height given back to the stack below, which is a
+     taller figure than the row it replaced and has to earn its room from
+     somewhere on a screen this size. */
+  .hero-word--img img { max-width: min(66vw, 380px); max-height: 22svh; }
   .hero-type { align-self: start; padding-top: .5rem; }
 }
 
@@ -266,12 +269,14 @@
 .hero-rack {
   position: relative;
   width: 100%;
-  /* Cut to the row's own shape — about two and a half sleeves across by one
-     and an eighth tall. The framing in rack.js sizes the records to whichever
-     edge runs out first, so a box the wrong shape wastes the records' size on
-     empty margin: too short and they shrink to fit the height, too tall and
-     the hero grows for nothing. */
-  aspect-ratio: 21 / 10;
+  /* Cut to the stack's own shape — about one and seven eighths of a sleeve
+     across by one and a half tall, which is what five of them stepped up and
+     to the right come to. The framing in rack.js sizes the records to
+     whichever edge runs out first, so a box the wrong shape wastes the
+     records' size on empty margin: too short and they shrink to fit the
+     height, too tall and the hero grows for nothing. The row this replaced
+     was twice as wide and half as tall. */
+  aspect-ratio: 1.29;
   z-index: 3;
 
   /* Catches nothing. The hero listens instead and asks the scene whether a
@@ -298,16 +303,15 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 36%;
+  width: 52%;
   aspect-ratio: 1;
 
-  /* Along the line, turned about its own middle — the same arrangement the
-     real row uses, in the card's own units: 23.5% of a sleeve width per step,
-     and 0.045 radians of lean. */
+  /* Up and to the right, square on — the same stack the real rack builds, in
+     the card's own units: 22% of a sleeve per step across, 11.5% up. Up is
+     negative here and positive there, which is the only difference. */
   transform:
     translate(-50%, -50%)
-    translateX(calc(var(--k) * 23.5%))
-    rotate(calc(var(--k) * 2.6deg));
+    translate(calc(var(--k) * 22%), calc(var(--k) * -11.5%));
   box-shadow: 0 1.4rem 3rem rgb(0 0 0 / .45);
   background: #241f1c;
   overflow: hidden;
@@ -337,20 +341,8 @@
    in front of it the way they do in a shop window, and the overlap is what
    keeps the whole stack inside one screen. Side by side there is nothing to
    overlap, so the wide block below takes it off again. */
-@media (max-width: 1079.98px) {
+@media (max-width: 899.98px) {
   .hero-rack { margin-top: clamp(-9rem, -7vw, -2rem); }
-}
-
-/* The awkward band: too narrow for two columns, too wide for the phone
-   rules. Left at full width here the row is wider than it is on a 1440
-   screen — the records come out enormous and push the deck and the buttons
-   off the bottom. So the row keeps to part of the measure, ranged left with
-   everything else, and leans harder on the sign above it. */
-@media (min-width: 861px) and (max-width: 1079.98px) {
-  .hero-rack {
-    width: min(100%, 32rem);
-    margin-top: clamp(-9rem, -8vw, -3rem);
-  }
 }
 
 @media (max-width: 860px) {
@@ -361,10 +353,12 @@
      enough to make the words harder to read. */
   .hero-rack {
     width: 100%;
-    /* Squarer on a phone, where the column is narrow and the row has to give
-       up some of its width. */
-    aspect-ratio: 2 / 1;
-    margin-top: clamp(-3.5rem, -6vw, -1rem);
+
+    /* The stack climbs to the right, so its top corner is clear air next to
+       the sign's last word rather than anything you would cover up. It tucks
+       in much further than the row could: a phone has one column and no room
+       to spend on the gap between two things that fit together. */
+    margin-top: clamp(-7rem, -22vw, -2rem);
   }
 
   .hero-word { font-size: min(clamp(2.8rem, 1rem + 15vw, 7rem), 17vh); }
@@ -2274,7 +2268,15 @@
    because nothing is behind anything. */
 .hero-lede { max-width: 42ch; }
 
-@media (min-width: 1080px) {
+/* Two columns from 900 rather than 1080, which is where the row wanted them.
+
+   A row is wide and shallow: squeezed into a column it lost its size, so it
+   was worth stacking the hero on anything under a laptop and letting the row
+   have the whole measure. The stack is the other shape — tall, barely wider
+   than two sleeves — and stacked it pushes the deck and the buttons a long
+   way below the fold. In a column beside the words it has the height it wants
+   and the hero still closes on one screen. */
+@media (min-width: 900px) {
   .hero-inner {
     /* A share of the window, floored and capped.
 
@@ -2304,20 +2306,36 @@
     grid-column: 2;
     grid-row: 2 / 6;
     align-self: center;
+    justify-self: end;
     margin-top: 0;
 
-    /* Run off the right edge of the page.
+    /* The row this replaced ran off the right edge of the page, because a row
+       closed into a column came out a third smaller, and a row carrying on
+       past the frame says there is more of it than the frame holds. A stack
+       says that by itself — it is a thing with a front and a back, not a line
+       that stops. So it keeps to its column, a gutter over the right margin.
 
-       Boxed inside the column the records come out about a third smaller
-       than they were, which is the whole of what the centred hero was
-       buying. Letting the row carry on past the margin gives most of that
-       back, and a row of records running out of the frame says there are
-       more of them than the frame holds — which is the thing the shop
-       would like said. The stage clips it, so nothing scrolls sideways. */
-    width: calc(100% + var(--gut) + 5vw);
+       max-height makes the height the binding edge whenever the column is
+       wider than it is tall, which on this shape of screen it is: the framing
+       in rack.js then sizes the records to the height and the spare width
+       goes to margin, rather than the box growing past the hero and the stage
+       clipping the front record's bottom corner off. */
+    width: calc(100% + var(--gut));
+    max-height: 100%;
   }
 
   /* The sign fills its column rather than a share of the window: 44vw is
      wider than the column it now lives in. */
   .hero-word--img img { max-width: 100%; max-height: 32svh; }
+}
+
+/* Short laptops. Everything in the left column has to fit above the fold, and
+   on a 780-tall screen it does not: the sign at nearly a third of the height,
+   five things under it and the gaps between them come to more than there is,
+   and Rasprodaja ends up cut off by the bottom of the window. The sign gives
+   up the difference — it is the one piece here that is only as big as it is
+   allowed to be, and the only one that loses nothing by being smaller. */
+@media (min-width: 900px) and (max-height: 880px) {
+  .hero-word--img img { max-height: 26svh; }
+  .hero-inner { row-gap: clamp(.45rem, .2rem + .5vw, .85rem); }
 }

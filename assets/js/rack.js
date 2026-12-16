@@ -39,43 +39,43 @@
 
 import { url, productUrl } from './paths.js';
 
-/* How many sleeves stand in the rack. Six is what fits before the ones at the
-   back are two slivers of cardboard nobody can identify. */
-const SLOTS = 7;
+/* How many sleeves the rack keeps. Five of them stand in the stack; the sixth
+   waits one step in front of it, at nothing, so that stepping backwards has a
+   record to bring in rather than a hole to show. */
+const SLOTS = 6;
 
-/* The middle place. Odd on purpose: a fan has a centre, and the record on the
-   deck is the one standing in it. */
-const MID = (SLOTS - 1) / 2;
+/* Which place holds the record on the deck: the front of the stack, nearest
+   and lowest and left-most, the one whose cover you see whole. Place 0 is the
+   spare in front of it. */
+const DECK_PLACE = 1;
 
-/* A row, not a fan.
+/* A stack, not a row.
 
-   The records stand along one straight line, all on the same baseline,
-   overlapping — a shelf seen from the front, not a hand of cards. Each is
-   turned a little further from upright the further it is from the middle, and
-   stands a little further back, which is what keeps it from reading as a
-   contact sheet; but the turn is about each record's own middle and does not
-   move it off the line.
+   The records lean against each other in one corner of a crate: all square on
+   and parallel, each one a step up and to the right of the one in front, each
+   one covering most of the one behind. Nothing is turned — the whole figure is
+   carried by the offset, which is what makes it read as a stack of cardboard
+   rather than a hand of cards or a shelf.
 
-   This was an arc for a while, hung off a hinge below the whole arrangement.
-   The arc is what made the outer records sit lower — handsome, and wrong for
-   a shop: a line of records is what a shelf looks like.
+   This was a row for a while, and before that an arc. The row is what a shelf
+   looks like, which is honest but flat; the stack has a front, and a front is
+   what lets one record be the one on the deck without having to be bigger or
+   lit differently than the others.
 
    Distances are in sleeve widths. normalise() below makes a sleeve exactly one
    unit across whatever the modeller used, so these mean the same thing however
    the pack is re-exported. */
 
-/* How far along the line each record stands from the one before it. Well
-   under a full width, so they overlap: seven records spread to their own full
-   width would each be a seventh of the hero, and the point of this row is that
-   you can see what the covers are. */
-const ROW_STEP = 0.235;
+/* How far right each record stands from the one in front of it. */
+const STACK_X = 0.22;
 
-/* How much further from upright each step from the middle leans. */
-const ROW_TILT = 0.045;
+/* And how far up. Shallower than the sideways step, so the stack leans rather
+   than climbs: the eye follows it off to the right, not out of the top. */
+const STACK_Y = 0.115;
 
-/* How much further back each step from the middle stands, so the record in
-   the middle is nearest and the row has a front. */
-const ROW_DEPTH = 0.05;
+/* And how far back, which is also what sorts them: no z-index ladder, no
+   render order to keep, the one in front is simply in front. */
+const STACK_DEPTH = 0.06;
 
 /* normalise() turns the geometry to stand the sleeve up, and the UV map rides
    along with it — so the cover comes out lying on its side, reading bottom to
@@ -256,10 +256,11 @@ const label = (p) => [p.artist, p.title].filter(Boolean).join(' – ');
  */
 function renderFlat(host, pool, at) {
   const n = pool.length;
-  host.innerHTML = Array.from({ length: SLOTS }, (_, k) => {
-    // Measured out from the middle, like the real fan: the record on the deck
-    // stands in the centre and the catalogue opens away from it both ways.
-    const slot = k - MID;
+  host.innerHTML = Array.from({ length: SLOTS - 1 }, (_, k) => {
+    // Counted back from the front, like the real stack: the record on the deck
+    // is the one in front and the catalogue goes on behind it. The spare place
+    // the real rack keeps in front has nothing to draw until it moves.
+    const slot = k;
     const p = pool[(((at + slot) % n) + n) % n];
     const art = p.cover
       ? `<img src="${p.cover}" alt="" loading="${slot ? 'lazy' : 'eager'}" decoding="async">`
@@ -270,9 +271,9 @@ function renderFlat(host, pool, at) {
       ${art}
     </a>` };
   })
-    // Outermost first, middle last: the centre record paints on top, and
-    // nobody has to maintain a z-index ladder to make it so.
-    .sort((a, b) => Math.abs(b.slot) - Math.abs(a.slot))
+    // Back of the stack first, front last: the record on the deck paints on
+    // top, and nobody has to maintain a z-index ladder to make it so.
+    .sort((a, b) => b.slot - a.slot)
     .map((x) => x.html).join('');
 }
 
@@ -547,9 +548,8 @@ async function build3D(root, host, pool, state, onPick) {
   function redress() {
     const n = pool.length;
     order.forEach((meshIndex, placeNo) => {
-      // The deck's record stands in the middle; the catalogue opens away from
-      // it in both directions.
-      const at = (((state.shown + placeNo - MID) % n) + n) % n;
+      // The deck's record stands at the front; the catalogue queues behind it.
+      const at = (((state.shown + placeNo - DECK_PLACE) % n) + n) % n;
       dress(sleeves[meshIndex], pool[at], at);
     });
   }
@@ -567,24 +567,44 @@ async function build3D(root, host, pool, state, onPick) {
      the cursor is still on that spot, not because it is still that object. */
   let hoverPlace = -1;
 
-  function place() {
+  /* `measuring` is for frameRack() only: it pins the spare place on top of the
+     deck's so the camera is sized to the stack somebody actually sees, not to
+     the empty step kept in front of it for records coming back. */
+  function place(measuring = false) {
     order.forEach((meshIndex, placeNo) => {
       const mesh = sleeves[meshIndex];
 
-      // Measured out from the middle, so 0 is the record on the deck and the
-      // rest stand away from it along the line to both sides.
-      const t = (placeNo - MID) - slide * dir;
+      // Counted back from the deck, so 0 is the record in front, 1 the one
+      // behind it, and -1 the step in front that is normally at nothing.
+      let t = (placeNo - DECK_PLACE) - slide * dir;
+      if (measuring) t = Math.max(0, t);
 
-      // Any record the cursor is on rises off the line, the way you lift one
-      // half out of the crate to look at it.
-      const lift = (placeNo === hoverPlace) ? 0.09 : 0;
+      // Any record the cursor is on comes forward out of the stack, and down
+      // and left a little with it — the way you tip one up by the corner to
+      // see what it is without taking it out of the crate.
+      const held = (placeNo === hoverPlace);
+      const out = held ? 0.16 : 0;
 
-      mesh.position.set(ROW_STEP * t, lift, -Math.abs(t) * ROW_DEPTH);
-      mesh.rotation.set(0, 0, -t * ROW_TILT);
+      mesh.position.set(
+        STACK_X * t - out * 0.2,
+        STACK_Y * t - out * 0.12,
+        -t * STACK_DEPTH + out,
+      );
+      mesh.rotation.set(0, 0, 0);
 
-      // The record leaving one end fades rather than popping out of
-      // existence, and the one arriving at the other fades in the same way.
-      const edge = Math.max(0, Math.min(1, (MID + 0.5 - Math.abs(t)) / 0.55));
+      /* The record leaving the front fades rather than popping out of
+         existence, and the one arriving at the back fades in the same way.
+
+         The two ends fade at different rates on purpose. The one leaving goes
+         down and to the left, across the clear ground in front of the stack
+         and straight over the record that is taking its place, so it has to
+         be gone by half a step — any slower and every turn of the deck drags
+         a ghost over the cover somebody is reading. The one at the back has
+         four records in front of it and can take its time; left soft, it
+         reads as the stack carrying on into the dark. */
+      const backmost = SLOTS - 1 - DECK_PLACE;
+      const edge = Math.max(0, Math.min(1,
+        Math.min((t + 0.5) / 0.5, (backmost + 0.6 - t) / 0.7)));
       const face = faceOf(mesh);
       face.opacity = edge;
       face.transparent = edge < 1;
@@ -725,7 +745,7 @@ async function build3D(root, host, pool, state, onPick) {
     slide = 0;
     hoverPlace = -1;
     group.rotation.set(0, 0, 0);
-    place();
+    place(true);
     group.updateMatrixWorld(true);
 
     fitBox.setFromObject(group);
@@ -738,11 +758,11 @@ async function build3D(root, host, pool, state, onPick) {
       );
     }
 
-    /* Square on, dead centre. A fan is symmetrical and is meant to be read
-       that way; the old rack was a row receding to one side and needed an
-       angle to show it was a row at all. Nudging the camera off centre here
-       would also break the one thing the hero is lined up on — everything in
-       the column is centred on the record in the middle of this fan. */
+    /* Square on, dead centre — on the stack's own middle, which is up and to
+       the right of the record in front of it. The stack is read as one figure
+       leaning across its box, so it is the figure that gets centred, not the
+       front record. An angled camera would turn the parallel offsets into a
+       perspective fan, which is the arrangement this one replaced. */
     const offX = 0;
     const offY = 0;
 
