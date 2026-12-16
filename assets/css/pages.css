@@ -1389,7 +1389,7 @@
    The notes run below at full width. */
 @media (min-width: 960px) {
   .pdp {
-    grid-template-columns: clamp(18rem, 36vw, 34rem) minmax(0, 1fr);
+    grid-template-columns: clamp(20rem, 43vw, 40rem) minmax(0, 1fr);
     column-gap: clamp(2rem, 1rem + 3vw, 4.5rem);
   }
 }
