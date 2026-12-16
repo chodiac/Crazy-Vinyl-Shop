@@ -418,20 +418,25 @@ function centreLede() {
   if (!h || !crate || !bar) return;
   const set = () => {
     h.style.translate = '';
-    if (window.innerWidth >= 860) return;
+    const narrow = window.innerWidth < 860;
     const c = parseFloat(getComputedStyle(crate).getPropertyValue('--c')) || 0;
     const y = window.scrollY;
     const cr = crate.getBoundingClientRect();
-    const top = cr.top + y + cr.height / 2 - c * 0.55;      // the middle sleeve's top edge
+    // the middle sleeve's top edge, measured where it exists
+    const cur = crate.querySelector('.crate__item.is-current');
+    const top = cur ? cur.getBoundingClientRect().top + y : cr.top + y + cr.height / 2 - c * 0.55;
     const barEnd = bar.getBoundingClientRect().bottom + y;
     const hr = h.getBoundingClientRect();
     // a little nearer the record than the bar: it reads as the record's title
-    const want = barEnd + (top - barEnd - hr.height) * 0.72;
-    const d = Math.max(0, want - (hr.top + y));
+    // on a phone a little nearer the record; on a wide screen halfway
+    const want = barEnd + (top - barEnd - hr.height) * (narrow ? 0.72 : 0.5);
+    const d = Math.max(barEnd + 8 - (hr.top + y), want - (hr.top + y));
     h.style.translate = `0 ${d.toFixed(0)}px`;
   };
   new ResizeObserver(set).observe(crate);
+  window.addEventListener('resize', () => requestAnimationFrame(set));
   set();
+  setTimeout(set, 600);
   document.fonts?.ready.then(set);
   window.addEventListener('load', set, { once: true });
 }
