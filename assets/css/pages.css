@@ -263,11 +263,17 @@
   z-index: 2;
 }
 
-/* The rule that used to open the deck closes the column instead: everything
-   in the hero is above it and the page carries on below. */
-.hero-actions {
-  padding-bottom: clamp(1rem, .7rem + 1.2vw, 1.6rem);
-  border-bottom: 1px solid var(--deck-rule);
+/* The hero closes the way it opens. The rail rules off under the address
+   line at the top; this rules off under the buttons at the bottom, the same
+   weight and the same width, so the first screen is a bracketed block and
+   not a column of text with a short underline beneath it. A grid item in
+   its own right — a pseudo-element can be one — so it spans both columns
+   rather than just the one the buttons sit in. */
+.hero-inner::after {
+  content: '';
+  grid-column: 1 / -1;
+  border-top: var(--rule);
+  pointer-events: none;
 }
 
 /* Both the same width, whatever the words in them. They are a pair offering
@@ -804,7 +810,20 @@
 }
 
 @media (min-width: 860px) {
-  .selected__item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+  /* The sleeve used to take half the spread. It is the picture beside the
+     text, not the spread itself, and at half width the copy had nowhere to
+     go but down. */
+  .selected__item { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); }
+
+  /* Every other spread turns the sleeve to the other side. `order` moves the
+     sleeve into the second track, so the second track has to be the narrow
+     one there — otherwise the alternate spreads get the wide column and
+     their covers come out half as big again as the rest. With 1fr and
+     1.05fr that was a rounding error; at .74 and 1.26 it is the difference
+     between 389px and 662px. */
+  .selected__item:nth-child(even) {
+    grid-template-columns: minmax(0, 1.26fr) minmax(0, .74fr);
+  }
   .selected__item:nth-child(even) .selected__art { order: 2; }
 }
 
@@ -2324,6 +2343,7 @@
   .hero-lede    { grid-column: 1; grid-row: 3; }
   .now          { grid-column: 1; grid-row: 4; }
   .hero-actions { grid-column: 1; grid-row: 5; }
+  .hero-inner::after { grid-row: 6; }
 
   .hero-rack {
     grid-column: 2;
