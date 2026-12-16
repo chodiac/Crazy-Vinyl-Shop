@@ -297,8 +297,8 @@
   position: relative;
   /* Its own height and no more. It used to take all the spare height and
      stand in the middle of it, which on a tall window left the line of
-     sleeves a long way above the words under it. The spare height now goes
-     above and below the whole group instead (the auto margins below). */
+     sleeves a long way above the words under it. The spare height is shared
+     out by auto margins instead, further down. */
   flex: none;
   display: flex;
   align-items: flex-end;
@@ -438,8 +438,13 @@
   color: var(--deck-dim);
   text-align: center;
 }
-.hero-inner--crate .hero-actions { justify-content: center; margin-bottom: auto; }
+.hero-inner--crate .hero-actions { justify-content: center; }
+/* The spare height on a tall window: half above the line of sleeves, half
+   between the words under it and the deck. The sleeves stand where they did
+   when the line took the spare height itself, the deck and buttons stay at
+   the foot of the screen, and the words keep to the sleeves. */
 .hero-inner--crate .hero-rail { margin-bottom: auto; }
+.hero-inner--crate .now--crate { margin-top: auto; }
 .hero-inner--crate .hero-actions .btn { flex: 0 0 11rem; }
 
 @media (max-width: 860px) {
