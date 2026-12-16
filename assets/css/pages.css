@@ -3260,7 +3260,7 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   padding-bottom: 0;
 }
 .side-scroll.is-rail.home-frame #ponuda .rail { margin-top: .6rem; }
-.side-scroll.is-rail.home-frame #ponuda .rail__track > * { flex-basis: clamp(150px, 21svh, 235px); }
+.side-scroll.is-rail.home-frame #ponuda .rail__track > * { flex-basis: clamp(170px, 25svh, 280px); }
 /* in the shared frame a card is sleeve, name and price; the format line and
    the cart button are on the record's own page */
 .home-frame #ponuda .card__tax { display: none; }
@@ -3277,7 +3277,7 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   padding-block: .35rem .9rem !important;
 }
 .side-scroll.is-rail.home-frame {
-  --cover: clamp(170px, calc(100svh - var(--frame-rest, 690px)), 440px);
+  --cover: clamp(170px, calc(100svh - var(--frame-rest, 635px)), 440px);
 }
 .side-scroll.is-rail.home-frame #ponuda { padding-top: calc(62px + .9rem); }
 .side-scroll.is-rail.home-frame .selected__n { font-size: clamp(2rem, 1rem + 3svh, 4rem); }
@@ -3686,3 +3686,41 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 @media (prefers-reduced-motion: reduce) { .lede-w { animation: none; } }
 .home-frame #ponuda .card__price { white-space: nowrap; font-size: var(--step--1); }
 .home-frame #ponuda .card__add { padding: .4em .5em; font-size: .56rem; }
+
+/* --- the shared frame's two heads: title and its tag on one line, the
+   controls on the right, a rule under each --- */
+.home-frame .sec-head {
+  align-items: center;
+  padding-bottom: .55rem;
+  border-bottom: 1px solid var(--deck-rule, var(--bone-12));
+}
+.home-frame .sec-head > div:first-child {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem 1.1rem;
+}
+.home-frame .sec-head h2,
+.home-frame #gramofon .sec-head h2 {
+  order: -1;
+  margin: 0;
+  padding: 0 !important;
+  font-size: clamp(1.6rem, 1rem + 2vw, 2.8rem) !important;
+  line-height: 1;
+}
+.home-frame .sec-head .eyebrow {
+  margin: 0;
+  width: auto;
+  padding: .3rem .6rem;
+  border: 1px solid color-mix(in srgb, var(--terra) 55%, transparent);
+}
+.home-frame .sec-head .eyebrow::after { display: none; }
+.home-frame #gramofon .sec-head { margin-bottom: clamp(.6rem, .3rem + .8vw, 1.1rem); }
+
+/* bigger prices, sleeves and buttons on the shelf */
+.home-frame #ponuda .card__price { font-size: var(--step-0); font-weight: 700; }
+.home-frame #ponuda .card__add { padding: .55em .75em; font-size: .66rem; }
+.home-frame #ponuda .card__artist { font-size: var(--step-0); }
+/* and on the picks */
+.home-frame .selected .sticker { font-size: var(--step-1); padding: .3em .7em; }
+.home-frame .selected .btn { padding: 1.05em 1.6em; font-size: var(--step--1); }

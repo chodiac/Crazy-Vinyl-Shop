@@ -505,8 +505,12 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
 <section class="section section--ring" id="gramofon">
   <div class="wrap">
-    {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
-    <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
+    <div class="sec-head">
+      <div>
+        {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
+        <h2 class="t-display t-display--lg" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
+      </div>
+    </div>
     <div class="selected" id="selected" data-side-track></div>
   </div>
 </section>

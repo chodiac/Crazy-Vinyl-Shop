@@ -373,8 +373,30 @@ function initLede() {
   h.style.setProperty('--n', String(words.length));
 }
 
+/** The picks' sleeve is as tall as Sa gramofona has room for once its head
+    is placed: measured, so no screen size leaves it short or spilling. */
+function fitPicks() {
+  const frame = document.querySelector('.home-frame');
+  const g = document.getElementById('gramofon');
+  if (!frame || !g) return;
+  const set = () => {
+    if (!frame.classList.contains('is-rail')) { frame.style.removeProperty('--cover'); return; }
+    const cs = getComputedStyle(g);
+    const head = g.querySelector('.sec-head');
+    const hs = head ? getComputedStyle(head) : null;
+    const used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
+      + (head ? head.offsetHeight + parseFloat(hs.marginBottom) : 0) + 8;
+    const c = Math.max(170, Math.min(480, g.clientHeight - used));
+    frame.style.setProperty('--cover', `${Math.round(c)}px`);
+  };
+  new ResizeObserver(set).observe(g);
+  new MutationObserver(set).observe(frame, { attributes: true, attributeFilter: ['class'] });
+  set();
+}
+
 export async function initHome() {
   initLede();
+  fitPicks();
   fitLastScreen();
 
   // The label - logo included - is a child of .vinyl__spin, so the rotation
