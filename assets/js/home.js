@@ -338,8 +338,20 @@ function initOpenNow() {
   setInterval(render, 60_000);
 }
 
+/* Poseti nas and the footer share the last screen: the section is told the
+   footer's height and fills the rest (see .section.visit-home). */
+function fitLastScreen() {
+  const sec = document.getElementById('radnja');
+  const foot = document.querySelector('.footer');
+  if (!sec || !foot) return;
+  const set = () => sec.style.setProperty('--foot-h', `${foot.offsetHeight}px`);
+  set();
+  new ResizeObserver(set).observe(foot);
+}
+
 export async function initHome() {
   initOpenNow();
+  fitLastScreen();
 
   // The label — logo included — is a child of .vinyl__spin, so the rotation
   // engine already turns it with the record at scroll velocity. Do not add a

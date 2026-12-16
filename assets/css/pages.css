@@ -2185,6 +2185,12 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 
 .section.visit-home {
   padding-block: clamp(1.75rem, 1rem + 1.5vw, 2.5rem);
+  /* With the footer under it, this is the last screen of the page: it takes
+     whatever height the footer leaves, so nothing from the section above
+     shows at the top on a tall screen. --foot-h is set by home.js. */
+  display: grid;
+  align-content: center;
+  min-height: calc(100svh - var(--foot-h, 0px));
 }
 
 .visit-home__grid {
