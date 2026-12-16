@@ -458,8 +458,6 @@ async function build3D(root, host, pool, state, onPick) {
 
   /* ---- the six sleeves ------------------------------------------------- */
 
-  const texLoader = new THREE.TextureLoader();
-  texLoader.setCrossOrigin('anonymous');
 
   /* One texture per cover, not per appearance. The catalogue loops through six
      meshes, so without this a visitor who sits through it twice downloads and
@@ -512,12 +510,31 @@ async function build3D(root, host, pool, state, onPick) {
     }
     let tex = textures.get(p.cover);
     if (!tex) {
-      tex = texLoader.load(p.cover, (t) => {
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        t.needsUpdate = true;
-      });
-      dressTexture(tex);
+      /* Drawn into the face, not stretched over the sheet. The flat front
+         of the sleeve covers only part of its UV island (the rest runs onto
+         the bevels), so a cover laid over the whole sheet lost a strip off
+         its edge. The image goes in twice: once over everything, so the
+         bevels carry its colours, then exactly into the face rectangle, so
+         the whole cover is on the front. The same rectangle the blank cards
+         are typeset into. */
+      const size = 1024;
+      const cv = document.createElement('canvas');
+      cv.width = size;
+      cv.height = size;
+      tex = dressTexture(new THREE.CanvasTexture(cv));
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => {
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        ctx.drawImage(img, faceRect.x * size, faceRect.y * size,
+          faceRect.w * size, faceRect.h * size);
+        tex.needsUpdate = true;
+      };
+      img.src = p.cover;
       textures.set(p.cover, tex);
     }
     face.map = tex;
