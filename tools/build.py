@@ -529,14 +529,18 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
       <h2 class="t-display t-display--lg visit-home__title" data-cms="home.storeTitle">{e(h['storeTitle'])}</h2>
       <p class="t-body visit-home__body" data-cms="home.storeBody">{e(h['storeBody'])}</p>
       <a class="btn btn--ghost visit-home__cta" href="{e(h['storeCtaHref'])}" data-cms="home.storeCtaLabel">{e(h['storeCtaLabel'])}</a>
-      <div class="map-embed visit-home__map">
-        <iframe
-          src="{e(pages['contact']['mapEmbedUrl'])}"
-          title="Crazy Vinyl Shop na mapi — {e(store['address'])}"
-          loading="lazy"
-          allowfullscreen
-          referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </div>
+      <figure class="visit__map--v2 visit-home__map">
+        <span class="visit__pin" aria-hidden="true"><svg viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 32 12 32s12-11.6 12-20.3C24 5.2 18.6 0 12 0z"/><circle cx="12" cy="11.5" r="4.4"/></svg></span>
+        <figcaption class="visit__map-cap">Lokacija</figcaption>
+        <div class="map-embed">
+          <iframe
+            src="{e(pages['contact']['mapEmbedUrl'])}"
+            title="Crazy Vinyl Shop na mapi — {e(store['address'])}"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+      </figure>
     </div>
     <div class="visit-home__side">
       <div class="plate" role="img" aria-label="{e(store['street'])}, {e(store['city'])}">
@@ -548,17 +552,20 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         <span class="open-now__dot" aria-hidden="true"></span>
         <span class="open-now__text"></span>
       </p>
-      <div class="visit-home__facts">
-        <div class="visit-home__fact">
-          <span class="contact-list__k">Radno vreme</span>
-          <div class="hours visit-home__hours">{hours_rows}</div>
-        </div>
-        <div class="visit-home__fact">
-          <span class="contact-list__k">Telefon</span>
-          <a class="visit-home__v" href="tel:{e(store['phoneHref'])}">{e(store['phone'])}</a>
-          <span class="contact-list__k visit-home__k2">E-mail</span>
-          <a class="visit-home__v" href="mailto:{e(store['email'])}">{e(store['email'])}</a>
-        </div>
+      <div class="visit__tiles visit-home__tiles">
+        <a class="visit__tile" href="tel:{e(store['phoneHref'])}">
+          <span class="visit__tile-k">Pozovite</span>
+          <span class="visit__tile-v">{e(store['phone'])}</span>
+          <span class="visit__tile-go" aria-hidden="true">→</span>
+        </a>
+        <a class="visit__tile" href="mailto:{e(store['email'])}">
+          <span class="visit__tile-k">Pišite</span>
+          <span class="visit__tile-v">{e(store['email'])}</span>
+          <span class="visit__tile-go" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <div class="week" aria-label="Radno vreme">
+        <ol class="week__days">{week_strip(store)}</ol>
       </div>
       <!-- the tattoo studio in the same shop, in one line; the whole card is
            on Kontakt -->
@@ -971,6 +978,22 @@ def hours_by_weekday(hours):
     return out
 
 
+def week_strip(store):
+    """The week as seven cells, in the shop's own order. ui.js lights the
+    current day from data-d."""
+    cells = []
+    for row in store.get('hours') or ():
+        day = (row.get('day') or '').strip()
+        t = (row.get('time') or '').strip()
+        d = DAY_INDEX.get(day.lower())
+        closed = t.lower().startswith('zatvoreno')
+        cells.append(
+            f'<li class="week__day{" is-closed" if closed else ""}"'
+            + (f' data-d="{d}"' if d is not None else '')
+            + f'><b>{e(day[:3])}</b><span>{e("—" if closed else t.replace(" – ", "–"))}</span></li>')
+    return ''.join(cells)
+
+
 def hours_grouped(hours):
     """Opening hours with runs of days that keep the same hours folded into
     one line: "Ponedeljak – Subota  10AM – 9PM" instead of six identical
@@ -1037,19 +1060,7 @@ def contact_body(site, pages):
     hours_json = json.dumps(hours_by_weekday(store.get('hours') or ()), separators=(',', ':'))
     m = re.match(r'^(.*?)\s+(\d+\w*)$', (store.get('street') or '').strip())
     plate_street, plate_no = (m.group(1), m.group(2)) if m else (store.get('street') or '', '')
-    # the week as seven cells, in the shop's own order; home.js-free, the
-    # current day is marked by ui.js from data-d
-    cells = []
-    for row in store.get('hours') or ():
-        day = (row.get('day') or '').strip()
-        t = (row.get('time') or '').strip()
-        d = DAY_INDEX.get(day.lower())
-        closed = t.lower().startswith('zatvoreno')
-        cells.append(
-            f'<li class="week__day{" is-closed" if closed else ""}"'
-            + (f' data-d="{d}"' if d is not None else '')
-            + f'><b>{e(day[:3])}</b><span>{e("—" if closed else t.replace(" – ", "–"))}</span></li>')
-    week_cells = ''.join(cells)
+    week_cells = week_strip(store)
     return f'''<section class="page-head">
   <div class="page-head__disc" aria-hidden="true">{vinyl(label='KG', speed=0.6)}</div>
   <div class="wrap page-head__inner">

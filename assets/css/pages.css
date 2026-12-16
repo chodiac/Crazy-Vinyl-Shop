@@ -2427,7 +2427,7 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 @media (min-width: 900px) {
   .section.visit-home {
     /* a sixtieth of the height the footer leaves, capped by the width */
-    --u: max(5px, min((100svh - var(--foot-h, 450px)) / 78, .5vw));
+    --u: max(5px, min((100svh - var(--foot-h, 450px)) / 78, .75vw));
     padding-block: calc(var(--u) * 4.5);
   }
   .visit-home__grid { gap: calc(var(--u) * 6); }
@@ -3629,3 +3629,16 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 .visit__tile-v { overflow-wrap: normal; white-space: nowrap; }
 .visit__tiles { grid-template-columns: repeat(2, minmax(0, auto)); justify-content: start; }
 @media (max-width: 1180px) { .visit__tiles { grid-template-columns: minmax(0, 1fr); } }
+
+/* Poseti nas wears the Kontakt card: tiles, the week, the pinned map */
+.visit-home__map.visit__map--v2 { margin: .9rem .5rem 0 0; padding: .45rem; height: auto; min-height: 0; }
+.visit-home__map.visit__map--v2 .map-embed { min-height: 11rem; height: 100%; }
+.visit-home .visit__tiles { grid-template-columns: repeat(2, minmax(0, auto)); }
+.visit-home .visit__tile { padding: .75rem 2.4rem .75rem .95rem; }
+.visit-home__tattoo { box-shadow: 4px 4px 0 var(--terra-dark); }
+@media (max-width: 1180px) { .visit-home .visit__tiles { grid-template-columns: minmax(0, 1fr); } }
+.visit-home__map.visit__map--v2 .map-embed { aspect-ratio: auto; height: clamp(9rem, calc(var(--u, 8px) * 26), 17rem); min-height: 0; }
+.visit-home .visit__tiles { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.visit__tile-v { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1180px) { .visit-home .visit__tiles { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 899px) { .visit-home__map.visit__map--v2 .map-embed { height: auto; aspect-ratio: 4 / 3; } }
