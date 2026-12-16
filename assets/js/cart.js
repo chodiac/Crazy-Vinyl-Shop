@@ -106,6 +106,45 @@ function ceiling(product) {
   return Number.isInteger(n) && n >= 0 ? Math.min(MAX_QTY, n) : MAX_QTY;
 }
 
+/** The most this product may be ordered, for the page's own controls. */
+export const maxFor = (product) => ceiling(product);
+
+/** The most a line already in the cart may go up to. */
+export const lineCap = (line) =>
+  (line && Number.isInteger(line.cap) ? Math.min(MAX_QTY, line.cap) : MAX_QTY);
+
+/** How many of this product are in the cart right now. */
+export const qtyOf = (slug) => lines.find((l) => l.slug === slug)?.qty || 0;
+
+/**
+ * Bring the cart's limits up to date with the catalogue.
+ *
+ * A line keeps the stock it was added with, so a cart filled yesterday would
+ * still allow three copies of a record that is down to one today. Every page
+ * loads the catalogue anyway; this runs against it and lowers whatever is now
+ * over the limit. Lines for titles that have sold out are left where they are,
+ * so the visitor sees what happened rather than a line silently vanishing; the
+ * order itself is checked again when it is sent.
+ */
+export function refresh(products) {
+  if (!lines.length || !Array.isArray(products)) return;
+  const bySlug = new Map(products.map((p) => [p.slug, p]));
+  let changed = false;
+  for (const l of lines) {
+    const p = bySlug.get(l.slug);
+    if (!p) continue;
+    if (Number.isInteger(p.stock) && p.stock >= 0) {
+      const cap = Math.min(MAX_QTY, p.stock);
+      if (l.cap !== cap) { l.cap = cap; changed = true; }
+      if (cap >= 1 && l.qty > cap) { l.qty = cap; changed = true; }
+    } else if ('cap' in l) {
+      delete l.cap;
+      changed = true;
+    }
+  }
+  if (changed) { write(); emit(); }
+}
+
 export function add(product, qty = 1) {
   if (!product || !product.slug) return { ok: false, reason: 'invalid' };
   if (product.available === false) return { ok: false, reason: 'soldout' };
@@ -118,10 +157,15 @@ export function add(product, qty = 1) {
 
   const existing = lines.find((l) => l.slug === product.slug);
   const want = Math.max(1, parseInt(qty, 10) || 1);
+  // what actually goes in: never past the stock, counting what is already
+  // in the cart, so the caller can say how many were added rather than how
+  // many were asked for
+  const added = Math.min(want, cap - (existing ? existing.qty : 0));
+  if (added < 1) return { ok: false, reason: 'max', added: 0 };
 
   if (existing) {
-    if (existing.qty >= cap) return { ok: false, reason: 'max' };
-    existing.qty = Math.min(cap, existing.qty + want);
+    existing.qty += added;
+    if (Number.isInteger(product.stock)) existing.cap = Math.min(MAX_QTY, product.stock);
   } else {
     lines.push({
       slug: product.slug,
@@ -129,7 +173,7 @@ export function add(product, qty = 1) {
       artist: product.artist || '',
       title: product.title || '',
       price,
-      qty: Math.min(cap, want),
+      qty: added,
       // carried on the line so the cart drawer can hold the limit too,
       // where the product object is no longer to hand
       ...(Number.isInteger(product.stock) ? { cap: Math.min(MAX_QTY, product.stock) } : {}),
@@ -137,7 +181,7 @@ export function add(product, qty = 1) {
   }
   write();
   emit();
-  return { ok: true };
+  return { ok: true, added, capped: added < want };
 }
 
 export function remove(slug) {
@@ -151,8 +195,7 @@ export function setQty(slug, qty) {
   if (!line) return;
   const next = parseInt(qty, 10);
   if (!Number.isFinite(next) || next < 1) { remove(slug); return; }
-  const cap = Number.isInteger(line.cap) ? Math.min(MAX_QTY, line.cap) : MAX_QTY;
-  line.qty = Math.min(cap, next);
+  line.qty = Math.min(lineCap(line), next);
   write();
   emit();
 }

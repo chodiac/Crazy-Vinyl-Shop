@@ -614,7 +614,7 @@ function lineMarkup(l) {
           <span class="qty">
             <button type="button" class="qty__btn" data-dec="${esc(l.slug)}" aria-label="Smanji količinu"${l.qty <= 1 ? ' disabled' : ''}>−</button>
             <span class="qty__val" aria-live="polite">${l.qty}</span>
-            <button type="button" class="qty__btn" data-inc="${esc(l.slug)}" aria-label="Povećaj količinu"${l.qty >= cart.MAX_QTY ? ' disabled' : ''}>+</button>
+            <button type="button" class="qty__btn" data-inc="${esc(l.slug)}" aria-label="Povećaj količinu"${l.qty >= cart.lineCap(l) ? ' disabled' : ''}>+</button>
           </span>
           <span class="line__price">${formatPrice(l.lineTotal)}</span>
         </div>
@@ -794,6 +794,7 @@ export async function initChrome() {
   markCurrent();
   initSearch();
   const products = await loadProducts();
+  cart.refresh(products);
   wireAddButtons(products);
   mountArtwork(document);
   return products;

@@ -74,11 +74,15 @@ export async function initProduct() {
   const qtyVal = $('#pdpQty', root);
   let qty = 1;
 
+  // How many more may still go in: the stock, less what is in the cart.
+  const room = () => (product ? Math.max(0, cart.maxFor(product) - cart.qtyOf(product.slug)) : 0);
+
   const setQty = (n) => {
-    qty = Math.min(cart.MAX_QTY, Math.max(1, n));
+    const max = Math.max(1, room());
+    qty = Math.min(max, Math.max(1, n));
     if (qtyVal) qtyVal.textContent = String(qty);
     $('[data-qty-dec]', root)?.toggleAttribute('disabled', qty <= 1);
-    $('[data-qty-inc]', root)?.toggleAttribute('disabled', qty >= cart.MAX_QTY);
+    $('[data-qty-inc]', root)?.toggleAttribute('disabled', qty >= max);
   };
 
   $('[data-qty-inc]', root)?.addEventListener('click', () => setQty(qty + 1));
@@ -90,16 +94,22 @@ export async function initProduct() {
     addBtn.addEventListener('click', () => {
       const res = cart.add(product, qty);
       if (!res.ok) {
-        toast(res.reason === 'soldout' ? 'Ovaj naslov je rasprodat.' : 'Nije moguće dodati u korpu.', 'err');
+        toast(res.reason === 'soldout' ? 'Ovaj naslov je rasprodat.'
+          : res.reason === 'max' ? 'U korpi je već sva dostupna količina ovog naslova.'
+            : 'Nije moguće dodati u korpu.', 'err');
         return;
       }
       const bubble = $('.cart-btn');
       bubble?.classList.add('is-bumped');
       window.setTimeout(() => bubble?.classList.remove('is-bumped'), 500);
-      toast(`Dodato u korpu (${qty})`);
+      toast(res.capped
+        ? `Dodato u korpu (${res.added}): više nema na lageru`
+        : `Dodato u korpu (${res.added})`);
       setQty(1);
     });
   }
+  // the cart changes from the drawer and from other tabs too
+  if (product) cart.subscribe(() => setQty(qty));
 
   /* ---- related: same crate ---- */
 

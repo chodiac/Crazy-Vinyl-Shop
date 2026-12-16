@@ -29,7 +29,7 @@ export function initCartPage() {
           <span class="qty">
             <button type="button" class="qty__btn" data-dec="${esc(l.slug)}" aria-label="Smanji količinu"${l.qty <= 1 ? ' disabled' : ''}>−</button>
             <span class="qty__val">${l.qty}</span>
-            <button type="button" class="qty__btn" data-inc="${esc(l.slug)}" aria-label="Povećaj količinu"${l.qty >= cart.MAX_QTY ? ' disabled' : ''}>+</button>
+            <button type="button" class="qty__btn" data-inc="${esc(l.slug)}" aria-label="Povećaj količinu"${l.qty >= cart.lineCap(l) ? ' disabled' : ''}>+</button>
           </span>
           <span class="cart-row__price">${formatPrice(l.lineTotal)}</span>
           <button type="button" class="line__remove" data-remove="${esc(l.slug)}" aria-label="Ukloni ${esc(name)}">
