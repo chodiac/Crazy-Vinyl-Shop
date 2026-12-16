@@ -193,14 +193,14 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
 
   const metrics = () => {
     const c = stage.clientHeight || 300;
-    const s = c * 0.7;
+    const s = c * 0.8;
     // Negative: each sleeve tucks a little under the one nearer the middle,
     // the way records stand in a crate, so more of them fit across.
     const gap = c * -0.06;
     const peek = 0;
     const half = root.clientWidth / 2;
     const span = Math.ceil(Math.max(0, half - c / 2) / (s + gap)) + 2;
-    return { c, s, gap, peek, span };
+    return { c, s, gap, peek, span, half };
   };
 
   const xFor = (o, m) => {
@@ -254,6 +254,10 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
         el.classList.remove('is-new');
       }
       el.style.transform = t;
+      // The line dies away toward the edges of the window, judged by the
+      // sleeve's inner edge: solid near the middle, gone as it leaves.
+      const near = o ? Math.max(0, Math.abs(xFor(o, m)) - m.s / 2) / m.half : 0;
+      el.style.opacity = String(Math.max(0, Math.min(1, (1 - near) / 0.55)).toFixed(3));
       el.style.zIndex = String(o ? 98 - Math.abs(o) : 100);
       el.classList.toggle('is-current', !o);
     }

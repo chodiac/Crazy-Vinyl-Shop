@@ -347,7 +347,7 @@
   width: var(--c);
   height: var(--c);
   transform-origin: 50% 100%;
-  transition: transform .75s var(--ease);
+  transition: transform .75s var(--ease), opacity .75s var(--ease);
   cursor: pointer;
 }
 
@@ -368,7 +368,8 @@
   filter: grayscale(1) contrast(1.06) brightness(.72);
   transition: filter .35s var(--ease);
 }
-.crate__item.is-current .crate__sleeve > * { filter: grayscale(1) contrast(1.06) brightness(.95); }
+/* the one in focus is in colour; the rest stay grey until pointed at */
+.crate__item.is-current .crate__sleeve > * { filter: none; }
 
 .crate__item:hover .crate__sleeve > *,
 .crate__item:focus-visible .crate__sleeve > * { filter: none; }
