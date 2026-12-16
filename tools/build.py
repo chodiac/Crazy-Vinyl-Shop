@@ -786,9 +786,25 @@ def product_body(p, site, by_slug=None):
 
 <section class="section related">
   <div class="wrap">
-    {eyebrow('Iz iste gajbe')}
-    <h2 class="t-display" style="padding-block:.5rem 1.5rem">Slično po žanru</h2>
-    <div class="grid-products" id="related"></div>
+    <div class="sec-head">
+      <div>
+        {eyebrow('Iz iste gajbe')}
+        <h2 class="t-display" style="padding-top:.5rem">Slično po žanru</h2>
+      </div>
+      <div class="sec-head__side">
+        <div class="rail__nav">
+          <button type="button" class="rail__btn" data-rail="prev" aria-controls="related" aria-label="Prethodni naslovi">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
+          </button>
+          <button type="button" class="rail__btn" data-rail="next" aria-controls="related" aria-label="Sledeći naslovi">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="rail" id="relatedRail">
+      <div class="rail__track" id="related"></div>
+    </div>
   </div>
 </section>'''
 

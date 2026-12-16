@@ -1660,6 +1660,11 @@
 
 .related { border-top: var(--rule); }
 
+/* the section is a grid: without a bounded column the carousel track would
+   widen it to the length of the whole row */
+section.related { grid-template-columns: minmax(0, 1fr); }
+section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
+
 /* ==========================================================================
    CART page
    ========================================================================== */

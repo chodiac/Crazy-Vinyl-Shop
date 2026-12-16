@@ -6,7 +6,7 @@
    ========================================================================== */
 
 import { loadProducts, related, findBySlug } from './store.js';
-import { $, $$, renderGrid, toast, prefersReducedMotion } from './ui.js';
+import { $, $$, renderGrid, toast, prefersReducedMotion, initRail } from './ui.js';
 import { cart } from './ui.js';
 import { initMotion } from './motion.js';
 
@@ -106,7 +106,10 @@ export async function initProduct() {
   const relHost = $('#related');
   if (relHost && product) {
     const picks = related(products, product, 8);
-    if (picks.length) renderGrid(relHost, picks);
+    if (picks.length) {
+      renderGrid(relHost, picks);
+      initRail($('#relatedRail'));
+    }
     else relHost.closest('section')?.remove();
   }
 

@@ -26,28 +26,28 @@
 <script type="importmap">
 {
   "imports": {
-    "../../assets/js/cart.js": "../../assets/js/cart.js?v=b2383bc3",
-    "../../assets/js/cartpage.js": "../../assets/js/cartpage.js?v=b2383bc3",
-    "../../assets/js/checkout.js": "../../assets/js/checkout.js?v=b2383bc3",
-    "../../assets/js/config.js": "../../assets/js/config.js?v=b2383bc3",
-    "../../assets/js/home.js": "../../assets/js/home.js?v=b2383bc3",
-    "../../assets/js/main.js": "../../assets/js/main.js?v=b2383bc3",
-    "../../assets/js/motion.js": "../../assets/js/motion.js?v=b2383bc3",
-    "../../assets/js/paths.js": "../../assets/js/paths.js?v=b2383bc3",
-    "../../assets/js/pdp.js": "../../assets/js/pdp.js?v=b2383bc3",
-    "../../assets/js/rack.js": "../../assets/js/rack.js?v=b2383bc3",
-    "../../assets/js/shop.js": "../../assets/js/shop.js?v=b2383bc3",
-    "../../assets/js/store.js": "../../assets/js/store.js?v=b2383bc3",
-    "../../assets/js/ui.js": "../../assets/js/ui.js?v=b2383bc3",
+    "../../assets/js/cart.js": "../../assets/js/cart.js?v=cb9d9191",
+    "../../assets/js/cartpage.js": "../../assets/js/cartpage.js?v=cb9d9191",
+    "../../assets/js/checkout.js": "../../assets/js/checkout.js?v=cb9d9191",
+    "../../assets/js/config.js": "../../assets/js/config.js?v=cb9d9191",
+    "../../assets/js/home.js": "../../assets/js/home.js?v=cb9d9191",
+    "../../assets/js/main.js": "../../assets/js/main.js?v=cb9d9191",
+    "../../assets/js/motion.js": "../../assets/js/motion.js?v=cb9d9191",
+    "../../assets/js/paths.js": "../../assets/js/paths.js?v=cb9d9191",
+    "../../assets/js/pdp.js": "../../assets/js/pdp.js?v=cb9d9191",
+    "../../assets/js/rack.js": "../../assets/js/rack.js?v=cb9d9191",
+    "../../assets/js/shop.js": "../../assets/js/shop.js?v=cb9d9191",
+    "../../assets/js/store.js": "../../assets/js/store.js?v=cb9d9191",
+    "../../assets/js/ui.js": "../../assets/js/ui.js?v=cb9d9191",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t='light';try{var v=localStorage.getItem('cvs.theme');if(v==='light'||v==='dark')t=v;}catch(e){}d.setAttribute('data-theme',t);var m=null;try{m=localStorage.getItem('cvs.motion');}catch(e){}if(/[?&]motion=(1|force)/.test(location.search))m='full';else if(/[?&]motion=0/.test(location.search))m='reduced';if(m==='reduced')d.classList.add('rm');})();</script>
-<link rel="stylesheet" href="../../assets/css/base.css?v=b2383bc3">
-<link rel="stylesheet" href="../../assets/css/components.css?v=b2383bc3">
-<link rel="stylesheet" href="../../assets/css/pages.css?v=b2383bc3">
+<link rel="stylesheet" href="../../assets/css/base.css?v=cb9d9191">
+<link rel="stylesheet" href="../../assets/css/components.css?v=cb9d9191">
+<link rel="stylesheet" href="../../assets/css/pages.css?v=cb9d9191">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Product", "name": "Addison Rae – Addison", "sku": "19802905931", "brand": {"@type": "Brand", "name": "Addison Rae"}, "category": "Ploče", "offers": {"@type": "Offer", "priceCurrency": "RSD", "availability": "https://schema.org/InStock", "url": "https://crazyvinylshop.com/proizvod/addison-rae-addison-vinil/", "price": 4500, "itemCondition": "https://schema.org/NewCondition"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Početna", "item": "https://crazyvinylshop.com/"}, {"@type": "ListItem", "position": 2, "name": "Ploče", "item": "https://crazyvinylshop.com/ploce/"}, {"@type": "ListItem", "position": 3, "name": "Addison Rae – Addison"}]}]</script>
 </head>
 <body data-page="product" class="">
@@ -266,9 +266,25 @@
 
 <section class="section related">
   <div class="wrap">
-    <p class="eyebrow">Iz iste gajbe</p>
-    <h2 class="t-display" style="padding-block:.5rem 1.5rem">Slično po žanru</h2>
-    <div class="grid-products" id="related"></div>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Iz iste gajbe</p>
+        <h2 class="t-display" style="padding-top:.5rem">Slično po žanru</h2>
+      </div>
+      <div class="sec-head__side">
+        <div class="rail__nav">
+          <button type="button" class="rail__btn" data-rail="prev" aria-controls="related" aria-label="Prethodni naslovi">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
+          </button>
+          <button type="button" class="rail__btn" data-rail="next" aria-controls="related" aria-label="Sledeći naslovi">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="rail" id="relatedRail">
+      <div class="rail__track" id="related"></div>
+    </div>
   </div>
 </section>
 </main>
@@ -341,6 +357,6 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script type="module" src="../../assets/js/main.js?v=b2383bc3"></script>
+<script type="module" src="../../assets/js/main.js?v=cb9d9191"></script>
 </body>
 </html>
