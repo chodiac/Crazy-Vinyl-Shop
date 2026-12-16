@@ -39,9 +39,19 @@
 
 import { url, productUrl } from './paths.js';
 
-/* How many sleeves stand in the rack. Six is what fits before the ones at the
-   back are two slivers of cardboard nobody can identify. */
-const SLOTS = 7;
+/* How many sleeves stand in the row.
+
+   Five on a wide screen: at nearly their own width apart that is about as
+   many whole covers as 80rem holds before each one is too small to read.
+   The same five on a phone would be stamps of seventy pixels, so a narrow
+   screen gets three instead and they come out half as big again.
+
+   Read once, at load. The row is built from this count, so a window dragged
+   across the breakpoint keeps the row it started with until the next load —
+   which is a thing that happens to a designer with a mouse, and essentially
+   never to someone holding a phone. */
+const SLOTS = (typeof matchMedia === 'function'
+  && matchMedia('(max-width: 860px)').matches) ? 3 : 5;
 
 /* The middle place. Odd on purpose: a fan has a centre, and the record on the
    deck is the one standing in it. */
@@ -64,14 +74,20 @@ const MID = (SLOTS - 1) / 2;
    unit across whatever the modeller used, so these mean the same thing however
    the pack is re-exported. */
 
-/* How far along the line each record stands from the one before it. Well
-   under a full width, so they overlap: seven records spread to their own full
-   width would each be a seventh of the hero, and the point of this row is that
-   you can see what the covers are. */
-const ROW_STEP = 0.235;
+/* How far along the line each record stands from the one before it.
+
+   Just under a full width, so each record covers only the edge of the one
+   behind it and every cover can be read. Earlier versions packed seven and
+   then nine records into the same width, which made each one bigger but left
+   three quarters of every cover behind its neighbour — a row of slivers, and
+   a shop window where you cannot see what is in it.
+
+   Five records at nearly their own width is the other side of that trade: the
+   covers are whole, and there are fewer of them. */
+const ROW_STEP = 0.88;
 
 /* How much further from upright each step from the middle leans. */
-const ROW_TILT = 0.045;
+const ROW_TILT = 0.055;
 
 /* How much further back each step from the middle stands, so the record in
    the middle is nearest and the row has a front. */
@@ -530,7 +546,12 @@ async function build3D(root, host, pool, state, onPick) {
 
       // The record leaving one end fades rather than popping out of
       // existence, and the one arriving at the other fades in the same way.
-      const edge = Math.max(0, Math.min(1, (MID + 0.5 - Math.abs(t)) / 0.55));
+      // Full strength almost all the way out, then a quick fade in the last
+      // fifth of a place. The fade is only there to hide the hard edge of the
+      // canvas; while the row was seven deep and overlapping it could be slow
+      // and no one noticed, but with five whole covers and nothing behind
+      // them a long fade reads as a record going missing mid-slide.
+      const edge = Math.max(0, Math.min(1, (MID + 0.5 - Math.abs(t)) / 0.2));
       const face = faceOf(mesh);
       face.opacity = edge;
       face.transparent = edge < 1;
@@ -635,7 +656,7 @@ async function build3D(root, host, pool, state, onPick) {
 
   /* Framed by measurement, not by arithmetic.
 
-     The row is seven sleeves turned to seven different angles at seven
+     The row is five sleeves turned to five different angles at five
      different distances, so how wide it lands on screen is not something you
      get from the step sizes — the near ones are magnified and the far ones
      are not, and the turn makes each one a shape no formula here owns. An

@@ -229,11 +229,12 @@
   display: block;
   width: auto;
   max-width: min(44vw, 580px);
-  /* Was 34svh — 437px of the hero's 1309, the largest single thing in it.
-     The records have to come out from behind the sign and still leave it
-     legible, and the height for them has to come from somewhere; a sign that
-     takes a third of the window is not what a visitor came for. */
-  max-height: 26svh;
+  /* Was cut to 26svh while the row was seven deep and tall, to find the
+     height the records needed; five whole covers in a line are shallow
+     enough to give some of that back. Not all of it: the hero still carries
+     a rail, a sign, the row, a line of copy, the deck and two buttons, and
+     the sign is the one of those that can give. */
+  max-height: 30svh;
   height: auto;
 }
 
@@ -302,19 +303,20 @@
      and the middle of the words are the same vertical line. Floating it to
      one side, as it was, made that impossible to line anything up on. */
   position: relative;
-  width: min(100%, 74rem);
+  width: min(92vw, 80rem);
   margin-inline: auto;
-  /* Cut to the row's own shape — about two and a half sleeves across by one
-     and an eighth tall. The framing in rack.js sizes the records to whichever
-     edge runs out first, so a box the wrong shape wastes the records' size on
+  /* Cut to the row's own shape — four and a half sleeves across by a little
+     over one tall. The framing in rack.js sizes the records to whichever edge
+     runs out first, so a box the wrong shape wastes the records' size on
      empty margin: too short and they shrink to fit the height, too tall and
-     the hero grows for nothing. */
-  aspect-ratio: 21 / 10;
+     the hero grows for nothing. A row of whole covers is wide and shallow,
+     and the height it gives back is what lets the wordmark breathe again. */
+  aspect-ratio: 4 / 1;
 
   /* Pulled up over the foot of the wordmark. The records sit in front of the
      sign, the way they do in a shop window — and the overlap is what keeps
      the whole hero inside one screen. */
-  margin-top: clamp(-11rem, -8vw, -2.5rem);
+  margin-top: clamp(-9rem, -6vw, -2.5rem);
   z-index: 3;
 
   /* Catches nothing. The hero listens instead and asks the scene whether a
@@ -341,16 +343,16 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 36%;
+  width: 22%;
   aspect-ratio: 1;
 
   /* Along the line, turned about its own middle — the same arrangement the
-     real row uses, in the card's own units: 23.5% of a sleeve width per step,
+     real row uses, in the card's own units: 88% of a sleeve width per step,
      and 0.045 radians of lean. */
   transform:
     translate(-50%, -50%)
-    translateX(calc(var(--k) * 23.5%))
-    rotate(calc(var(--k) * 2.6deg));
+    translateX(calc(var(--k) * 88%))
+    rotate(calc(var(--k) * 3.15deg));
   box-shadow: 0 1.4rem 3rem rgb(0 0 0 / .45);
   background: #241f1c;
   overflow: hidden;
@@ -384,9 +386,10 @@
      enough to make the words harder to read. */
   .hero-rack {
     width: 100%;
-    /* Squarer on a phone, where the column is narrow and the row has to give
-       up some of its width. */
-    aspect-ratio: 2 / 1;
+    /* Cut to the three-record row rack.js builds at this width: three
+       sleeves end to end is about two and three quarters across by one tall,
+       so a box any squarer than this would only add dead margin. */
+    aspect-ratio: 2.6 / 1;
     margin-top: clamp(-3.5rem, -6vw, -1rem);
   }
 
