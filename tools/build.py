@@ -740,6 +740,7 @@ def product_body(p, site, by_slug=None):
 <section class="section section--tight section--pdp">
   <div class="wrap">
     <div class="pdp" id="pdp" data-slug="{e(p['slug'])}">
+      <div class="pdp__col pdp__col--left">
       <div class="pdp__art">
         <div class="pdp__stage" tabindex="0" role="group" aria-label="Omot i ploča — pomeri da izvučeš ploču">
           <div class="pdp__disc">{vinyl(label=(p.get('artist') or p.get('title') or 'CVS')[:3].upper(), speed=1)}</div>
@@ -753,6 +754,13 @@ def product_body(p, site, by_slug=None):
         </div>
       </div>
 
+      <section class="pdp__info">
+        {eyebrow('Informacije')}
+        <div class="specs" style="margin-top:.9rem">{spec_rows}</div>
+      </section>
+      </div>
+
+      <div class="pdp__col pdp__col--right">
       <div class="pdp__head">
         {eyebrow(kind_line(p))}
         {f'<h1 class="pdp__artist">{e(p["artist"])}</h1>' if p.get('artist') else ''}
@@ -768,12 +776,8 @@ def product_body(p, site, by_slug=None):
         </div>
       </div>
 
-      <section class="pdp__info">
-        {eyebrow('Informacije')}
-        <div class="specs" style="margin-top:.9rem">{spec_rows}</div>
-      </section>
-
       {tracks_html}
+      </div>
     </div>
 
     {f'<div class="pdp__more">{notes_html}{related_html}</div>' if (notes_html or related_html) else ''}
