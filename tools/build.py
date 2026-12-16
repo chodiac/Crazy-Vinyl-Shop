@@ -1739,7 +1739,6 @@ def main():
     {folio((tally(len(on_sale), 'sniženo'),) if on_sale else ('ništa sniženo',),
            [('Početna', '/'), ('Rasprodaja', None)])}
     <h1 class="sale-head__title">{kicker}<span data-cms="sale.titleLine2">{e(sl['titleLine2'])}</span></h1>
-    <p class="page-head__lede" data-cms="sale.lede">{e(sl['lede'])}</p>
   </div>
 </section>
 <div class="sale-strip">{marquee(sl['marquee'], speed='28s')}</div>'''
