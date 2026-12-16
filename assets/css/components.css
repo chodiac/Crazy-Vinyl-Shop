@@ -1654,39 +1654,17 @@
 
 .footer__disc {
   position: absolute;
-  bottom: -46%;
+  bottom: -38%;
   right: -14%;
   width: clamp(320px, 48vw, 760px);
   z-index: 0;
   opacity: .5;
   pointer-events: none;
 
-  /* Brightest where it comes in at the top and gone by its own middle, so the
-     credit and the registration line in the bottom bar are reading against
-     the footer and not against a record. Trying to solve this by pushing the
-     disc further down only moves which part of it lands on the text: the
-     footer's height is not fixed, so there is no offset that is right on
-     every page. The fade is. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0 16%, rgba(0, 0, 0, .5) 46%, transparent 70%);
-  mask-image: linear-gradient(to bottom, #000 0 16%, rgba(0, 0, 0, .5) 46%, transparent 70%);
 }
 
-/* No wordmark on it. This record is texture in a corner — the shop's name is
-   already at the top of every page and in the copyright line underneath, and
-   a third one, printed on a label sliding behind the small print, was the one
-   thing in this corner competing with the words. The label itself stays: a
-   dark circle with its print rings is what makes the shape read as a record
-   rather than a ring. */
-.footer__disc .vinyl__logo { display: none; }
-
 @media (min-width: 900px) { .footer__disc { opacity: .62; } }
-/* Fainter in the light theme, not stronger. The record is dark artwork: on
-   the dark footer it is a shade away from the background and reads as
-   texture, and the .72 here was written to stop it disappearing. On the cream
-   footer it is the darkest thing in the corner instead, a solid grey disc
-   laid across the Tattoo column's e-mail address. Same shape, opposite
-   problem, so the opposite number. */
-:root[data-theme='light'] .footer__disc { opacity: .2; }
+:root[data-theme='light'] .footer__disc { opacity: .72; }
 
 .footer__inner { position: relative; z-index: 1; }
 
@@ -1756,7 +1734,10 @@
    paragraph two lines tall and left the two beside it floating against it. */
 .footer__reg {
   font-family: var(--ff-mono);
-  max-width: 78ch;
+  /* No measure on it. It is one statement — registered name, MB, PIB — and
+     it belongs on one line; 78ch was about a third of the footer and broke
+     it across two for no reason but habit. It still wraps on a phone, where
+     a hundred and sixteen characters cannot do anything else. */
   padding-bottom: 1.1rem;
   font-size: var(--step--3, .68rem);
   letter-spacing: .08em;

@@ -2307,20 +2307,13 @@
        about nineteen rems the deck's titles break into four lines. */
     grid-template-columns: clamp(19rem, 36vw, 32rem) minmax(0, 1fr);
     column-gap: clamp(1.25rem, .4rem + 2.5vw, 3.5rem);
-
-    /* The last row takes the slack, so the buttons sit on the foot of the
-       screen rather than floating in the middle of it with the rest. The
-       rail rules off the top, the buttons close the bottom, and the records
-       centre themselves in everything between. */
-    grid-template-rows: auto auto auto auto 1fr;
-    align-content: stretch;
   }
 
   .hero-rail    { grid-column: 1 / -1; grid-row: 1; }
   .hero-type    { grid-column: 1; grid-row: 2; align-self: end; }
   .hero-lede    { grid-column: 1; grid-row: 3; }
   .now          { grid-column: 1; grid-row: 4; }
-  .hero-actions { grid-column: 1; grid-row: 5; align-self: end; }
+  .hero-actions { grid-column: 1; grid-row: 5; }
 
   .hero-rack {
     grid-column: 2;
