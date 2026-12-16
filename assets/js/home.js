@@ -6,12 +6,10 @@
    ========================================================================== */
 
 import {
-  loadProducts, newest, isOnSale, formatPrice, effectivePrice,
-  taxonomyLine, buildFacets, formatName, loadImageManifest,
+  loadProducts, newest, buildFacets, formatName, loadImageManifest,
 } from './store.js';
 import { $, $$, esc, renderGrid, buildMarquee, artworkMarkup, mountArtwork, initRail } from './ui.js';
 import { initMotion } from './motion.js';
-import { url } from './paths.js';
 
 /* Modules are versioned through the import map; a dynamic import has to
    carry the same query or it reaches for an unversioned twin. */
@@ -236,23 +234,6 @@ export async function initHome() {
       </a>`;
     }).join('');
     mountArtwork(selected);
-  }
-
-  /* ---- sale band: only ever shows what the catalogue marks as on sale ---- */
-  const saleBand = $('#saleBand');
-  if (saleBand) {
-    const onSale = products.filter(isOnSale);
-    const count = onSale.length;
-    $('#saleCount')?.replaceChildren(document.createTextNode(String(count)));
-    if (count) {
-      renderGrid(saleBand, newest(onSale, 4));
-    } else {
-      saleBand.innerHTML = `
-        <p class="sale-none">
-          <span class="text-dim">Trenutno nema aktivne rasprodaje.</span>
-          <a class="link-cat" href="${esc(url('ploce/'))}">Pogledaj ploče</a>
-        </p>`;
-    }
   }
 
   /* ---- live catalogue tallies in the hero rail ---- */

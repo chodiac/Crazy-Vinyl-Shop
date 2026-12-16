@@ -58,7 +58,6 @@ export const GROUPS = [
           U('home.heroPrimaryHref', 'Glavno dugme — link'),
           T('home.heroSecondaryLabel', 'Drugo dugme — tekst'),
           U('home.heroSecondaryHref', 'Drugo dugme — link'),
-          T('home.heroScrollHint', 'Natpis uz strelicu za skrol'),
         ],
       },
       // Odeljenja is gone from the home page — the navigation already carries
@@ -79,15 +78,6 @@ export const GROUPS = [
         fields: [
           T('home.selectedEyebrow', 'Nadnaslov'),
           T('home.selectedTitle', 'Naslov'),
-        ],
-      },
-      {
-        title: 'Rasprodaja na početnoj',
-        fields: [
-          T('home.saleEyebrow', 'Nadnaslov'),
-          T('home.saleTitle', 'Naslov', { help: 'Broj sniženih naslova se dopisuje automatski.' }),
-          T('home.saleLinkLabel', 'Link — tekst'),
-          U('home.saleLinkHref', 'Link — adresa'),
         ],
       },
       {

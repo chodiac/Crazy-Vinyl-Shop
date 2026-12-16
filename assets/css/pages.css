@@ -260,32 +260,6 @@
   z-index: 2;
 }
 
-.hero-scroll {
-  display: none;
-  font-family: var(--ff-mono);
-  font-size: var(--step--2);
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: var(--bone-60);
-  margin-inline-start: auto;
-  align-items: center;
-  gap: .6rem;
-}
-
-@media (min-width: 860px) { .hero-scroll { display: flex; } }
-
-.hero-scroll__line {
-  display: block;
-  width: 46px;
-  height: 1px;
-  background: linear-gradient(90deg, var(--bone-40), transparent);
-  animation: needle 2.4s var(--ease-io) infinite;
-}
-
-@keyframes needle {
-  0%, 100% { transform: translateX(0); opacity: .5; }
-  50% { transform: translateX(10px); opacity: 1; }
-}
 
 /* --- the rack --- */
 
@@ -490,7 +464,6 @@
    still needs saying. */
 
 
-:root.rm .hero-scroll__line { animation: none; }
 :root.rm .grooved::before { animation: none; }
 
 /* ==========================================================================
@@ -1981,32 +1954,62 @@
   margin: 0 0 .5rem;
 }
 
+/* The record on the deck changes every few seconds, and the names are not
+   the same length: ARETHA FRANKLIN is one line, MILES DAVIS & LESTER YOUNG
+   is two. Laid out as a wrapping line, every turn of the deck moved the
+   title, the format and the three transport buttons below them — the
+   quietest part of the hero became the twitchiest.
+
+   So the block is a fixed shape: two rows always, the name on the first and
+   the title and format together on the second. The name's row is held at two
+   lines whether it needs them or not, and a name that would run to three is
+   cut off at two rather than pushing everything down. Nothing below it ever
+   moves. */
 .now__line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .25rem .7rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
-  min-height: 1.6em;
   transition: opacity .45s var(--ease);
 }
 
 .now.is-turning .now__line { opacity: 0; }
 
 .now__artist {
+  grid-column: 1 / -1;
   font-variation-settings: 'wdth' 88, 'wght' 850;
   font-size: var(--step-2);
   text-transform: uppercase;
   letter-spacing: -.01em;
   color: var(--deck-fg);
+
+  /* Two lines, always: held open by min-height when the name is short, cut
+     off at two when it is long. Both halves are needed — one without the
+     other still lets the block change height. */
+  line-height: 1.08;
+  min-height: 2.16em;
+  margin-bottom: .1em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
+/* Its own row, the whole measure wide. Sharing a row with the format left
+   it about a hundred and seventy pixels, and a fifth of the catalogue —
+   Sabbath Bloody Sabbath among them — came out with an ellipsis in it. */
 .now__title {
+  min-width: 0;
   font-size: var(--step-0);
   color: var(--deck-dim);
+  /* One line. A long title that wrapped would move the buttons, which is
+     the whole thing this block is arranged to stop. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .now__meta {
+  white-space: nowrap;
   font-family: var(--ff-mono);
   font-size: var(--step--2);
   letter-spacing: .12em;
@@ -2018,7 +2021,6 @@
 .hero-stage .hero-rail,
 .hero-stage .hero-lede { color: var(--deck-dim); }
 .hero-stage .hero-rail b { color: var(--deck-fg); }
-.hero-stage .hero-scroll { color: var(--deck-faint); }
 
 @media (max-width: 860px) {
   .now { max-width: none; }
@@ -2257,20 +2259,6 @@
 .numbers__label { font-size: clamp(.62rem, .55rem + .2vw, .75rem); }
 
 
-/* A shop with nothing on sale should say so in a line, not in half a screen.
-   The full panel — a drawn record, a heading and a paragraph — is right on the
-   Rasprodaja page, where somebody arrived meaning to see offers. On the front
-   page it was six hundred pixels spent on the word "no". */
-.sale-none {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .4rem 1rem;
-  padding-block: .5rem;
-}
-
-
 /* The hero, ranged left, with the records in a column of their own.
 
    It was centred for a while: sign, records, line, deck and buttons all on
@@ -2297,13 +2285,20 @@
        about nineteen rems the deck's titles break into four lines. */
     grid-template-columns: clamp(19rem, 36vw, 32rem) minmax(0, 1fr);
     column-gap: clamp(1.25rem, .4rem + 2.5vw, 3.5rem);
+
+    /* The last row takes the slack, so the buttons sit on the foot of the
+       screen rather than floating in the middle of it with the rest. The
+       rail rules off the top, the buttons close the bottom, and the records
+       centre themselves in everything between. */
+    grid-template-rows: auto auto auto auto 1fr;
+    align-content: stretch;
   }
 
   .hero-rail    { grid-column: 1 / -1; grid-row: 1; }
   .hero-type    { grid-column: 1; grid-row: 2; align-self: end; }
   .hero-lede    { grid-column: 1; grid-row: 3; }
   .now          { grid-column: 1; grid-row: 4; }
-  .hero-actions { grid-column: 1; grid-row: 5; }
+  .hero-actions { grid-column: 1; grid-row: 5; align-self: end; }
 
   .hero-rack {
     grid-column: 2;

@@ -473,7 +473,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
       <div class="hero-actions">
         <a class="btn" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
         <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
-        <span class="hero-scroll"><span class="hero-scroll__line" aria-hidden="true"></span> <span data-cms="home.heroScrollHint">{e(h['heroScrollHint'])}</span></span>
       </div>
     </div>
 
@@ -537,18 +536,12 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   </div>
 </section>
 
-<section class="section paper board">
-  <div class="wrap">
-    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between">
-      <div>
-        {eyebrow(h['saleEyebrow'], paper=True, key='home.saleEyebrow')}
-        <h2 class="t-display t-display--lg" style="padding-top:.5rem"><span data-cms="home.saleTitle">{e(h['saleTitle'])}</span> <span id="saleCount">0</span></h2>
-      </div>
-      <a class="link-cat" href="{e(h['saleLinkHref'])}" data-cms="home.saleLinkLabel">{e(h['saleLinkLabel'])}</a>
-    </div>
-    <div class="grid-products" id="saleBand" style="padding-top:2rem"></div>
-  </div>
-</section>
+<!-- The sale band used to stand here. With nothing on sale it was a whole
+     screen of cream paper saying SNIŽENO 0 and "trenutno nema aktivne
+     rasprodaje" — the shop announcing, at some length, that it has no news.
+     Rasprodaja is in the navigation and in the hero's own buttons, which is
+     where somebody looking for it goes; the home page does not have to keep
+     a section open against the day there is something in it. -->
 
 <section class="section paper" id="radnja">
   <div class="wrap">
