@@ -2315,6 +2315,49 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   .visit-home__facts { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* On a wide screen the section scales with the room it has: one unit, the
+   smaller of a hundredth of the height and about half a hundredth of the
+   width, sizes the heading, the plate, the details and the gaps, so a
+   taller screen gets a bigger sign rather than a wider margin. */
+@media (min-width: 900px) {
+  .section.visit-home {
+    /* a sixtieth of the height the footer leaves, capped by the width */
+    --u: max(5px, min((100svh - var(--foot-h, 450px)) / 60, .56vw));
+    padding-block: calc(var(--u) * 4.5);
+  }
+  .visit-home__grid { gap: calc(var(--u) * 6); }
+  .visit-home__head { gap: calc(var(--u) * 1.8); }
+  .visit-home__title { font-size: calc(var(--u) * 11); }
+  .visit-home__body { font-size: clamp(1rem, var(--u) * 1.85, 1.4rem); line-height: 1.5; }
+  .visit-home__cta { margin-top: calc(var(--u) * 1); }
+  .visit-home__side { gap: calc(var(--u) * 2.2); }
+
+  .plate {
+    column-gap: calc(var(--u) * 3);
+    padding: calc(var(--u) * 3) calc(var(--u) * 3.6);
+    border-radius: calc(var(--u) * 1.2);
+    box-shadow: inset 0 0 0 calc(var(--u) * .55) var(--paper-ink),
+                inset 0 0 0 calc(var(--u) * .75) rgba(231, 220, 196, .85);
+  }
+  .plate__street { font-size: calc(var(--u) * 5.4); }
+  .plate__city { font-size: clamp(.8rem, var(--u) * 1.5, 1.15rem); margin-top: calc(var(--u) * 1); }
+  .plate__no { font-size: calc(var(--u) * 8.5); padding-left: calc(var(--u) * 3); }
+
+  .open-now { font-size: clamp(.8rem, var(--u) * 1.5, 1.1rem); }
+  .open-now__dot { width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); }
+
+  .visit-home__facts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: calc(var(--u) * 2) calc(var(--u) * 4);
+    padding-top: calc(var(--u) * 2.2);
+  }
+  .visit-home__fact { gap: calc(var(--u) * .7); }
+  .visit-home__fact .contact-list__k { font-size: clamp(.68rem, var(--u) * 1.25, .95rem); }
+  .visit-home__hours .hours__row { font-size: clamp(.85rem, var(--u) * 1.6, 1.2rem); padding-block: calc(var(--u) * .8); }
+  .visit-home__v { font-size: clamp(1rem, var(--u) * 2.1, 1.6rem); }
+  .visit-home__k2 { margin-top: calc(var(--u) * 1.6); }
+}
+
 /* ---- visit: the shop's card beside its map ---------------------------- */
 
 .visit {
