@@ -423,6 +423,7 @@
 .hero-inner--crate .hero-lede {
   align-self: center;
   max-width: min(36rem, 100%);
+  margin-top: -.6rem;
   padding-top: 0;
   /* set like the label and the buttons under it, not like body copy */
   font-family: var(--ff-mono);
