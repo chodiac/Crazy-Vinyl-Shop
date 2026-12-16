@@ -196,7 +196,7 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
     const s = c * 0.8;
     // Negative: each sleeve tucks a little under the one nearer the middle,
     // the way records stand in a crate, so more of them fit across.
-    const gap = c * -0.06;
+    const gap = c * -0.15;
     const peek = 0;
     const half = root.clientWidth / 2;
     const span = Math.ceil(Math.max(0, half - c / 2) / (s + gap)) + 2;
