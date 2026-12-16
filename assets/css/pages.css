@@ -456,43 +456,10 @@
 
 .crate__item:hover .crate__sleeve,
 .crate__item:focus-visible .crate__sleeve { transform: translateY(-5%); }
-.crate__item.is-current:hover .crate__sleeve { transform: none; }
+/* the one in the middle grows a little instead of lifting */
+.crate__item.is-current:hover .crate__sleeve,
+.crate__item.is-current:focus-visible .crate__sleeve { transform: scale(1.05); }
 
-/* The record in the sleeve: hidden behind it, and out to the right, turning,
-   when the sleeve in the middle is pointed at. */
-.crate__disc {
-  position: absolute;
-  top: 3%;
-  left: 3%;
-  width: 94%;
-  height: 94%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #0b0b0d 0 2.2%, var(--terra) 2.6% 16%, #0b0b0d 16.5% 17.5%, transparent 18%),
-    repeating-radial-gradient(circle, #121215 0 1.1px, #1c1c21 1.6px 2.6px),
-    #111;
-  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(255, 255, 255, .05);
-  transition: translate .7s var(--ease);
-  pointer-events: none;
-}
-.crate__disc::after {
-  /* a sheen across the grooves, so the turn can be seen */
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(from 20deg, transparent 0 12%, rgba(255,255,255,.09) 18%, transparent 26% 62%, rgba(255,255,255,.06) 68%, transparent 76%);
-}
-.crate__item:not(.is-current) .crate__disc { visibility: hidden; }
-.crate__item.is-current:hover .crate__disc,
-.crate__item.is-current:focus-visible .crate__disc {
-  translate: 48% 0;
-  animation: disc-spin 2.4s linear infinite;
-}
-@keyframes disc-spin { to { rotate: 1turn; } }
-@media (prefers-reduced-motion: reduce) {
-  .crate__item.is-current:hover .crate__disc { animation: none; }
-}
 
 .crate__item.is-new,
 .crate__item.is-new * { transition: none !important; }
