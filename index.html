@@ -26,28 +26,28 @@
 <script type="importmap">
 {
   "imports": {
-    "./assets/js/cart.js": "./assets/js/cart.js?v=c268b886",
-    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=c268b886",
-    "./assets/js/checkout.js": "./assets/js/checkout.js?v=c268b886",
-    "./assets/js/config.js": "./assets/js/config.js?v=c268b886",
-    "./assets/js/home.js": "./assets/js/home.js?v=c268b886",
-    "./assets/js/main.js": "./assets/js/main.js?v=c268b886",
-    "./assets/js/motion.js": "./assets/js/motion.js?v=c268b886",
-    "./assets/js/paths.js": "./assets/js/paths.js?v=c268b886",
-    "./assets/js/pdp.js": "./assets/js/pdp.js?v=c268b886",
-    "./assets/js/rack.js": "./assets/js/rack.js?v=c268b886",
-    "./assets/js/shop.js": "./assets/js/shop.js?v=c268b886",
-    "./assets/js/store.js": "./assets/js/store.js?v=c268b886",
-    "./assets/js/ui.js": "./assets/js/ui.js?v=c268b886",
+    "./assets/js/cart.js": "./assets/js/cart.js?v=757ff357",
+    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=757ff357",
+    "./assets/js/checkout.js": "./assets/js/checkout.js?v=757ff357",
+    "./assets/js/config.js": "./assets/js/config.js?v=757ff357",
+    "./assets/js/home.js": "./assets/js/home.js?v=757ff357",
+    "./assets/js/main.js": "./assets/js/main.js?v=757ff357",
+    "./assets/js/motion.js": "./assets/js/motion.js?v=757ff357",
+    "./assets/js/paths.js": "./assets/js/paths.js?v=757ff357",
+    "./assets/js/pdp.js": "./assets/js/pdp.js?v=757ff357",
+    "./assets/js/rack.js": "./assets/js/rack.js?v=757ff357",
+    "./assets/js/shop.js": "./assets/js/shop.js?v=757ff357",
+    "./assets/js/store.js": "./assets/js/store.js?v=757ff357",
+    "./assets/js/ui.js": "./assets/js/ui.js?v=757ff357",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t='dark';try{var v=localStorage.getItem('cvs.theme');if(v==='light'||v==='dark')t=v;}catch(e){}d.setAttribute('data-theme',t);var m=null;try{m=localStorage.getItem('cvs.motion');}catch(e){}if(/[?&]motion=(1|force)/.test(location.search))m='full';else if(/[?&]motion=0/.test(location.search))m='reduced';if(m==='reduced')d.classList.add('rm');})();</script>
-<link rel="stylesheet" href="./assets/css/base.css?v=c268b886">
-<link rel="stylesheet" href="./assets/css/components.css?v=c268b886">
-<link rel="stylesheet" href="./assets/css/pages.css?v=c268b886">
+<link rel="stylesheet" href="./assets/css/base.css?v=757ff357">
+<link rel="stylesheet" href="./assets/css/components.css?v=757ff357">
+<link rel="stylesheet" href="./assets/css/pages.css?v=757ff357">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Crazy Vinyl Shop", "url": "https://crazyvinylshop.com", "telephone": "+381 65 9966 623", "email": "crazyvinylshopkg@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Crvenog Barjaka 21", "addressLocality": "Kragujevac", "addressCountry": "RS"}, "sameAs": ["https://www.facebook.com/crazyvinylshop/", "https://www.instagram.com/crazyvinylshop/?hl=en"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Monday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Tuesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Wednesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Thursday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Friday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Saturday", "opens": "10:00", "closes": "21:00"}], "image": "https://crazyvinylshop.com/images/gen/share-c32bd2.png", "logo": "https://crazyvinylshop.com/images/gen/share-c32bd2.png", "priceRange": "2.000–7.500 RSD"}</script>
 </head>
 <body data-page="home" class="">
@@ -226,7 +226,10 @@
   </div>
 </section>
 
-<!-- The newest stock: the first thing under the hero. -->
+<!-- One screen under the hero: the newest stock, the shop's picks and the
+     band of genres. motion.js pins it on a wide screen, and the picks slide
+     sideways while it is pinned. -->
+<div class="side-scroll home-frame" data-side-scroll>
 <section class="section home-shelf hero-shelf" id="ponuda" aria-labelledby="newInTitle">
   <div class="wrap">
     <div class="sec-head">
@@ -252,16 +255,6 @@
   </div>
 </section>
 
-<div id="genreMarquee"><div class="marquee " style="--speed:42s" aria-hidden="true">
-      <div class="marquee__track">
-        <div class="marquee__group"><span class="marquee__item">ROCK</span><span class="marquee__dot"></span><span class="marquee__item">JAZZ</span><span class="marquee__dot"></span><span class="marquee__item">METAL</span><span class="marquee__dot"></span><span class="marquee__item">PUNK</span><span class="marquee__dot"></span><span class="marquee__item">ELECTRONIC</span><span class="marquee__dot"></span><span class="marquee__item">HIP HOP</span><span class="marquee__dot"></span><span class="marquee__item">POP</span><span class="marquee__dot"></span><span class="marquee__item">BLUES</span><span class="marquee__dot"></span><span class="marquee__item">EX-YU</span><span class="marquee__dot"></span></div>
-        <div class="marquee__group"><span class="marquee__item">ROCK</span><span class="marquee__dot"></span><span class="marquee__item">JAZZ</span><span class="marquee__dot"></span><span class="marquee__item">METAL</span><span class="marquee__dot"></span><span class="marquee__item">PUNK</span><span class="marquee__dot"></span><span class="marquee__item">ELECTRONIC</span><span class="marquee__dot"></span><span class="marquee__item">HIP HOP</span><span class="marquee__dot"></span><span class="marquee__item">POP</span><span class="marquee__dot"></span><span class="marquee__item">BLUES</span><span class="marquee__dot"></span><span class="marquee__item">EX-YU</span><span class="marquee__dot"></span></div>
-      </div>
-    </div></div>
-
-<!-- One frame for Sa gramofona and the numbers band: motion.js pins this
-     whole block, so the numbers stay on screen while the records slide. -->
-<div class="side-scroll" data-side-scroll>
 <section class="section section--ring" id="gramofon">
   <div class="wrap">
     <p class="eyebrow" data-cms="home.selectedEyebrow">Izbor radnje / Selected</p>
@@ -270,15 +263,12 @@
   </div>
 </section>
 
-<!-- Counted off the catalogue at build time: the only honest thing to put in
-     a band this size, and it gives the long white stretch between the
-     editorial spreads and the sale band something with weight in it. -->
-<section class="section numbers" id="brojke">
-  <div class="wrap">
-    <p class="eyebrow">Radnja u brojkama / In numbers</p>
-    <div class="numbers__grid"><div class="numbers__cell"><span class="numbers__n">220</span><span class="numbers__k">naslova u katalogu</span></div><div class="numbers__cell"><span class="numbers__n">212</span><span class="numbers__k">na stanju danas</span></div><div class="numbers__cell"><span class="numbers__n">157</span><span class="numbers__k">žanrova</span></div><div class="numbers__cell"><span class="numbers__n">29</span><span class="numbers__k">zemalja izdanja</span></div><div class="numbers__cell"><span class="numbers__n numbers__n--wide">2001–2026</span><span class="numbers__k">godine izdanja</span></div></div>
-  </div>
-</section>
+<div id="genreMarquee"><div class="marquee " style="--speed:42s" aria-hidden="true">
+      <div class="marquee__track">
+        <div class="marquee__group"><span class="marquee__item">ROCK</span><span class="marquee__dot"></span><span class="marquee__item">JAZZ</span><span class="marquee__dot"></span><span class="marquee__item">METAL</span><span class="marquee__dot"></span><span class="marquee__item">PUNK</span><span class="marquee__dot"></span><span class="marquee__item">ELECTRONIC</span><span class="marquee__dot"></span><span class="marquee__item">HIP HOP</span><span class="marquee__dot"></span><span class="marquee__item">POP</span><span class="marquee__dot"></span><span class="marquee__item">BLUES</span><span class="marquee__dot"></span><span class="marquee__item">EX-YU</span><span class="marquee__dot"></span></div>
+        <div class="marquee__group"><span class="marquee__item">ROCK</span><span class="marquee__dot"></span><span class="marquee__item">JAZZ</span><span class="marquee__dot"></span><span class="marquee__item">METAL</span><span class="marquee__dot"></span><span class="marquee__item">PUNK</span><span class="marquee__dot"></span><span class="marquee__item">ELECTRONIC</span><span class="marquee__dot"></span><span class="marquee__item">HIP HOP</span><span class="marquee__dot"></span><span class="marquee__item">POP</span><span class="marquee__dot"></span><span class="marquee__item">BLUES</span><span class="marquee__dot"></span><span class="marquee__item">EX-YU</span><span class="marquee__dot"></span></div>
+      </div>
+    </div></div>
 </div>
 
 <!-- The sale band used to stand here. With nothing on sale it was a whole
@@ -397,6 +387,6 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script type="module" src="./assets/js/main.js?v=c268b886"></script>
+<script type="module" src="./assets/js/main.js?v=757ff357"></script>
 </body>
 </html>

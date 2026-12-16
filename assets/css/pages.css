@@ -161,7 +161,8 @@
   rotate: -8deg;
   /* half the colour left in: enough that the wall reads as a shop, not so
      much that it fights the line in front */
-  filter: grayscale(1) contrast(1.1);
+  /* colour, but faded */
+  filter: grayscale(.55) saturate(.8) contrast(1.05);
   opacity: .32;
   pointer-events: none;
 }
@@ -444,11 +445,10 @@
    dropped the filter from the record in the middle, which is the one that
    has to be grey the most. */
 .crate__sleeve > * {
-  /* in colour, a shade dimmer than the one in the middle */
-  filter: brightness(.82);
+  filter: grayscale(1) contrast(1.06) brightness(.72);
   transition: filter .35s var(--ease);
 }
-/* the one in the middle at full light */
+/* the one in the middle is in colour; the rest stay grey until pointed at */
 .crate__item.is-current .crate__sleeve > * { filter: none; }
 
 .crate__item:hover .crate__sleeve > *,
@@ -3248,3 +3248,41 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 @media (max-width: 860px) {
   .hero-stage .hero-inner--crate .hero-lede { font-size: calc((100vw - 2 * var(--gut)) / var(--lede-fit, 20)); }
 }
+
+/* --- one screen under the hero: Sveže na polici, Sa gramofona, genres ---
+   On a wide screen the frame is pinned at one screen tall; the shelf and the
+   band of genres keep their own height and Sa gramofona takes the rest, its
+   sleeve sized to fit. Below 861px it is an ordinary stack. */
+.home-frame #genreMarquee { flex: none; }
+.side-scroll.is-rail.home-frame #ponuda {
+  flex: none;
+  padding-top: calc(var(--header-h) * .8);
+  padding-bottom: 0;
+}
+.side-scroll.is-rail.home-frame #ponuda .rail { margin-top: .6rem; }
+.side-scroll.is-rail.home-frame #ponuda .rail__track > * { flex-basis: clamp(140px, 19svh, 215px); }
+/* in the shared frame a card is sleeve, name and price; the format line and
+   the cart button are on the record's own page */
+.home-frame #ponuda .card__tax,
+.home-frame #ponuda .card__add { display: none; }
+.home-frame #ponuda .card__meta { margin-top: .5rem; }
+.home-frame #ponuda .card__foot { margin-top: .25rem; padding-top: 0; }
+.side-scroll.is-rail.home-frame #gramofon {
+  padding-block: clamp(.6rem, .3rem + .8vw, 1.2rem);
+  align-content: center;
+}
+/* both titles the same size: they are two halves of one screen */
+.home-frame #gramofon h2 {
+  font-size: clamp(1.6rem, 1rem + 2.2vw, 3rem) !important;
+  line-height: .95;
+  padding-block: .35rem .9rem !important;
+}
+.side-scroll.is-rail.home-frame {
+  --cover: clamp(170px, calc(100svh - var(--frame-rest, 625px)), 440px);
+}
+.side-scroll.is-rail.home-frame #ponuda { padding-top: calc(62px + .9rem); }
+.side-scroll.is-rail.home-frame .selected__n { font-size: clamp(2rem, 1rem + 3svh, 4rem); }
+.side-scroll.is-rail.home-frame .selected__item { align-items: center; }
+.side-scroll.is-rail.home-frame .selected__item { width: min(80vw, calc(var(--cover) + 600px)); }
+/* the old in-hero shelf rule gave it order 2; in the frame it comes first */
+.home-frame #ponuda { order: 0; }

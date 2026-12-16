@@ -471,7 +471,10 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   </div>
 </section>
 
-<!-- The newest stock: the first thing under the hero. -->
+<!-- One screen under the hero: the newest stock, the shop's picks and the
+     band of genres. motion.js pins it on a wide screen, and the picks slide
+     sideways while it is pinned. -->
+<div class="side-scroll home-frame" data-side-scroll>
 <section class="section home-shelf hero-shelf" id="ponuda" aria-labelledby="newInTitle">
   <div class="wrap">
     <div class="sec-head">
@@ -497,11 +500,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   </div>
 </section>
 
-<div id="genreMarquee">{marquee(['ROCK', 'JAZZ', 'METAL', 'PUNK', 'ELECTRONIC', 'HIP HOP', 'POP', 'BLUES', 'EX-YU'])}</div>
-
-<!-- One frame for Sa gramofona and the numbers band: motion.js pins this
-     whole block, so the numbers stay on screen while the records slide. -->
-<div class="side-scroll" data-side-scroll>
 <section class="section section--ring" id="gramofon">
   <div class="wrap">
     {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
@@ -510,15 +508,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   </div>
 </section>
 
-<!-- Counted off the catalogue at build time: the only honest thing to put in
-     a band this size, and it gives the long white stretch between the
-     editorial spreads and the sale band something with weight in it. -->
-<section class="section numbers" id="brojke">
-  <div class="wrap">
-    <p class="eyebrow">Radnja u brojkama / In numbers</p>
-    <div class="numbers__grid">{number_cells}</div>
-  </div>
-</section>
+<div id="genreMarquee">{marquee(['ROCK', 'JAZZ', 'METAL', 'PUNK', 'ELECTRONIC', 'HIP HOP', 'POP', 'BLUES', 'EX-YU'])}</div>
 </div>
 
 <!-- The sale band used to stand here. With nothing on sale it was a whole
@@ -1604,7 +1594,7 @@ def main():
          description=f"{cat['seoDescriptionPrefix']} {len(products)} {cat['seoDescriptionSuffix']}",
          path='/proizvodi/', page_kind='shop',
          body=shop_body(title=e(cat['title']),
-                        lede=f"{e(cat['ledePrefix'])} {len(products)} {e(cat['ledeSuffix'])}",
+                        lede='',
                         title_key='catalog.title',
                         categories=categories, current='all',
                         folio_items=(tally(len(products), 'naslova'),
