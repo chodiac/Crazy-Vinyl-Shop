@@ -26,28 +26,28 @@
 <script type="importmap">
 {
   "imports": {
-    "./assets/js/cart.js": "./assets/js/cart.js?v=fa031b01",
-    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=fa031b01",
-    "./assets/js/checkout.js": "./assets/js/checkout.js?v=fa031b01",
-    "./assets/js/config.js": "./assets/js/config.js?v=fa031b01",
-    "./assets/js/home.js": "./assets/js/home.js?v=fa031b01",
-    "./assets/js/main.js": "./assets/js/main.js?v=fa031b01",
-    "./assets/js/motion.js": "./assets/js/motion.js?v=fa031b01",
-    "./assets/js/paths.js": "./assets/js/paths.js?v=fa031b01",
-    "./assets/js/pdp.js": "./assets/js/pdp.js?v=fa031b01",
-    "./assets/js/rack.js": "./assets/js/rack.js?v=fa031b01",
-    "./assets/js/shop.js": "./assets/js/shop.js?v=fa031b01",
-    "./assets/js/store.js": "./assets/js/store.js?v=fa031b01",
-    "./assets/js/ui.js": "./assets/js/ui.js?v=fa031b01",
+    "./assets/js/cart.js": "./assets/js/cart.js?v=f2740fba",
+    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=f2740fba",
+    "./assets/js/checkout.js": "./assets/js/checkout.js?v=f2740fba",
+    "./assets/js/config.js": "./assets/js/config.js?v=f2740fba",
+    "./assets/js/home.js": "./assets/js/home.js?v=f2740fba",
+    "./assets/js/main.js": "./assets/js/main.js?v=f2740fba",
+    "./assets/js/motion.js": "./assets/js/motion.js?v=f2740fba",
+    "./assets/js/paths.js": "./assets/js/paths.js?v=f2740fba",
+    "./assets/js/pdp.js": "./assets/js/pdp.js?v=f2740fba",
+    "./assets/js/rack.js": "./assets/js/rack.js?v=f2740fba",
+    "./assets/js/shop.js": "./assets/js/shop.js?v=f2740fba",
+    "./assets/js/store.js": "./assets/js/store.js?v=f2740fba",
+    "./assets/js/ui.js": "./assets/js/ui.js?v=f2740fba",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t='light';try{var v=localStorage.getItem('cvs.theme');if(v==='light'||v==='dark')t=v;}catch(e){}d.setAttribute('data-theme',t);var m=null;try{m=localStorage.getItem('cvs.motion');}catch(e){}if(/[?&]motion=(1|force)/.test(location.search))m='full';else if(/[?&]motion=0/.test(location.search))m='reduced';if(m==='reduced')d.classList.add('rm');})();</script>
-<link rel="stylesheet" href="./assets/css/base.css?v=fa031b01">
-<link rel="stylesheet" href="./assets/css/components.css?v=fa031b01">
-<link rel="stylesheet" href="./assets/css/pages.css?v=fa031b01">
+<link rel="stylesheet" href="./assets/css/base.css?v=f2740fba">
+<link rel="stylesheet" href="./assets/css/components.css?v=f2740fba">
+<link rel="stylesheet" href="./assets/css/pages.css?v=f2740fba">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Crazy Vinyl Shop", "url": "https://crazyvinylshop.com", "telephone": "+381 65 9966 623", "email": "crazyvinylshopkg@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Crvenog Barjaka 21", "addressLocality": "Kragujevac", "addressCountry": "RS"}, "sameAs": ["https://www.facebook.com/crazyvinylshop/", "https://www.instagram.com/crazyvinylshop/?hl=en"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Monday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Tuesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Wednesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Thursday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Friday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Saturday", "opens": "10:00", "closes": "21:00"}], "image": "https://crazyvinylshop.com/images/gen/share-c32bd2.png", "logo": "https://crazyvinylshop.com/images/gen/share-c32bd2.png", "priceRange": "2.000–7.500 RSD"}</script>
 </head>
 <body data-page="home" class="">
@@ -171,20 +171,22 @@
 
       <!-- The crate: one line of sleeves across the whole width, in black
            and white until the pointer finds one. The record in the middle is
-           the one on the deck; it stands taller, with the disc out of its
-           sleeve behind it. home.js lays the line out and slides it. -->
+           the one on the deck, and stands taller. home.js lays the line out
+           and slides it. -->
       <div class="crate" id="crate">
-        <div class="crate__stage">
-          <div class="crate__deck" aria-hidden="true"><div class="vinyl crate__disc" aria-hidden="true">
+        <div class="crate__stage"></div>
+      </div>
+
+      <p class="hero-lede"><span data-cms="site.brand.tagline">Prodavnica gramofonskih ploča, diskova i muzičke robe</span>. <span data-cms="home.heroLedeSuffix">Radnja u Kragujevcu i onlajn katalog.</span></p>
+
+      <div class="now now--crate" id="nowPlaying">
+        <!-- the record on the deck, turning behind its own name -->
+        <div class="now__disc" aria-hidden="true"><div class="vinyl " aria-hidden="true">
         <div class="vinyl__spin" data-spin data-speed="1">
           <div class="vinyl__label"><img class="vinyl__logo" src="./images/gen/logo-640-eb05ce.webp" alt=""></div>
         </div>
         <span class="vinyl__hole"></span>
       </div></div>
-        </div>
-      </div>
-
-      <div class="now now--crate" id="nowPlaying">
         <p class="now__label">Sada na gramofonu</p>
         <p class="now__line">
           <span class="now__artist">Black Sabbath</span>
@@ -204,12 +206,9 @@
         </div>
       </div>
 
-      <div class="crate-foot">
-        <p class="hero-lede"><span data-cms="site.brand.tagline">Prodavnica gramofonskih ploča, diskova i muzičke robe</span>. <span data-cms="home.heroLedeSuffix">Radnja u Kragujevcu i onlajn katalog.</span></p>
       <div class="hero-actions">
         <a class="btn" href="./proizvodi/" data-cms="home.heroPrimaryLabel">Sve ploče</a>
         <a class="btn btn--ghost" href="./rasprodaja/" data-cms="home.heroSecondaryLabel">Rasprodaja</a>
-      </div>
       </div>
     </div>
   </div>
@@ -381,6 +380,6 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script type="module" src="./assets/js/main.js?v=fa031b01"></script>
+<script type="module" src="./assets/js/main.js?v=f2740fba"></script>
 </body>
 </html>

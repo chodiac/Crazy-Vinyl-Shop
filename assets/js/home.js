@@ -193,9 +193,9 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
 
   const metrics = () => {
     const c = stage.clientHeight || 300;
-    const s = c * 0.58;
-    const gap = c * 0.07;
-    const peek = c * 0.4;   // the disc out of the middle sleeve
+    const s = c * 0.68;
+    const gap = c * 0.06;
+    const peek = 0;
     const half = root.clientWidth / 2;
     const span = Math.ceil(Math.max(0, half - c / 2) / (s + gap)) + 2;
     return { c, s, gap, peek, span };

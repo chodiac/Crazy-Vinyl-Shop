@@ -431,15 +431,17 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
       <!-- The crate: one line of sleeves across the whole width, in black
            and white until the pointer finds one. The record in the middle is
-           the one on the deck; it stands taller, with the disc out of its
-           sleeve behind it. home.js lays the line out and slides it. -->
+           the one on the deck, and stands taller. home.js lays the line out
+           and slides it. -->
       <div class="crate" id="crate">
-        <div class="crate__stage">
-          <div class="crate__deck" aria-hidden="true">{vinyl(label='CVS', speed=1, klass='crate__disc')}</div>
-        </div>
+        <div class="crate__stage"></div>
       </div>
 
+      <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
+
       <div class="now now--crate" id="nowPlaying">
+        <!-- the record on the deck, turning behind its own name -->
+        <div class="now__disc" aria-hidden="true">{vinyl(label='CVS', speed=1)}</div>
         <p class="now__label">Sada na gramofonu</p>
         <p class="now__line">
           <span class="now__artist">{e(products[0].get('artist') or 'Crazy Vinyl Shop')}</span>
@@ -459,12 +461,9 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         </div>
       </div>
 
-      <div class="crate-foot">
-        <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
       <div class="hero-actions">
         <a class="btn" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
         <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
-      </div>
       </div>
     </div>
   </div>

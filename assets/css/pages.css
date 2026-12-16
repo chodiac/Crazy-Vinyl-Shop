@@ -287,20 +287,20 @@
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  row-gap: clamp(.75rem, .4rem + 1vw, 1.25rem);
+  row-gap: clamp(.6rem, .3rem + .8vw, 1rem);
 }
 .hero-inner--crate::after { display: none; }
 
 .crate {
   /* the record on the deck; the rest of the line is .58 of it */
-  --c: min(38svh, 28vw, 380px);
+  --c: min(40svh, 32vw, 460px);
   position: relative;
   flex: 1 1 auto;
   display: flex;
   align-items: center;
   /* full bleed: the line runs off both edges of the window */
   margin-inline: calc(50% - 50vw);
-  min-height: calc(var(--c) + 2.5rem);
+  min-height: calc(var(--c) + 1.25rem);
   pointer-events: auto;
 }
 
@@ -320,22 +320,6 @@
   border-top: 1px solid var(--deck-rule);
   pointer-events: none;
 }
-
-/* The disc, out of the sleeve in the middle and spinning. It stays where it
-   is while the line slides past; on a change it goes back into the sleeve
-   and comes out again with the next record. */
-.crate__deck {
-  position: absolute;
-  bottom: calc(var(--c) * .03);
-  left: calc(50% - var(--c) * .47 + var(--c) * .4);
-  width: calc(var(--c) * .94);
-  height: calc(var(--c) * .94);
-  z-index: 99;
-  transition: transform .5s var(--ease);
-  pointer-events: none;
-}
-.crate__deck .vinyl { width: 100%; height: 100%; }
-.crate.is-turning .crate__deck { transform: translateX(calc(var(--c) * -.4)); }
 
 .crate__item {
   position: absolute;
@@ -405,13 +389,33 @@
 
 /* What is on the deck, under the record itself. */
 .now--crate {
+  position: relative;
+  isolation: isolate;
   align-self: center;
   justify-self: auto;
   width: min(48rem, 100%);
   max-width: none;
-  padding: 0;
+  padding: clamp(1rem, .7rem + 1vw, 1.75rem) 0 0;
   text-align: center;
 }
+
+/* The record on the deck, behind its name: the top of it rising over the
+   line like a disc on a platter seen from the counter, dimmed so the type
+   reads over it. */
+.now__disc {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: clamp(18rem, 12rem + 18vw, 30rem);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  opacity: .85;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 18%, transparent 44%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 18%, transparent 44%);
+}
+.now__disc .vinyl { width: 100%; height: 100%; }
 .now--crate .now__line { justify-items: center; }
 .now--crate .now__artist {
   font-size: var(--step-3);
@@ -422,30 +426,25 @@
 .now--crate .now__title { max-width: 100%; }
 .now--crate .now__transport { justify-content: center; }
 
-/* the shop in one line, and the two ways into it */
-.crate-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .9rem 2rem;
-  padding-top: clamp(.75rem, .5rem + .8vw, 1.25rem);
-  border-top: 1px solid var(--deck-rule);
-  pointer-events: auto;
+/* Everything under the line is on its centre, like the record in it. */
+.hero-inner--crate .hero-rail { justify-content: center; text-align: center; }
+.hero-inner--crate .hero-lede {
+  align-self: center;
+  max-width: 46ch;
+  padding-top: 0;
+  text-align: center;
 }
-.crate-foot .hero-lede { padding-top: 0; max-width: 52ch; }
+.hero-inner--crate .hero-actions { justify-content: center; }
+.hero-inner--crate .hero-actions .btn { flex: 0 0 11rem; }
 
 @media (max-width: 860px) {
-  .crate { --c: min(54vw, 34svh); }
-  .crate-foot { flex-direction: column; align-items: flex-start; }
+  .crate { --c: min(62vw, 36svh); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crate__item, .crate__deck, .crate__sleeve, .crate__sleeve > * { transition: none; }
+  .crate__item, .crate__sleeve, .crate__sleeve > * { transition: none; }
 }
 
-.crate-foot .hero-actions { flex: 0 0 auto; }
-.crate-foot .hero-actions .btn { flex: 0 0 11rem; }
 
 /* The shelf of new stock, under the hero now rather than inside it: the
    first thing the page scrolls to. */
