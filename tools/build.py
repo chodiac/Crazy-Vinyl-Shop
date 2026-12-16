@@ -512,7 +512,10 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
 <div id="genreMarquee">{marquee(['ROCK', 'JAZZ', 'METAL', 'PUNK', 'ELECTRONIC', 'HIP HOP', 'POP', 'BLUES', 'EX-YU'])}</div>
 
-<section class="section section--ring side-scroll" id="gramofon" data-side-scroll>
+<!-- One frame for Sa gramofona and the numbers band: motion.js pins this
+     whole block, so the numbers stay on screen while the records slide. -->
+<div class="side-scroll" data-side-scroll>
+<section class="section section--ring" id="gramofon">
   <div class="wrap">
     {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
     <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
@@ -529,6 +532,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
     <div class="numbers__grid">{number_cells}</div>
   </div>
 </section>
+</div>
 
 <!-- The sale band used to stand here. With nothing on sale it was a whole
      screen of cream paper saying SNIŽENO 0 and "trenutno nema aktivne

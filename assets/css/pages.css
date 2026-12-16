@@ -920,16 +920,34 @@
    most of a screen wide, so one is read at a time and the next waits at the
    right edge; the track is as wide as its spreads and runs off past the
    column, where the section's own overflow clips it. */
+/* The pinned frame is exactly one screen: Sa gramofona takes whatever the
+   numbers band leaves, and the band sits at the foot of the frame, so both
+   are in view for the whole of the sideways scroll. */
 .side-scroll.is-rail {
-  min-height: 100svh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.side-scroll.is-rail #gramofon {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   /* minmax(0, 1fr), not the implicit auto track: an auto track grows to its
      item's max-content, and the item is a column holding a track three
-     spreads wide — so the column swelled to its max-width (1680px on a
-     1440px screen), the travel was measured against that, and the last
-     spread stopped 280px short of the edge with its buttons cut off. */
+     spreads wide, so the column swelled past the screen and the travel was
+     measured against the wrong width. */
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
+  padding-block: clamp(1rem, .5rem + 1.5vw, 2rem) clamp(.5rem, .3rem + .6vw, 1rem);
+}
+
+.side-scroll.is-rail #gramofon h2 { padding-block: .25rem 1rem !important; }
+
+.side-scroll.is-rail .numbers {
+  flex: none;
+  padding-block: clamp(.9rem, .5rem + 1vw, 1.5rem);
 }
 
 .side-scroll.is-rail .selected {
@@ -939,16 +957,25 @@
   will-change: transform;
 }
 
+/* The sleeve is sized off the height the frame has left for it, not off the
+   width: the numbers band and the heading take a fixed share of the screen,
+   and a sleeve sized by width alone would push the band out of frame on any
+   screen shorter than it is wide. --cover is that leftover height, capped. */
+.side-scroll.is-rail {
+  --cover: clamp(260px, calc(100svh - 400px), 600px);
+}
+
 .side-scroll.is-rail .selected__item {
   flex: none;
-  width: min(84vw, 1100px);
+  width: min(88vw, calc(var(--cover) + 640px));
 }
 
 /* Read left to right now, so every spread keeps its sleeve on the same side
    — the alternation was for a column, where it made a zigzag down the page.
    Sideways it would only make the sleeves jump from side to side. */
+.side-scroll.is-rail .selected__item,
 .side-scroll.is-rail .selected__item:nth-child(even) {
-  grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr);
+  grid-template-columns: var(--cover) minmax(0, 1fr);
 }
 .side-scroll.is-rail .selected__item:nth-child(even) .selected__art { order: 0; }
 
