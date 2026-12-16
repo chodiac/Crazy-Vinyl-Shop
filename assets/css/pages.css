@@ -295,12 +295,16 @@
   /* the record on the deck; the rest of the line is .58 of it */
   --c: min(40svh, 32vw, 460px);
   position: relative;
-  flex: 1 1 auto;
+  /* Its own height and no more. It used to take all the spare height and
+     stand in the middle of it, which on a tall window left the line of
+     sleeves a long way above the words under it. The spare height now goes
+     above and below the whole group instead (the auto margins below). */
+  flex: none;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   /* full bleed: the line runs off both edges of the window */
   margin-inline: calc(50% - 50vw);
-  min-height: calc(var(--c) + 1.25rem);
+  min-height: var(--c);
   /* room for the ends of the arc, which stand lower than the middle */
   margin-bottom: calc(var(--c) * .01);
   pointer-events: auto;
@@ -422,19 +426,20 @@
 .hero-inner--crate .hero-rail { justify-content: center; text-align: center; }
 .hero-inner--crate .hero-lede {
   align-self: center;
-  max-width: min(30rem, 100%);
-  margin-top: -2.1rem;
+  max-width: min(40rem, 100%);
+  margin-top: -.35rem;
   padding-top: 0;
   /* set like the label and the buttons under it, not like body copy */
   font-family: var(--ff-mono);
-  font-size: var(--step--1);
-  letter-spacing: .14em;
+  font-size: var(--step-0);
+  letter-spacing: .12em;
   text-transform: uppercase;
   line-height: 1.7;
   color: var(--deck-dim);
   text-align: center;
 }
-.hero-inner--crate .hero-actions { justify-content: center; }
+.hero-inner--crate .hero-actions { justify-content: center; margin-bottom: auto; }
+.hero-inner--crate .hero-rail { margin-bottom: auto; }
 .hero-inner--crate .hero-actions .btn { flex: 0 0 11rem; }
 
 @media (max-width: 860px) {

@@ -233,7 +233,7 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
       const o = v - V;
       // An arc: each sleeve further out stands a little lower and leans
       // away from the middle, like the top of the record behind the name.
-      const drop = m.c * 0.028 * o * o;
+      const drop = m.c * (0.03 * o * o - 0.022 * Math.abs(o));
       const lean = o * 2.6;
       const t = `translateX(${xFor(o, m).toFixed(1)}px) translateY(${drop.toFixed(1)}px) `
         + `rotate(${lean}deg) scale(${o ? (m.s / m.c).toFixed(4) : 1})`;
