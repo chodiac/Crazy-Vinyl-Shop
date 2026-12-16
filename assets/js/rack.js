@@ -39,19 +39,9 @@
 
 import { url, productUrl } from './paths.js';
 
-/* How many sleeves stand in the row.
-
-   Five on a wide screen: at nearly their own width apart that is about as
-   many whole covers as 80rem holds before each one is too small to read.
-   The same five on a phone would be stamps of seventy pixels, so a narrow
-   screen gets three instead and they come out half as big again.
-
-   Read once, at load. The row is built from this count, so a window dragged
-   across the breakpoint keeps the row it started with until the next load —
-   which is a thing that happens to a designer with a mouse, and essentially
-   never to someone holding a phone. */
-const SLOTS = (typeof matchMedia === 'function'
-  && matchMedia('(max-width: 860px)').matches) ? 3 : 5;
+/* How many sleeves stand in the rack. Six is what fits before the ones at the
+   back are two slivers of cardboard nobody can identify. */
+const SLOTS = 7;
 
 /* The middle place. Odd on purpose: a fan has a centre, and the record on the
    deck is the one standing in it. */
@@ -74,20 +64,14 @@ const MID = (SLOTS - 1) / 2;
    unit across whatever the modeller used, so these mean the same thing however
    the pack is re-exported. */
 
-/* How far along the line each record stands from the one before it.
-
-   Just under a full width, so each record covers only the edge of the one
-   behind it and every cover can be read. Earlier versions packed seven and
-   then nine records into the same width, which made each one bigger but left
-   three quarters of every cover behind its neighbour — a row of slivers, and
-   a shop window where you cannot see what is in it.
-
-   Five records at nearly their own width is the other side of that trade: the
-   covers are whole, and there are fewer of them. */
-const ROW_STEP = 0.88;
+/* How far along the line each record stands from the one before it. Well
+   under a full width, so they overlap: seven records spread to their own full
+   width would each be a seventh of the hero, and the point of this row is that
+   you can see what the covers are. */
+const ROW_STEP = 0.235;
 
 /* How much further from upright each step from the middle leans. */
-const ROW_TILT = 0.055;
+const ROW_TILT = 0.045;
 
 /* How much further back each step from the middle stands, so the record in
    the middle is nearest and the row has a front. */
@@ -372,6 +356,59 @@ function normalise(THREE, mesh) {
   mesh.scale.set(1, 1, 1);
 }
 
+/**
+ * Make the cover face own the whole texture.
+ *
+ * sleeve.glb lays its two faces out side by side on one UV sheet: the cover
+ * takes u 0.51..1.00 and the back of the sleeve takes u 0.00..0.51. A cover
+ * image stretched over the whole sheet therefore lands half on the front and
+ * half on a face nobody ever sees — which is why the sleeves showed the left
+ * half of every cover, pulled to twice its width, and why the right half was
+ * nowhere. The giveaway is subtle: a square cover stretched 2:1 still reads
+ * as a cover, just a wrong one, and on a record standing at an angle behind
+ * another record it is easy to look at and not see.
+ *
+ * So rescale the model's own UVs, once, on the prototype: the cover island
+ * becomes 0..1 and everything else moves with it. The back of the sleeve
+ * ends up off the sheet, which costs nothing — the row only ever shows
+ * fronts, and the material clamps to its edge pixels anyway.
+ *
+ * Call it after normalise(), which is what turns the cover face towards +Z.
+ *
+ * @returns {boolean} false if the model has no usable UVs, in which case the
+ *   geometry is left exactly as it was.
+ */
+function fitCoverUv(g) {
+  const uv = g.getAttribute('uv');
+  const normal = g.getAttribute('normal');
+  if (!uv || !normal || uv.count !== normal.count) return false;
+
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  let found = false;
+  for (let i = 0; i < uv.count; i++) {
+    // Square on to the camera: the cover, not the back and not the bevels.
+    if (normal.getZ(i) < 0.9) continue;
+    const u = uv.getX(i);
+    const v = uv.getY(i);
+    if (u < u0) u0 = u;
+    if (u > u1) u1 = u;
+    if (v < v0) v0 = v;
+    if (v > v1) v1 = v;
+    found = true;
+  }
+  const w = u1 - u0;
+  const h = v1 - v0;
+  if (!found || w < 1e-6 || h < 1e-6) return false;
+  // Already the whole sheet: a model packed the obvious way needs nothing.
+  if (w > 0.999 && h > 0.999) return true;
+
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, (uv.getX(i) - u0) / w, (uv.getY(i) - v0) / h);
+  }
+  uv.needsUpdate = true;
+  return true;
+}
+
 async function build3D(root, host, pool, state, onPick) {
   // Resolved through the import map every page carries in its head; the addon
   // loader imports "three" by name and cannot find it otherwise.
@@ -415,6 +452,7 @@ async function build3D(root, host, pool, state, onPick) {
   if (!proto) throw new Error('sleeve.glb has no mesh');
 
   normalise(THREE, proto);
+  fitCoverUv(proto.geometry);
   const faceRect = faceUvRect(THREE, proto.geometry);
 
   /* ---- the six sleeves ------------------------------------------------- */
@@ -546,12 +584,7 @@ async function build3D(root, host, pool, state, onPick) {
 
       // The record leaving one end fades rather than popping out of
       // existence, and the one arriving at the other fades in the same way.
-      // Full strength almost all the way out, then a quick fade in the last
-      // fifth of a place. The fade is only there to hide the hard edge of the
-      // canvas; while the row was seven deep and overlapping it could be slow
-      // and no one noticed, but with five whole covers and nothing behind
-      // them a long fade reads as a record going missing mid-slide.
-      const edge = Math.max(0, Math.min(1, (MID + 0.5 - Math.abs(t)) / 0.2));
+      const edge = Math.max(0, Math.min(1, (MID + 0.5 - Math.abs(t)) / 0.55));
       const face = faceOf(mesh);
       face.opacity = edge;
       face.transparent = edge < 1;
@@ -656,7 +689,7 @@ async function build3D(root, host, pool, state, onPick) {
 
   /* Framed by measurement, not by arithmetic.
 
-     The row is five sleeves turned to five different angles at five
+     The row is seven sleeves turned to seven different angles at seven
      different distances, so how wide it lands on screen is not something you
      get from the step sizes — the near ones are magnified and the far ones
      are not, and the turn makes each one a shape no formula here owns. An
