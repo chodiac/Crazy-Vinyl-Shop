@@ -136,15 +136,15 @@
    and the catalogue now starts one screen in rather than three. */
 
 
-/* ambient lamp glow behind the record */
+/* No lamp any more: the warm pools lit the wordmark and the big record,
+   and both are gone. What is left is a dark room whose corners fall away,
+   so the line of sleeves in the middle is the brightest thing on it. */
 .hero-stage::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
-  background:
-    radial-gradient(58% 62% at 74% 46%, var(--glow-1) 0%, transparent 70%),
-    radial-gradient(40% 50% at 18% 18%, var(--glow-2) 0%, transparent 70%);
+  background: radial-gradient(130% 95% at 50% 42%, transparent 40%, rgba(0, 0, 0, .55) 100%);
   pointer-events: none;
 }
 
@@ -2693,8 +2693,10 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(72% 90% at 14% 8%, var(--deck-glow-1) 0%, transparent 58%),
-    radial-gradient(58% 70% at 78% 62%, var(--deck-glow-2) 0%, transparent 66%),
+    /* a faint, neutral band where the sleeves stand: no colour, no source */
+    radial-gradient(60% 34% at 50% 36%, rgba(255, 255, 255, .045) 0%, transparent 100%),
+    /* fine horizontal grain, like the ribbed board of a record bin */
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, .012) 0 1px, transparent 1px 4px),
     linear-gradient(to bottom, var(--deck-top) 0%, var(--deck-mid) 58%, var(--deck-bottom) 100%);
 }
 
