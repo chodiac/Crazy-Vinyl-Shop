@@ -742,8 +742,7 @@ def product_body(p, site, by_slug=None):
 
     return f'''<section class="page-head page-head--slim">
   <div class="wrap">
-    {folio(('kat. ' + e(p.get('catalogNumber') or f"CVS-{p['id']}"),
-            'na stanju' if p['available'] else 'rasprodato'),
+    {folio((),
            [('Početna', '/'), ('Proizvodi', '/proizvodi/'),
             ({'ploce': 'Ploče', 'diskovi': 'Diskovi', 'majice': 'Majice', 'solje': 'Šolje', 'ostalo': 'Ostalo'}.get(p['category'], 'Ostalo'), f"/{p['category']}/"),
             (display_name(p), None)])}
@@ -758,17 +757,12 @@ def product_body(p, site, by_slug=None):
           <div class="pdp__disc">{vinyl(label=(p.get('artist') or p.get('title') or 'CVS')[:3].upper(), speed=1)}</div>
           <div class="pdp__sleeve">{artwork(p, tag='OMOT / ARTWORK')}</div>
         </div>
+        <div class="pdp__kind">{eyebrow(kind_line(p))}</div>
         {gallery_html}
-        <div class="pdp__deck">
-          <button type="button" class="pdp__rpm" data-rpm="1" aria-pressed="true">33⅓ RPM</button>
-          <button type="button" class="pdp__rpm" data-rpm="1.36" aria-pressed="false">45 RPM</button>
-          <span class="t-meta text-dim">Samo vizuelno — ne pušta zvuk</span>
-        </div>
       </div>
 
       <div class="pdp__main">
       <div class="pdp__head">
-        {eyebrow(kind_line(p))}
         {f'<h1 class="pdp__artist">{e(p["artist"])}</h1>' if p.get('artist') else ''}
         <p class="pdp__title">{e(p.get('title') or p['slug'])}</p>
         {'' if p.get('artist') else '<h1 class="sr-only">' + e(display_name(p)) + '</h1>'}
