@@ -25,8 +25,17 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 // the browser.
 const ALLOWED_ORIGINS = [
   'https://chodiac.github.io',
+  // The shop moved to .com; .rs stays on the list because it keeps working
+  // until its DNS is switched, and costs nothing once it only redirects.
+  'https://crazyvinylshop.com',
+  'https://www.crazyvinylshop.com',
   'https://crazyvinylshop.rs',
   'https://www.crazyvinylshop.rs',
+  // The hosting's own preview addresses. The admin is genuinely used from
+  // these while the real domain is being set up, and leaving them out is not
+  // a theoretical gap: publishing from there fails the preflight.
+  'https://crazyvinylshop.rs.markmywords.rs',
+  'https://crazyvinylshop.com.markmywords.rs',
   'http://localhost:5180',
   'http://127.0.0.1:5180',
 ];
