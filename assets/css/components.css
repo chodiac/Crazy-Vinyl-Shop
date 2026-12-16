@@ -1748,6 +1748,8 @@
 
 .footer__list a:hover { color: var(--bone); }
 
+.footer__reg + .footer__bottom { border-top: 0; padding-top: .7rem; }
+
 .footer__bottom {
   display: flex;
   flex-wrap: wrap;
@@ -1776,7 +1778,10 @@
      it belongs on one line; 78ch was about a third of the footer and broke
      it across two for no reason but habit. It still wraps on a phone, where
      a hundred and sixteen characters cannot do anything else. */
-  padding-bottom: 1.1rem;
+  /* above the copyright row now, centred, with the rule that row had */
+  padding-top: 1.1rem;
+  border-top: var(--rule);
+  text-align: center;
   font-size: var(--step--3, .68rem);
   letter-spacing: .08em;
   line-height: 1.6;

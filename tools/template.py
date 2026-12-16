@@ -403,6 +403,7 @@ def footer(site, categories, counts):
          is three things on one line and the long line of mono caps is a
          footnote, which is what it is. Politika privatnosti joins it: a
          privacy policy was never a social network. -->
+    {registration}
     <div class="footer__bottom">
       <p class="footer__legal">{e(site['brand']['copyright'])}</p>
       <p class="footer__legal">
@@ -412,7 +413,6 @@ def footer(site, categories, counts):
       </p>
       <p class="footer__legal">Powered by <a href="{e(site['brand']['poweredBy']['url'])}" target="_blank" rel="noopener">{e(site['brand']['poweredBy']['label'])}</a></p>
     </div>
-    {registration}
   </div>
 </footer>'''
 
