@@ -21,7 +21,7 @@ BOOT_SCRIPT = (
     '<script>(function(){var d=document.documentElement;'
     "d.classList.remove('no-js');"
     # theme first, so the page never paints in the wrong one
-    "var t='light';try{var v=localStorage.getItem('cvs.theme');"
+    "var t='dark';try{var v=localStorage.getItem('cvs.theme');"
     "if(v==='light'||v==='dark')t=v;}catch(e){}"
     "d.setAttribute('data-theme',t);"
     # motion is on by default; only an explicit choice switches it off
@@ -456,7 +456,7 @@ def page(*, title, description, path, body, site, categories, counts, genres,
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
 <link rel="canonical" href="{e(canonical)}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0e0e10">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
 <meta property="og:type" content="{e(og_type)}">

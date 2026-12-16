@@ -444,6 +444,9 @@
 /* only the grooves: on a narrow screen the mask reaches the label, and an
    orange disc behind the name reads as a second button */
 .now__disc .vinyl__label { visibility: hidden; }
+/* on the light ground a black record would sit under dark type: a shadow of
+   one instead */
+:root[data-theme='light'] .now__disc { filter: none; opacity: .18; }
 .now--crate .now__line { justify-items: center; }
 .now--crate .now__artist {
   font-size: var(--step-3);

@@ -415,7 +415,7 @@ function applyTheme(theme) {
   });
 
   const meta = $('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#0e0e10');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#e7dcc4' : '#0e0e10');
 }
 
 /* --------------------------------------------------------------------------
