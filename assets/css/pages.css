@@ -2181,6 +2181,93 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 
 .panel--ink .panel__corner { color: var(--bone-60); border-color: var(--bone-12); }
 
+/* ---- visit: the shop's card beside its map ---------------------------- */
+
+.visit {
+  display: grid;
+  gap: clamp(1rem, .6rem + 1.5vw, 2rem);
+}
+
+@media (min-width: 900px) {
+  .visit { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: stretch; }
+}
+
+.visit__card { gap: clamp(1rem, .7rem + 1vw, 1.5rem); }
+
+.visit__addr {
+  margin: 0;
+  font-variation-settings: 'wdth' 100, 'wght' 800;
+  font-size: var(--step-2);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* phone and e-mail as two tiles side by side */
+.visit__lines {
+  display: grid;
+  /* the phone number is short, the address is long: each gets its width */
+  grid-template-columns: max-content minmax(0, 1fr);
+  border-top: 1px solid var(--paper-ink-16);
+  border-bottom: 1px solid var(--paper-ink-16);
+}
+
+.visit__line {
+  display: grid;
+  gap: .2rem;
+  padding: .85rem 1rem .85rem 0;
+  text-decoration: none;
+  transition: color .25s var(--ease);
+}
+.visit__line + .visit__line { padding-left: 1rem; border-left: 1px solid var(--paper-ink-16); }
+.visit__line:hover .visit__v { color: var(--terra-dark); }
+
+.visit__v {
+  font-variation-settings: 'wdth' 100, 'wght' 700;
+  font-size: var(--step-0);
+  overflow-wrap: anywhere;
+}
+
+.visit__hours { display: grid; gap: .5rem; }
+.visit__hours .hours__row { padding-block: .55rem; }
+.band--store .visit__hours { margin-top: 1.5rem; }
+
+/* The map fills its column to the card's height instead of a 16:10 box,
+   which at full width was taller than the screen. */
+.visit__map { display: flex; flex-direction: column; gap: .9rem; min-height: 20rem; }
+.visit__map .map-embed { flex: 1 1 auto; aspect-ratio: auto; min-height: 18rem; }
+
+@media (max-width: 899px), (min-width: 900px) and (max-width: 1080px) {
+  .visit__lines { grid-template-columns: minmax(0, 1fr); }
+  .visit__line + .visit__line { padding-left: 0; border-left: 0; border-top: 1px solid var(--paper-ink-16); }
+}
+@media (max-width: 899px) {
+  .visit__map .map-embed { aspect-ratio: 4 / 3; flex: none; min-height: 0; }
+}
+
+/* ---- delivery: heading left, terms right ------------------------------- */
+
+.delivery {
+  display: grid;
+  gap: 1rem clamp(1.5rem, 1rem + 3vw, 4rem);
+  margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);
+  padding-top: clamp(1.25rem, .9rem + 1vw, 2rem);
+  border-top: 1px solid var(--paper-ink-16);
+}
+
+@media (min-width: 900px) {
+  .delivery { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }
+}
+
+.delivery__head .eyebrow { margin: 0; }
+.delivery__title { margin: .5rem 0 0; font-size: clamp(1.8rem, 1.2rem + 2vw, 3rem); line-height: .95; }
+.delivery__body { display: grid; gap: .9rem; max-width: 60ch; }
+.delivery__body p { margin: 0; }
+.delivery__note {
+  padding-left: 1rem;
+  border-left: 2px solid var(--terra-dark);
+  color: var(--paper-ink-60, inherit);
+}
+
 /* ==========================================================================
    PRIVACY / long form
    ========================================================================== */

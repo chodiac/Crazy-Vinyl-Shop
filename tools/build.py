@@ -411,11 +411,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         for n, k in numbers
     )
 
-    hours_rows = ''.join(
-        f'<div class="hours__row{" is-closed" if h["time"].lower().startswith("zatvoreno") else ""}">'
-        f'<span>{e(h["day"])}</span><span>{e(h["time"])}</span></div>'
-        for h in store.get('hours') or ()
-    )
+    hours_rows = hours_grouped(store.get('hours') or ())
 
     return f'''<section class="hero-rig" id="heroRig">
   <div class="hero-stage">
@@ -530,10 +526,13 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   <div class="wrap">
     {eyebrow(h['storeEyebrow'], paper=True, key='home.storeEyebrow')}
     <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.storeTitle">{e(h['storeTitle'])}</h2>
-    <div class="band">
-      <div>
+    <div class="band band--store">
+      <div class="band__text">
         <p class="t-body" data-cms="home.storeBody">{e(h['storeBody'])}</p>
-        <div class="hours" style="margin-top:1.5rem">{hours_rows}</div>
+        <div class="visit__hours">
+          <span class="contact-list__k">Radno vreme</span>
+          <div class="hours">{hours_rows}</div>
+        </div>
       </div>
       <div class="panel">
         <!-- Not "Adresa": the first row inside says that, and the corner is
@@ -924,6 +923,26 @@ def checkout_body(site, pages):
 </section>'''
 
 
+def hours_grouped(hours):
+    """Opening hours with runs of days that keep the same hours folded into
+    one line: "Ponedeljak – Subota  10AM – 9PM" instead of six identical
+    rows. Only neighbouring days are joined, in the order the shop gave them,
+    so nothing is reordered or assumed."""
+    runs = []
+    for h in hours:
+        day, time = h.get('day', ''), h.get('time', '')
+        if runs and runs[-1][2] == time:
+            runs[-1][1] = day
+        else:
+            runs.append([day, day, time])
+    out = []
+    for first, last, time in runs:
+        label = first if first == last else f'{first} – {last}'
+        closed = ' is-closed' if time.lower().startswith('zatvoreno') else ''
+        out.append(f'<div class="hours__row{closed}"><span>{e(label)}</span><span>{e(time)}</span></div>')
+    return ''.join(out)
+
+
 def tattoo_block(site, eyebrow_text='Tattoo studio'):
     """The studio's plate: its mark, its name, and the two ways to reach it.
 
@@ -966,11 +985,7 @@ def contact_body(site, pages):
     c = pages['contact']
     store = site['store']
     tattoo = site['tattoo']
-    hours_rows = ''.join(
-        f'<div class="hours__row{" is-closed" if h["time"].lower().startswith("zatvoreno") else ""}">'
-        f'<span>{e(h["day"])}</span><span>{e(h["time"])}</span></div>'
-        for h in store.get('hours') or ()
-    )
+    hours_rows = hours_grouped(store.get('hours') or ())
     return f'''<section class="page-head">
   <div class="page-head__disc" aria-hidden="true">{vinyl(label='KG', speed=0.6)}</div>
   <div class="wrap page-head__inner">
@@ -985,57 +1000,57 @@ def contact_body(site, pages):
 
 <section class="section paper">
   <div class="wrap">
-    <div class="backcover backcover--solo">
-      <div class="panel">
+    <!-- The shop's card and its map side by side: where it is, how to reach
+         it, when it is open, and the street it is on, in one look. The map
+         takes the card's height rather than a ratio of its own, which made
+         it a screen tall. -->
+    <div class="visit">
+      <div class="panel visit__card">
         <span class="panel__corner">Radnja</span>
         {eyebrow('Crazy Vinyl Shop', paper=True)}
-        <div class="contact-list">
-          <div class="contact-list__row">
-            <span class="contact-list__k">Adresa</span>
-            <span class="contact-list__v">{e(store['street'])}<br>{e(store['city'])}, {e(site['brand']['country'])}</span>
-          </div>
-          <div class="contact-list__row">
-            <span class="contact-list__k">Broj</span>
-            <span class="contact-list__v"><a href="tel:{e(store['phoneHref'])}">{e(store['phone'])}</a></span>
-          </div>
-          <div class="contact-list__row">
+        <p class="visit__addr">{e(store['street'])}<br>{e(store['city'])}, {e(site['brand']['country'])}</p>
+        <div class="visit__lines">
+          <a class="visit__line" href="tel:{e(store['phoneHref'])}">
+            <span class="contact-list__k">Telefon</span>
+            <span class="visit__v">{e(store['phone'])}</span>
+          </a>
+          <a class="visit__line" href="mailto:{e(store['email'])}">
             <span class="contact-list__k">E-mail</span>
-            <span class="contact-list__v"><a href="mailto:{e(store['email'])}">{e(store['email'])}</a></span>
-          </div>
-          <div class="contact-list__row" style="border-bottom:0;padding-bottom:0">
-            <span class="contact-list__k">Radno vreme</span>
-            <span class="contact-list__v" style="font-size:1rem;font-weight:400">
-              <span class="hours" style="display:grid">{hours_rows}</span>
-            </span>
-          </div>
+            <span class="visit__v">{e(store['email'])}</span>
+          </a>
+        </div>
+        <div class="visit__hours">
+          <span class="contact-list__k">Radno vreme</span>
+          <div class="hours">{hours_rows}</div>
         </div>
       </div>
-
+      <div class="visit__map">
+        {eyebrow(c['mapEyebrow'], paper=True, key='contact.mapEyebrow')}
+        <div class="map-embed">
+          <iframe
+            src="{e(c['mapEmbedUrl'])}"
+            title="Crazy Vinyl Shop na mapi — {e(store['address'])}"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+      </div>
     </div>
 
     {tattoo_block(site)}
-    <div style="padding-top:clamp(2rem,1rem+3vw,4rem)">
-      {eyebrow(c['mapEyebrow'], paper=True, key='contact.mapEyebrow')}
-      <div class="map-embed" style="margin-top:.9rem">
-        <iframe
-          src="{e(c['mapEmbedUrl'])}"
-          title="Crazy Vinyl Shop na mapi — {e(store['address'])}"
-          loading="lazy"
-          allowfullscreen
-          referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </div>
-      <!-- No link under the map. The embed opens Google Maps itself when you
-           click the pin, so the line underneath only repeated what the map
-           already offered, and broke the run of the page to do it. -->
-    </div>
 
-    <div style="padding-top:clamp(2rem,1rem+3vw,4rem)">
-      {eyebrow(c['deliveryEyebrow'], paper=True, key='contact.deliveryEyebrow')}
-      <h2 class="t-display" style="padding-block:.5rem 1rem" data-cms="contact.deliveryTitle">{e(c['deliveryTitle'])}</h2>
-      <div class="t-body">
+    <!-- Delivery as a spread: the heading on the left, the terms on the
+         right, instead of a heading the width of the page over two short
+         paragraphs. -->
+    <div class="delivery">
+      <div class="delivery__head">
+        {eyebrow(c['deliveryEyebrow'], paper=True, key='contact.deliveryEyebrow')}
+        <h2 class="t-display delivery__title" data-cms="contact.deliveryTitle">{e(c['deliveryTitle'])}</h2>
+      </div>
+      <div class="t-body delivery__body">
         <p><span data-cms="contact.deliveryBodyBefore">{e(c['deliveryBodyBefore'])}</span>
         <a href="{e(site['checkout']['priceListUrl'])}" target="_blank" rel="noopener" data-cms="contact.deliveryLinkLabel">{e(c['deliveryLinkLabel'])}</a><span data-cms="contact.deliveryBodyAfter">{e(c['deliveryBodyAfter'])}</span></p>
-        <p data-cms="contact.deliveryNote">{e(c['deliveryNote'])}</p>
+        <p class="delivery__note" data-cms="contact.deliveryNote">{e(c['deliveryNote'])}</p>
       </div>
     </div>
   </div>
