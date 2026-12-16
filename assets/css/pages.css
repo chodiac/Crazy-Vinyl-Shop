@@ -1485,8 +1485,32 @@
 
 @media (min-width: 1200px) {
   .pdp__tracks .tracks__side:has(.tracks__row:nth-of-type(21)) { columns: 3; }
-  /* the facts read as two columns of label/value pairs in the wide panel */
-  .pdp__info .specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.5rem, 1rem + 2vw, 3rem); align-content: start; }
+}
+
+@media (min-width: 960px) {
+  /* The facts in two columns, each label over its value: about as tall as
+     the tracklist beside it, so the shared panel height leaves no hole
+     under the tracks. */
+  .pdp__info .specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1.25rem, .8rem + 1.5vw, 2.5rem);
+    align-content: start;
+    border-top: 0;
+  }
+  .pdp__info .specs__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .1rem;
+    padding-block: .38rem;
+  }
+  /* values in the text face, like the track names next door: the mono face
+     is half again as wide and broke every long value into three lines */
+  .pdp__info .specs__v {
+    font-family: inherit;
+    font-size: var(--step--1);
+    line-height: 1.35;
+    overflow-wrap: normal;
+  }
 }
 
 .pdp__more {
