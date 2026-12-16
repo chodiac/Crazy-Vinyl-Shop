@@ -104,7 +104,7 @@
      black in both themes anyway — on paper it had to be washed out from
      under the type to stay readable, which is what made the first screen
      look like a poster rather than a place. */
-  background: var(--deck-ink);
+  background: var(--room-mid);  /* the same black as the rest of the page */
   color: var(--deck-fg);
 
   /* Where the rack stands, as a share of the stage. One declaration, so the
@@ -144,7 +144,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(130% 95% at 50% 42%, transparent 40%, rgba(0, 0, 0, .55) 100%);
+  background: none;
   pointer-events: none;
 }
 
@@ -2693,12 +2693,7 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    /* a faint, neutral band where the sleeves stand: no colour, no source */
-    radial-gradient(60% 34% at 50% 36%, rgba(255, 255, 255, .045) 0%, transparent 100%),
-    /* fine horizontal grain, like the ribbed board of a record bin */
-    repeating-linear-gradient(to bottom, rgba(255, 255, 255, .012) 0 1px, transparent 1px 4px),
-    linear-gradient(to bottom, var(--deck-top) 0%, var(--deck-mid) 58%, var(--deck-bottom) 100%);
+  background: var(--room-mid);
 }
 
 /* The front of the plinth: the counter darkens toward its edge. It used to
@@ -2713,7 +2708,7 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   position: absolute;
   inset: auto 0 0;
   height: 22%;
-  background: linear-gradient(to bottom, transparent, var(--deck-edge));
+  background: none;
 }
 
 /* ---- now playing ----
