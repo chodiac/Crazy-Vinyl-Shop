@@ -313,7 +313,7 @@
 .hero-inner--crate > .hero-lede { grid-row: 5; }
 .hero-inner--crate > .hero-actions { grid-row: 6; }
 /* the deck sits at the foot of the screen, under the words and buttons */
-.hero-inner--crate > .now { grid-row: 8; justify-self: center; margin-top: clamp(1.5rem, 1rem + 2vw, 3rem); }
+.hero-inner--crate > .now { grid-row: 8; justify-self: center; margin-top: clamp(1rem, .6rem + 1.2vw, 2rem); }
 .hero-inner--crate::after { display: none; }
 
 .crate {
@@ -472,7 +472,12 @@
 }
 .hero-inner--crate .hero-actions { justify-content: center; }
 
-.hero-inner--crate .hero-actions .btn { flex: 0 0 11rem; }
+.hero-inner--crate .hero-actions .btn {
+  flex: 0 0 auto;
+  min-width: clamp(11rem, 8rem + 6vw, 15rem);
+  padding: 1.15em 2em;
+  font-size: var(--step--1);
+}
 
 @media (max-width: 860px) {
   .crate { --c: min(62vw, 36svh); }
