@@ -358,12 +358,17 @@ def footer(site, categories, counts):
         f'MB {brand["companyId"]}' if brand.get('companyId') else '',
         f'PIB {brand["taxId"]}' if brand.get('taxId') else '',
     ) if x)
-    registration = f'<br><span class="footer__reg">{e(reg)}</span>' if reg else ''
+    registration = f'<p class="footer__reg">{e(reg)}</p>' if reg else ''
 
     return f'''<footer class="footer">
   <div class="footer__disc" data-parallax="40">{vinyl(label='CVS', speed=0.55)}</div>
   <div class="wrap footer__inner">
     <div class="footer__cols">
+      <!-- Mreže used to be a column of its own. Five columns is one more than
+           fits on most screens, so it wrapped onto a second row and sat there
+           alone with three columns of empty footer beside it. It belongs here
+           anyway: this column is how you reach the shop, and an Instagram
+           account is one of the ways. -->
       <div>
         <h2 class="footer__col-title">Radnja</h2>
         <ul class="footer__list">
@@ -371,6 +376,9 @@ def footer(site, categories, counts):
           <li><span>{e(store['city'])}, {e(site['brand']['country'])}</span></li>
           <li><a href="tel:{e(store['phoneHref'])}">{e(store['phone'])}</a></li>
           <li><a href="mailto:{e(store['email'])}">{e(store['email'])}</a></li>
+        </ul>
+        <h2 class="footer__col-title footer__col-title--sub">Mreže</h2>
+        <ul class="footer__list">{socials}
         </ul>
       </div>
       <div>
@@ -395,20 +403,23 @@ def footer(site, categories, counts):
           <li><a href="/kontakt/">Kontakt &amp; Tattoo</a></li>
         </ul>
       </div>
-      <div>
-        <h2 class="footer__col-title">Mreže</h2>
-        <ul class="footer__list">{socials}
-          <li><a href="/politika-privatnosti/">Politika privatnosti</a></li>
-        </ul>
-      </div>
     </div>
+    <!-- The registration line used to hang off the copyright with a <br>, so
+         the three items of this row were a two-line block and two one-liners
+         trying to sit level with it. On its own row underneath, the row above
+         is three things on one line and the long line of mono caps is a
+         footnote, which is what it is. Politika privatnosti joins it: a
+         privacy policy was never a social network. -->
     <div class="footer__bottom">
-      <p class="footer__legal">{e(site['brand']['copyright'])}{registration}</p>
+      <p class="footer__legal">{e(site['brand']['copyright'])}</p>
       <p class="footer__legal">
         <button type="button" class="footer__pref" data-motion-toggle>Animacije</button>
+        <span class="footer__sep" aria-hidden="true">·</span>
+        <a href="/politika-privatnosti/">Politika privatnosti</a>
       </p>
       <p class="footer__legal">Powered by <a href="{e(site['brand']['poweredBy']['url'])}" target="_blank" rel="noopener">{e(site['brand']['poweredBy']['label'])}</a></p>
     </div>
+    {registration}
   </div>
 </footer>'''
 

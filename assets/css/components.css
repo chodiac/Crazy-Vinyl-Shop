@@ -1654,25 +1654,39 @@
 
 .footer__disc {
   position: absolute;
-  bottom: -38%;
+  bottom: -46%;
   right: -14%;
   width: clamp(320px, 48vw, 760px);
   z-index: 0;
   opacity: .5;
   pointer-events: none;
 
-  /* Faded out before it reaches the bottom bar. The record's own label art is
-     the brightest thing in this corner and the legal line and the credit sit
-     straight on top of it — mono caps at the quietest grey on the site, over
-     a logo. Masking the disc rather than moving it keeps the record where it
-     belongs, behind the columns, and takes it off the one line that has to
-     stay readable. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 42%, transparent 82%);
-  mask-image: linear-gradient(to bottom, #000 42%, transparent 82%);
+  /* Brightest where it comes in at the top and gone by its own middle, so the
+     credit and the registration line in the bottom bar are reading against
+     the footer and not against a record. Trying to solve this by pushing the
+     disc further down only moves which part of it lands on the text: the
+     footer's height is not fixed, so there is no offset that is right on
+     every page. The fade is. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0 16%, rgba(0, 0, 0, .5) 46%, transparent 70%);
+  mask-image: linear-gradient(to bottom, #000 0 16%, rgba(0, 0, 0, .5) 46%, transparent 70%);
 }
 
+/* No wordmark on it. This record is texture in a corner — the shop's name is
+   already at the top of every page and in the copyright line underneath, and
+   a third one, printed on a label sliding behind the small print, was the one
+   thing in this corner competing with the words. The label itself stays: a
+   dark circle with its print rings is what makes the shape read as a record
+   rather than a ring. */
+.footer__disc .vinyl__logo { display: none; }
+
 @media (min-width: 900px) { .footer__disc { opacity: .62; } }
-:root[data-theme='light'] .footer__disc { opacity: .72; }
+/* Fainter in the light theme, not stronger. The record is dark artwork: on
+   the dark footer it is a shade away from the background and reads as
+   texture, and the .72 here was written to stop it disappearing. On the cream
+   footer it is the darkest thing in the corner instead, a solid grey disc
+   laid across the Tattoo column's e-mail address. Same shape, opposite
+   problem, so the opposite number. */
+:root[data-theme='light'] .footer__disc { opacity: .2; }
 
 .footer__inner { position: relative; z-index: 1; }
 
@@ -1684,6 +1698,15 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
 }
 
+/* Four, stated rather than fitted. auto-fit counts what will go in the space
+   and five columns only go in above about 1250px, so on every screen between
+   a tablet and a wide desktop the last one dropped to a row of its own. Four
+   columns are what this footer holds now, and saying so means they are four
+   at every width that can take them. */
+@media (min-width: 880px) {
+  .footer__cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 .footer__col-title {
   font-family: var(--ff-mono);
   font-size: var(--step--2);
@@ -1693,6 +1716,11 @@
   color: var(--terra);
   padding-bottom: .8rem;
 }
+
+/* A second group under the first column's list — the same heading, set off
+   by the space above it rather than by a different size, so the column reads
+   as one block with two parts and not as two columns stacked by accident. */
+.footer__col-title--sub { padding-top: clamp(1.25rem, 2vw, 1.75rem); }
 
 .footer__list { display: grid; gap: .45rem; }
 
@@ -1723,17 +1751,21 @@
 
 /* The registered name and the two numbers a Serbian shop has to show. It is
    a long line of mono caps that nobody reads on purpose, so it sits a step
-   quieter than the copyright above it and is allowed to wrap. */
+   quieter than the line above it, on a row of its own, and is allowed to
+   wrap. Hung off the copyright with a <br>, as it was, it made that one
+   paragraph two lines tall and left the two beside it floating against it. */
 .footer__reg {
-  display: block;
-  margin-top: .45rem;
+  font-family: var(--ff-mono);
   max-width: 78ch;
+  padding-bottom: 1.1rem;
   font-size: var(--step--3, .68rem);
   letter-spacing: .08em;
   line-height: 1.6;
   color: var(--bone-20);
   text-wrap: pretty;
 }
+
+.footer__sep { padding-inline: .5em; color: var(--bone-20); }
 
 .footer__legal a { text-decoration: underline; text-underline-offset: .2em; }
 .footer__legal a:hover { color: var(--terra); }
