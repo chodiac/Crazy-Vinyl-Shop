@@ -42,10 +42,6 @@
   ],
   "nav": [
     { "label": "Ploče", "href": "/ploce/" },
-    { "label": "Diskovi", "href": "/diskovi/" },
-    { "label": "Majice", "href": "/majice/" },
-    { "label": "Šolje", "href": "/solje/" },
-    { "label": "Ostalo", "href": "/ostalo/" },
     { "label": "Rasprodaja", "href": "/rasprodaja/", "accent": true }
   ],
   "secondaryNav": [

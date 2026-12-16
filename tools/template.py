@@ -226,7 +226,6 @@ def header(site, categories):
       {wordmark}
     </a>
     <nav class="nav" aria-label="Glavna navigacija">{nav}
-      <a class="nav__link" href="/kontakt/#tattoo">Tattoo</a>
       <a class="nav__link" href="/kontakt/">Kontakt</a>
     </nav>
     <div class="header__tools">
