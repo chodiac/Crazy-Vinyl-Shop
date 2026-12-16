@@ -647,12 +647,20 @@ async function build3D(root, host, pool, state, onPick) {
        already expects: the first click reaches for the record, the second
        one plays it. Sending somebody to a product page they have only
        glanced at from the back of the rack would be the surprising reading. */
-    // The middle of the fan, not the start of the array: that is where the
-    // record on the deck stands. This read `at === 0` while the rack was a
-    // row, and kept reading it for a moment after it became a fan — so the
-    // record in the middle, the one a visitor is most likely to click, was
-    // the only one that did nothing.
-    if (at === MID) {
+    /* Ask the record which one it is, not which place it is standing in.
+
+       Standing in the middle is only the same thing as being on the deck
+       while the row is still. Through a slide the row is between places, so
+       the record under the middle of the frame is one the array still files
+       a place to the side — and the record filed in the middle is visibly
+       off to the side. Reading the place meant both clicks went wrong for as
+       long as the slide lasted: the record a visitor had just put on the
+       deck, and was reaching for again to open, was read as a fresh pick and
+       put on the deck it was already on, which does nothing at all.
+
+       state.at is what the deck is showing, which is the question being
+       asked. state.shown is only how far the row has walked towards it. */
+    if (mesh.userData.index === state.at) {
       location.href = productUrl(mesh.userData.slug);
       return;
     }
