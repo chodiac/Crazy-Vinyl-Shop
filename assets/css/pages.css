@@ -295,8 +295,9 @@
 .hero-inner.hero-inner--crate {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* address, spare, sleeves, spare, words, buttons, spare, deck */
-  grid-template-rows: auto minmax(0, 2fr) auto minmax(0, 1fr) auto auto minmax(0, 1.3fr) auto;
+  /* address, heading, sleeves, deck, buttons: the sleeves take every bit
+     of height the rest leaves, and home.js sizes them to it */
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
   align-content: stretch;
   min-height: 100svh;
   /* the gaps live on the items: a row gap would open around the spare rows
@@ -309,35 +310,34 @@
 .hero-inner--crate > .now,
 .hero-inner--crate > .hero-actions { margin-top: clamp(.6rem, .3rem + .8vw, 1rem); }
 .hero-inner--crate > .hero-rail { grid-row: 1; }
+.hero-inner--crate > .hero-lede { grid-row: 2; }
 .hero-inner--crate > .crate { grid-row: 3; }
-.hero-inner--crate > .hero-lede { grid-row: 5; }
-.hero-inner--crate > .hero-actions { grid-row: 6; }
-/* the deck sits at the foot of the screen, under the words and buttons */
-.hero-inner--crate > .now { grid-row: 8; justify-self: center; margin-top: clamp(.75rem, .5rem + .8vw, 1.5rem); }
+/* the deck right under the middle sleeve: it is that sleeve's caption */
+.hero-inner--crate > .now { grid-row: 4; justify-self: center; margin-top: 0; }
+.hero-inner--crate > .hero-actions { grid-row: 5; }
 .hero-inner--crate::after { display: none; }
 
 .crate {
-  /* the record on the deck; the rest of the line is .58 of it */
+  /* the middle sleeve; home.js replaces this with the height the row has */
   --c: min(36svh, 30vw, 440px);
+  --cmin: 220px;
   position: relative;
-  /* Its own height and no more. It used to take all the spare height and
-     stand in the middle of it, which on a tall window left the line of
-     sleeves a long way above the words under it. The spare height is shared
-     out by auto margins instead, further down. */
-  flex: none;
-  display: flex;
-  align-items: flex-end;
+  /* The row's height, whatever it is: the stage inside is placed, not
+     flowed, so the sleeves never push the row and the row never waits on
+     the sleeves. */
+  min-height: calc(var(--cmin) * 1.1);
+  height: 100%;
   /* full bleed: the line runs off both edges of the window */
   margin-inline: calc(50% - 50vw);
-  min-height: var(--c);
-  /* room for the ends of the arc, which stand lower than the middle */
-  margin-bottom: calc(var(--c) * .01);
   pointer-events: auto;
 }
 
+/* centred in the row, a little high: the ends of the arc stand lower */
 .crate__stage {
-  position: relative;
-  width: 100%;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - var(--c) * .55);
   height: var(--c);
 }
 
@@ -463,14 +463,14 @@
   align-self: center;
   max-width: min(60rem, 100%);
   margin-bottom: 0;
-  /* clear of the lowered, leaning sleeves either side of the middle one */
-  margin-top: min(2.9svh, 2.4vw, 35px) !important;
+  margin-top: clamp(.75rem, .4rem + 1.2vw, 1.75rem) !important;
   justify-self: center;
   padding-top: 0;
   /* in the heading face, as the line the hero says out loud */
   font-family: var(--ff);
   font-variation-settings: 'wdth' 112, 'wght' 850;
-  font-size: var(--step-3);
+  /* grows with a tall screen, so the height goes to the heading too */
+  font-size: clamp(var(--step-3), 4.3svh, 4.75rem);
   letter-spacing: -.015em;
   text-transform: uppercase;
   line-height: 1;
@@ -491,7 +491,6 @@
 }
 
 @media (max-width: 860px) {
-  .crate { --c: min(62vw, 36svh); }
   .hero-inner--crate .hero-lede { font-size: var(--step-1); }
 }
 

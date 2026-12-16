@@ -428,21 +428,18 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
       </p>
 
 
+      <!-- The page's heading, over the line of sleeves it is about. -->
+      <h1 class="hero-lede" data-cms="home.heroLede">{e(h.get('heroLede') or (site['brand']['tagline'] + '. ' + h['heroLedeSuffix']))}</h1>
+
       <!-- The crate: one line of sleeves across the whole width, in black
-           and white until the pointer finds one. The record in the middle is
-           the one on the deck, and stands taller. home.js lays the line out
-           and slides it. -->
+           and white until the pointer finds one. The one in the middle is
+           the one on the deck; the deck under it is its caption. home.js
+           sizes the line to the height left over, so the screen is filled by
+           records rather than by gaps. -->
       <div class="crate" id="crate">
         <div class="crate__stage"></div>
       </div>
 
-      <!-- The line under the sleeves is the page's heading now. -->
-      <h1 class="hero-lede" data-cms="home.heroLede">{e(h.get('heroLede') or (site['brand']['tagline'] + '. ' + h['heroLedeSuffix']))}</h1>
-
-      <div class="hero-actions">
-        <a class="btn btn--ghost" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
-        <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
-      </div>
       <div class="now now--crate" id="nowPlaying">
         <!-- the record on the deck, turning behind its own name -->
         <div class="now__disc" aria-hidden="true">{vinyl(label='CVS', speed=1)}</div>
@@ -463,6 +460,11 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l7 5-7 5V3z"/><rect x="11.2" y="3" width="1.8" height="10" rx=".6"/></svg>
           </button>
         </div>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn--ghost" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
+        <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
       </div>
 
     </div>

@@ -286,7 +286,21 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
   });
   root.addEventListener('pointerenter', () => onHover?.(true));
   root.addEventListener('pointerleave', () => onHover?.(false));
-  new ResizeObserver(() => layout()).observe(root);
+  // The middle sleeve is as big as the row lets it be: the height left once
+  // the address, heading, deck and buttons have theirs, capped by the width
+  // so three sleeves still show across. A tall screen gets bigger records,
+  // not a gap.
+  const fit = () => {
+    const W = window.innerWidth;
+    const narrow = W < 860;
+    const cmin = narrow ? Math.min(W * 0.58, 300) : 220;
+    const cmax = narrow ? Math.min(W * 0.64, 380) : Math.min(W * 0.48, 640);
+    root.style.setProperty('--cmin', `${cmin.toFixed(0)}px`);
+    const c = Math.max(cmin, Math.min(cmax, root.clientHeight / 1.1));
+    root.style.setProperty('--c', `${c.toFixed(1)}px`);
+  };
+  fit();
+  new ResizeObserver(() => { fit(); layout(); }).observe(root);
 
   return { move, set };
 }
