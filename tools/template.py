@@ -165,6 +165,45 @@ def crumbs(items):
     return f'<nav aria-label="Putanja"><ol class="crumbs">{"".join(lis)}</ol></nav>'
 
 
+def folio(items, trail=None):
+    """The running head every page under the home page shares.
+
+    The hero opens with a line of small capitals — the street, the town, how
+    many titles are in the shop — ruled off from what follows. It reads like
+    the folio line across the top of a magazine page, and it is the strongest
+    thing the new home page has that the rest of the site did not: every
+    other page opened straight onto a breadcrumb and a headline, which is a
+    web page, not an issue of something.
+
+    So the same line runs on every page: the path on the left, where the page
+    is, and on the right whatever that page can say about itself in three
+    words — how many records, which step of the checkout, the town. Pages
+    that have nothing to say still get the rule, because the rule is what
+    makes the pages look like each other.
+
+    items: short strings, already escaped, or () for none.
+    trail: a breadcrumb list for crumbs(), or None.
+    """
+    left = crumbs(trail) if trail else ''
+    right = ''
+    if items:
+        right = ('<p class="folio__meta">'
+                 + ''.join(f'<span>{x}</span>' for x in items)
+                 + '</p>')
+    if not left and not right:
+        return ''
+    return f'<div class="folio">{left}{right}</div>'
+
+
+def tally(n, word):
+    """`<b>220</b> naslova` — the number loud, the noun quiet.
+
+    Same shape as the hero's count, so the two read as the same fact in two
+    places rather than as two different facts.
+    """
+    return f'<b>{n}</b> {e(word)}' 
+
+
 # ---------------------------------------------------------------------------
 # chrome
 # ---------------------------------------------------------------------------

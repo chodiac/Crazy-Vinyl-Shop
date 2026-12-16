@@ -1029,7 +1029,92 @@
 }
 
 .page-head__lede { max-width: 52ch; color: var(--bone-60); padding-top: .9rem; }
+
+/* Headline and standfirst, side by side.
+
+   Stacked, a page head is a banner: a word the size of the window and a
+   sentence under it, which is the shape of every landing page ever built.
+   Set beside each other and sat on the same line, they are a headline and a
+   standfirst — the thing a magazine does on its opening spread, and the
+   thing the folio rule above them is already promising.
+
+   The second column is `auto`, so a page with nothing to say in it (the
+   privacy policy) keeps the whole width for its title rather than leaving a
+   hole where the standfirst would have been. */
+@media (min-width: 900px) {
+  .page-head__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: clamp(1.5rem, .5rem + 3vw, 4rem);
+  }
+
+  .page-head__inner > .folio { grid-column: 1 / -1; }
+
+  .page-head__lede {
+    /* Hung off the baseline of the headline rather than the top of its box:
+       the two are one line of the page, not two rows of a stack. */
+    max-width: 34ch;
+    padding-top: 0;
+    padding-bottom: .55rem;
+  }
+
+  /* The ghost record went where the standfirst now goes.
+
+     It was decoration for a one-column head, filling the empty right side
+     with something. The right side is not empty any more, and a record and a
+     paragraph competing for the same corner left both harder to read — worst
+     on the contact page, where the disc is the shop's own mark and the eye
+     tries to read it as a logo rather than as texture. Narrow screens still
+     stack the head, so the corner is still free and the record still runs. */
+  .page-head__disc { display: none; }
+}
 .paper .page-head__lede { color: var(--paper-ink-60); }
+
+/* the running head ------------------------------------------------------
+
+   The hero opens with a ruled line of small capitals: street, town, how many
+   titles are on the shelf. It is the one thing the new home page had that
+   the rest of the site did not — every other page opened straight onto a
+   breadcrumb and a headline, which reads as a web page rather than as one
+   page of something larger.
+
+   So the line runs everywhere: the path on the left, and on the right what
+   this page can say about itself in three words. Pages with nothing to say
+   still get the rule, because the rule is what makes them look like each
+   other. */
+.folio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .4rem 1.5rem;
+  border-bottom: var(--rule);
+  padding-bottom: .7rem;
+  margin-bottom: clamp(1rem, .6rem + 1.4vw, 2rem);
+}
+
+.folio__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.25rem;
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--bone-60);
+  /* Pushed right only when there is room for it; on a phone it falls under
+     the path and sits at the left margin with everything else. */
+  margin-left: auto;
+}
+
+.paper .folio__meta { color: var(--paper-ink-60); }
+.folio__meta b { color: var(--bone); font-weight: 700; }
+.paper .folio__meta b { color: var(--paper-ink); }
+
+@media (max-width: 640px) {
+  .folio__meta { margin-left: 0; }
+}
 
 .crumbs {
   display: flex;
@@ -1043,6 +1128,10 @@
   color: var(--bone-40);
   padding-bottom: .9rem;
 }
+
+/* Inside the folio the rule does the separating, so the crumbs stop
+   carrying their own gap. */
+.folio .crumbs { padding-bottom: 0; }
 
 .paper .crumbs { color: var(--paper-ink-40); }
 .crumbs a:hover { color: var(--terra); }

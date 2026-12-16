@@ -32,7 +32,7 @@ for _stream in (sys.stdout, sys.stderr):
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from template import (  # noqa: E402
-    e, page, vinyl, marquee, eyebrow, crumbs, cms, set_logos, set_share_card,
+    e, page, vinyl, marquee, eyebrow, crumbs, folio, tally, cms, set_logos, set_share_card,
     set_asset_version,
     set_js_modules, SITE_URL,
 )
@@ -294,9 +294,23 @@ FILTER_SHEET = f'''<aside class="sheet" id="filterSheet" role="dialog" aria-moda
 </aside>'''
 
 
+def kind_line(p):
+    """What kind of record this is, for the line above the name.
+
+    This slot used to hold the catalogue number, which is the one fact on the
+    page a visitor has no use for until they are standing at the counter —
+    and it is now in the running head, where archival numbers belong. Format
+    and year are what somebody reads before deciding to look further: a 2xLP
+    from 1979 and a reissue from last year are different objects with the
+    same title.
+    """
+    bits = [p.get('format'), p.get('year')]
+    return ' · '.join(e(str(b)) for b in bits if b) or 'Ploča'
+
+
 def shop_head(*, title, lede, breadcrumb=None, head_class='', title_class='page-head__title',
-              title_key='', lede_key=''):
-    bc = crumbs(breadcrumb) if breadcrumb else ''
+              title_key='', lede_key='', folio_items=()):
+    bc = folio(folio_items, breadcrumb)
     lede_html = f'<p class="page-head__lede"{cms(lede_key)}>{lede}</p>' if lede else ''
     return f'''<section class="page-head {head_class}">
   <div class="page-head__disc" aria-hidden="true">{vinyl(label='CVS', speed=0.7)}</div>
@@ -724,9 +738,11 @@ def product_body(p, site, by_slug=None):
 
     return f'''<section class="page-head">
   <div class="wrap">
-    {crumbs([('Početna', '/'), ('Proizvodi', '/proizvodi/'),
-             ({'ploce': 'Ploče', 'diskovi': 'Diskovi', 'majice': 'Majice', 'solje': 'Šolje', 'ostalo': 'Ostalo'}.get(p['category'], 'Ostalo'), f"/{p['category']}/"),
-             (display_name(p), None)])}
+    {folio(('kat. ' + e(p.get('catalogNumber') or f"CVS-{p['id']}"),
+            'na stanju' if p['available'] else 'rasprodato'),
+           [('Početna', '/'), ('Proizvodi', '/proizvodi/'),
+            ({'ploce': 'Ploče', 'diskovi': 'Diskovi', 'majice': 'Majice', 'solje': 'Šolje', 'ostalo': 'Ostalo'}.get(p['category'], 'Ostalo'), f"/{p['category']}/"),
+            (display_name(p), None)])}
   </div>
 </section>
 
@@ -747,7 +763,7 @@ def product_body(p, site, by_slug=None):
       </div>
 
       <div>
-        {eyebrow('Kat. ' + (p.get('catalogNumber') or f"CVS-{p['id']}"))}
+        {eyebrow(kind_line(p))}
         {f'<h1 class="pdp__artist">{e(p["artist"])}</h1>' if p.get('artist') else ''}
         <p class="pdp__title">{e(p.get('title') or p['slug'])}</p>
         {'' if p.get('artist') else '<h1 class="sr-only">' + e(display_name(p)) + '</h1>'}
@@ -788,7 +804,7 @@ def cart_body(pages):
     c = pages['cart']
     return f'''<section class="page-head">
   <div class="wrap page-head__inner">
-    {crumbs([('Početna', '/'), ('Korpa', None)])}
+    {folio(('korak 1 / 2',), [('Početna', '/'), ('Korpa', None)])}
     <h1 class="page-head__title" data-cms="cart.title">{e(c['title'])}</h1>
     <p class="page-head__lede" data-cms="cart.lede">{e(c['lede'])}</p>
   </div>
@@ -808,7 +824,7 @@ def checkout_body(site, pages):
     pm = site['checkout']['paymentMethod']
     return f'''<section class="page-head">
   <div class="wrap page-head__inner">
-    {crumbs([('Početna', '/'), ('Korpa', '/korpa/'), ('Kasa', None)])}
+    {folio(('korak 2 / 2',), [('Početna', '/'), ('Korpa', '/korpa/'), ('Kasa', None)])}
     <h1 class="page-head__title" data-cms="checkout.title">{e(k['title'])}</h1>
     <p class="page-head__lede" data-cms="checkout.lede">{e(k['lede'])}</p>
   </div>
@@ -954,7 +970,8 @@ def contact_body(site, pages):
     return f'''<section class="page-head">
   <div class="page-head__disc" aria-hidden="true">{vinyl(label='KG', speed=0.6)}</div>
   <div class="wrap page-head__inner">
-    {crumbs([('Početna', '/'), ('Kontakt & Tattoo', None)])}
+    {folio((e(site['store']['street']), e(site['store']['city']) + ' · ' + e(site['brand']['country'])),
+           [('Početna', '/'), ('Kontakt & Tattoo', None)])}
     <h1 class="page-head__title"><span data-cms="contact.titleLine1">{e(c['titleLine1'])}</span><br><span data-cms="contact.titleLine2">{e(c['titleLine2'])}</span></h1>
     <p class="page-head__lede" data-cms="contact.lede">{e(c['lede'])}</p>
   </div>
@@ -1041,7 +1058,7 @@ def privacy_body(doc, pages):
 
     return f'''<section class="page-head">
   <div class="wrap page-head__inner">
-    {crumbs([('Početna', '/'), ('Politika privatnosti', None)])}
+    {folio((), [('Početna', '/'), ('Politika privatnosti', None)])}
     <h1 class="page-head__title"><span data-cms="privacy.titleLine1">{e(pages['privacy']['titleLine1'])}</span><br><span data-cms="privacy.titleLine2">{e(pages['privacy']['titleLine2'])}</span></h1>
   </div>
 </section>
@@ -1532,10 +1549,16 @@ def main():
                         lede=f"{e(cat['ledePrefix'])} {len(products)} {e(cat['ledeSuffix'])}",
                         title_key='catalog.title',
                         categories=categories, current='all',
+                        folio_items=(tally(len(products), 'naslova'),
+                                     tally(sum(1 for p in products if p['available']), 'na stanju')),
                         breadcrumb=[('Početna', '/'), ('Proizvodi', None)]))
 
     for c in categories:
         n = counts.get(c['slug'], 0)
+        # Counted here rather than taken from `counts`, which only knows how
+        # many titles a category holds, not how many of them are in the shop.
+        on_hand = sum(1 for p in products
+                      if p.get('category') == c['slug'] and p['available'])
         empty_hint = ''
         if n == 0:
             empty_hint = f'''<div class="empty" style="margin-top:2rem">
@@ -1553,6 +1576,8 @@ def main():
                             title_key=f"categories.{c['slug']}.label",
                             lede_key=f"categories.{c['slug']}.blurb",
                             categories=categories, current=c['slug'],
+                            folio_items=((tally(n, 'naslova'), tally(on_hand, 'na stanju'))
+                                         if n else ('prazna polica',)),
                             breadcrumb=[('Početna', '/'), ('Proizvodi', '/proizvodi/'), (cat_label(c), None)],
                             empty_hint=empty_hint))
 
@@ -1581,7 +1606,8 @@ def main():
 
     sale_head = f'''<section class="page-head sale-head">
   <div class="wrap page-head__inner">
-    {crumbs([('Početna', '/'), ('Rasprodaja', None)])}
+    {folio((tally(len(on_sale), 'sniženo'),) if on_sale else ('ništa sniženo',),
+           [('Početna', '/'), ('Rasprodaja', None)])}
     <h1 class="sale-head__title">{kicker}<span data-cms="sale.titleLine2">{e(sl['titleLine2'])}</span></h1>
     <p class="page-head__lede" data-cms="sale.lede">{e(sl['lede'])}</p>
   </div>
