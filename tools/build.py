@@ -526,33 +526,31 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
   <div class="wrap">
     {eyebrow(h['storeEyebrow'], paper=True, key='home.storeEyebrow')}
     <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.storeTitle">{e(h['storeTitle'])}</h2>
-    <div class="band band--store">
-      <div class="band__text">
-        <p class="t-body" data-cms="home.storeBody">{e(h['storeBody'])}</p>
-        <div class="visit__hours">
-          <span class="contact-list__k">Radno vreme</span>
-          <div class="hours">{hours_rows}</div>
+    <!-- A ticket: the shop's details on the paper, the opening hours on a
+         dark stub torn along a perforation, a record turning behind them. -->
+    <div class="ticket">
+      <div class="ticket__main">
+        <p class="t-body ticket__body" data-cms="home.storeBody">{e(h['storeBody'])}</p>
+        <div class="ticket__facts">
+          <div class="ticket__fact">
+            <span class="contact-list__k">Adresa</span>
+            <span class="ticket__v">{e(store['street'])}<br>{e(store['city'])}</span>
+          </div>
+          <a class="ticket__fact" href="tel:{e(store['phoneHref'])}">
+            <span class="contact-list__k">Telefon</span>
+            <span class="ticket__v">{e(store['phone'])}</span>
+          </a>
+          <a class="ticket__fact" href="mailto:{e(store['email'])}">
+            <span class="contact-list__k">E-mail</span>
+            <span class="ticket__v">{e(store['email'])}</span>
+          </a>
         </div>
       </div>
-      <div class="panel">
-        <!-- Not "Adresa": the first row inside says that, and the corner is
-             the name of the whole panel, not of its first line. -->
-        <span class="panel__corner">Kontakt</span>
-        <div class="contact-list">
-          <div class="contact-list__row">
-            <span class="contact-list__k">Adresa</span>
-            <span class="contact-list__v">{e(store['street'])}<br>{e(store['city'])}, {e(site['brand']['country'])}</span>
-          </div>
-          <div class="contact-list__row">
-            <span class="contact-list__k">Telefon</span>
-            <span class="contact-list__v"><a href="tel:{e(store['phoneHref'])}">{e(store['phone'])}</a></span>
-          </div>
-          <div class="contact-list__row" style="border-bottom:0;padding-bottom:0">
-            <span class="contact-list__k">E-mail</span>
-            <span class="contact-list__v"><a href="mailto:{e(store['email'])}">{e(store['email'])}</a></span>
-          </div>
-        </div>
-        <a class="btn btn--ghost" href="{e(h['storeCtaHref'])}" data-cms="home.storeCtaLabel">{e(h['storeCtaLabel'])}</a>
+      <div class="ticket__stub">
+        <div class="ticket__disc" aria-hidden="true">{vinyl(label='CVS', speed=0.5)}</div>
+        <span class="contact-list__k">Radno vreme</span>
+        <div class="hours ticket__hours">{hours_rows}</div>
+        <a class="btn ticket__cta" href="{e(h['storeCtaHref'])}" data-cms="home.storeCtaLabel">{e(h['storeCtaLabel'])}</a>
       </div>
     </div>
   </div>
