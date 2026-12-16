@@ -76,14 +76,22 @@ function emailBody(o: Record<string, unknown>): { subject: string; html: string;
     const it = (raw ?? {}) as Record<string, unknown>;
     const qty = Number(it.qty ?? it.quantity ?? 1) || 1;
     const title = [it.artist, it.title].filter(Boolean).join(' – ') || String(it.slug ?? 'bez naziva');
-    return { qty, title: String(title), price: it.price };
+    // The right-hand column is what this line costs, not what one copy costs.
+    // Showing the unit price there makes the figures stop adding up: two
+    // records at 3.500 read as 3.500 next to a total of 11.000, and whoever
+    // reads it goes looking for a mistake that is not there.
+    const price = Number(it.price);
+    const line = Number.isFinite(price) ? price * qty : null;
+    return { qty, title: String(title), unit: it.price, line };
   });
 
   const rows = lines.map((l) =>
     `<tr>
-       <td style="padding:6px 12px 6px 0">${esc(l.qty)} ×</td>
-       <td style="padding:6px 12px 6px 0">${esc(l.title)}</td>
-       <td style="padding:6px 0;text-align:right">${esc(money(l.price, currency))}</td>
+       <td style="padding:6px 12px 6px 0;white-space:nowrap">${esc(l.qty)} ×</td>
+       <td style="padding:6px 12px 6px 0">${esc(l.title)}${
+         l.qty > 1 ? `<span style="color:#777"> · ${esc(money(l.unit, currency))} po komadu</span>` : ''
+       }</td>
+       <td style="padding:6px 0;text-align:right;white-space:nowrap">${esc(money(l.line, currency))}</td>
      </tr>`).join('');
 
   // The browser's figure and the one the database recomputed from the lines.
@@ -130,7 +138,8 @@ function emailBody(o: Record<string, unknown>): { subject: string; html: string;
   const text = [
     `Nova porudžbina ${o.reference}`,
     '',
-    ...lines.map((l) => `${l.qty} × ${l.title} — ${money(l.price, currency)}`),
+    ...lines.map((l) => `${l.qty} × ${l.title} — ${money(l.line, currency)}`
+      + (l.qty > 1 ? `  (${money(l.unit, currency)} po komadu)` : '')),
     '',
     `Ukupno: ${subtotal}`,
     ...(mismatch ? [`PAŽNJA: sajt je prikazao ${claimed}, zbir stavki je ${subtotal}.`] : []),
