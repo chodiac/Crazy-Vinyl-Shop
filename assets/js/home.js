@@ -14,6 +14,7 @@ import { initMotion } from './motion.js';
 
 
 const SELECTED_COUNT = 3;
+const FEATURED_MAX = 8;   // marked "Istaknuto": up to this many slide past
 // A rail carries more titles than the grid did without taking more page.
 const NEW_COUNT = 14;
 
@@ -456,16 +457,19 @@ export async function initHome() {
     // point of the flag. Everything below is the fallback for when nothing
     // has been marked, which is how this section behaved before.
     for (const p of pool) {
-      if (picks.length >= SELECTED_COUNT) break;
+      if (picks.length >= FEATURED_MAX) break;
       if (p.featured) picks.push(p);
     }
+    // Sa gramofona is the shop's own picks: once anything is marked
+    // "Istaknuto" in the admin, only those are shown. The rest below is the
+    // fallback for when nothing is marked yet.
     // then prefer titles that actually carry liner notes / a tracklist
-    for (const p of pool) {
+    if (!picks.length) for (const p of pool) {
       if (picks.length >= SELECTED_COUNT) break;
       if (picks.includes(p)) continue;
       if (p.hasNotes || p.trackCount > 0) picks.push(p);
     }
-    for (const p of pool) {
+    if (!pool.some((p) => p.featured)) for (const p of pool) {
       if (picks.length >= SELECTED_COUNT) break;
       if (!picks.includes(p)) picks.push(p);
     }
