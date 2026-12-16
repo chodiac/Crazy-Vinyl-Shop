@@ -419,6 +419,11 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
     return f'''<section class="hero-rig" id="heroRig">
   <div class="hero-stage">
+    <!-- the shop wall: every sleeve in stock, in rows drifting past behind
+         everything, and the colour of the record on the deck washed over
+         it. home.js fills both. -->
+    <div class="hero-wall" id="heroWall" aria-hidden="true"></div>
+    <div class="hero-glow" id="heroGlow" aria-hidden="true"><i></i><i></i></div>
     <div class="deck" aria-hidden="true"></div>
     <div class="hero-inner hero-inner--crate">
       <p class="hero-rail">

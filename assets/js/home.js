@@ -41,6 +41,51 @@ const NEW_COUNT = 14;
  * sleeve ahead of records without — the rack is a picture, and a picture of
  * six blank cards is not one.
  */
+/** The shop wall behind the hero: rows of sleeves from the same pool, each
+    row twice over so it can drift half its width and start again unseen. */
+function initWall(host, pool) {
+  if (!host) return;
+  const covers = pool.map((p) => p.cover).filter(Boolean);
+  if (covers.length < 6) { host.remove(); return; }
+  const rows = window.innerWidth < 860 ? 5 : 4;
+  const per = Math.min(16, Math.max(8, Math.ceil(covers.length / rows)));
+  let k = 0;
+  for (let r = 0; r < rows; r++) {
+    const row = document.createElement('div');
+    row.className = 'hero-wall__row';
+    row.style.setProperty('--wall-t', `${80 + r * 17}s`);
+    const set = [];
+    for (let j = 0; j < per; j++) set.push(covers[(k++ * 7) % covers.length]);
+    for (const src of [...set, ...set]) {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      row.append(img);
+    }
+    host.append(row);
+  }
+}
+
+/** The wash of colour behind the line: the deck's record, blurred. Returns a
+    setter; each call fades the new cover in over the last. */
+function initGlow(host) {
+  if (!host) return () => {};
+  const [a, b] = host.children;
+  let front = a;
+  let last = '';
+  return (src) => {
+    if (!src || src === last) return;
+    last = src;
+    const back = front === a ? b : a;
+    back.style.backgroundImage = `url("${src.replace(/"/g, '%22')}")`;
+    back.classList.add('is-on');
+    front.classList.remove('is-on');
+    front = back;
+  };
+}
+
 async function heroPool(products) {
   let manifest;
   try {
@@ -388,7 +433,12 @@ export async function initHome() {
       onPick: (d) => deck?.goBy(d),
       onHover: (on) => deck?.hold(on),
     }) : null;
-    deck = initNowPlaying(pool, (i, d) => (d ? crate?.move(d) : crate?.set(i)));
+    const glow = initGlow($('#heroGlow'));
+    initWall($('#heroWall'), pool);
+    deck = initNowPlaying(pool, (i, d) => {
+      (d ? crate?.move(d) : crate?.set(i));
+      glow(pool[i]?.cover);
+    });
     if (!deck) crate?.set(0);
   }
 

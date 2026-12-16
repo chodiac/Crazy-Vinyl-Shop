@@ -148,6 +148,77 @@
   pointer-events: none;
 }
 
+/* The shop wall: rows of sleeves, tilted, drifting past in turn directions,
+   grey and dim so the line in front stays the thing to look at. One filter
+   on the whole wall, not one per sleeve. */
+.hero-wall {
+  position: absolute;
+  inset: -12% -20%;
+  z-index: 0;
+  display: grid;
+  align-content: center;
+  gap: clamp(.5rem, .3rem + .6vw, 1rem);
+  rotate: -8deg;
+  filter: grayscale(1) contrast(1.1);
+  opacity: .34;
+  pointer-events: none;
+}
+.hero-wall__row {
+  display: flex;
+  gap: clamp(.5rem, .3rem + .6vw, 1rem);
+  width: max-content;
+  animation: wall-drift var(--wall-t, 90s) linear infinite;
+}
+.hero-wall__row:nth-child(even) { animation-direction: reverse; }
+.hero-wall__row img {
+  width: clamp(90px, 6vw + 40px, 170px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+@keyframes wall-drift { to { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-wall__row { animation: none; } }
+
+/* Darkness over the wall: heaviest in the middle band where the type and
+   the line of sleeves stand, and at the foot, where the shelf begins. */
+.hero-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 50%, color-mix(in srgb, var(--room-mid) 70%, transparent), transparent 75%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--room-mid) 55%, transparent) 0%, transparent 22%, transparent 70%, var(--room-mid) 100%);
+}
+
+/* The record on the deck, blurred into a wash of its own colour behind the
+   line: the one thing in the room in colour, the way a sleeve under a lamp
+   is. Two layers, so a new record fades in over the old one. */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.hero-glow i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(90vw, 1100px);
+  aspect-ratio: 1.6;
+  translate: -50% -52%;
+  background: center / cover no-repeat;
+  filter: blur(90px) saturate(1.6);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  border-radius: 50%;
+}
+.hero-glow i.is-on { opacity: .55; }
+:root[data-theme='light'] .hero-glow i.is-on { opacity: .4; }
+:root[data-theme='light'] .hero-wall { opacity: .22; }
+
 /* Above the record and above the tube: nothing may sit over the wordmark. */
 .hero-inner {
   position: relative;
@@ -2716,7 +2787,8 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--room-mid);
+  /* clear: the shop wall behind it is the hero's ground now */
+  background: none;
 }
 
 /* The front of the plinth: the counter darkens toward its edge. It used to
