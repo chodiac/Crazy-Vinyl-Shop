@@ -263,17 +263,11 @@
   z-index: 2;
 }
 
-/* The hero closes the way it opens. The rail rules off under the address
-   line at the top; this rules off under the buttons at the bottom, the same
-   weight and the same width, so the first screen is a bracketed block and
-   not a column of text with a short underline beneath it. A grid item in
-   its own right — a pseudo-element can be one — so it spans both columns
-   rather than just the one the buttons sit in. */
-.hero-inner::after {
-  content: '';
-  grid-column: 1 / -1;
-  border-top: var(--rule);
-  pointer-events: none;
+/* One rule under the buttons, the width of the column they stand in. The
+   full-width version that ran under the records as well is gone. */
+.hero-actions {
+  padding-bottom: clamp(1rem, .7rem + 1.2vw, 1.6rem);
+  border-bottom: 1px solid var(--deck-rule);
 }
 
 /* Both the same width, whatever the words in them. They are a pair offering
@@ -2343,7 +2337,6 @@
   .hero-lede    { grid-column: 1; grid-row: 3; }
   .now          { grid-column: 1; grid-row: 4; }
   .hero-actions { grid-column: 1; grid-row: 5; }
-  .hero-inner::after { grid-row: 6; }
 
   .hero-rack {
     grid-column: 2;
