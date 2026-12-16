@@ -134,11 +134,7 @@
    pinned hero and showed through the hole the record opened. Nothing is
    pinned any more and nothing is cut out, so it simply follows the hero —
    and the catalogue now starts one screen in rather than three. */
-.section--under-hero {
-  position: relative;
-  z-index: 0;
-  padding-top: clamp(3.5rem, 2rem + 6vw, 8rem);
-}
+
 
 /* ambient lamp glow behind the record */
 .hero-stage::before {
@@ -161,11 +157,13 @@
   margin-inline: auto;
   padding: calc(var(--header-h) + clamp(.75rem, .4rem + 1.2vw, 1.75rem)) var(--gut) clamp(1rem, .6rem + 1.2vw, 2rem);
   display: grid;
-  /* A flat list of rows — rail, sign, records, line, deck, buttons — packed
-     to the middle of the screen, with the spare height falling above and
-     below rather than between them. On a wide screen the block below lifts
-     the records out of this stack and stands them in a second column. */
-  align-content: center;
+  /* A flat list of rows — rail, sign, records, deck, buttons, rule, shelf —
+     packed from the top. It used to be packed to the middle, which on a tall
+     screen meant empty counter above the rail and below the buttons; the
+     shelf of new stock fills the bottom now instead. On a wide screen the
+     block below lifts the records out of this stack and stands them in a
+     second column. */
+  align-content: start;
   row-gap: clamp(.8rem, .4rem + 1vw, 1.4rem);
 }
 
@@ -273,7 +271,34 @@
   grid-column: 1 / -1;
   border-top: var(--rule);
   pointer-events: none;
+  order: 1;   /* under the buttons and above the shelf, on a phone too */
 }
+
+/* --- the shelf: newest stock, closing the first screen --- */
+.hero-shelf {
+  grid-column: 1 / -1;
+  order: 2;
+  min-width: 0;
+  pointer-events: auto;
+  padding-top: clamp(.25rem, .1rem + .5vw, .75rem);
+}
+
+.hero-shelf .sec-head { align-items: flex-end; }
+.hero-shelf .eyebrow { margin: 0; }
+
+.hero-shelf__title {
+  font-size: clamp(1.6rem, 1rem + 2.2vw, 3rem);
+  line-height: .95;
+  margin: .35rem 0 0;
+  color: var(--deck-fg);
+}
+
+.hero-shelf .rail { margin-top: clamp(.9rem, .5rem + 1vw, 1.5rem); }
+
+/* The hero is dark in both themes, so everything on the shelf takes its
+   colours from the counter rather than from the page. */
+.hero-shelf .link-cat { color: var(--deck-fg); }
+.hero-shelf .rail__btn { color: var(--deck-fg); border-color: var(--deck-rule); }
 
 /* Both the same width, whatever the words in them. They are a pair offering
    two ways into the same stock, and one of them being half the size of the
@@ -2412,6 +2437,7 @@
   .now          { grid-column: 1; grid-row: 4; }
   .hero-actions { grid-column: 1; grid-row: 5; }
   .hero-inner::after { grid-row: 6; }
+  .hero-shelf { grid-row: 7; }
 
   .hero-rack {
     grid-column: 2;

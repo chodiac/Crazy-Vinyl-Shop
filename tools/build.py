@@ -474,39 +474,36 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         <a class="btn" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
         <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
       </div>
-    </div>
 
-
-  </div>
-</section>
-
-<!-- The hole the record opens lands on this section, so whatever sits here
-     is the first thing the shop shows after the hero. The departments list
-     used to; it was five rows of links the navigation already carries, and
-     it stood between the visitor and the stock. The stock is here instead,
-     as one row you page through rather than a block of rows you scroll past. -->
-<section class="section paper grooved section--under-hero" id="ponuda">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        {eyebrow(h['newInEyebrow'], paper=True, key='home.newInEyebrow')}
-        <h2 class="t-display t-display--lg" style="padding-top:.5rem" data-cms="home.newInTitle">{e(h['newInTitle'])}</h2>
-      </div>
-      <div class="sec-head__side">
-        <div class="rail__nav">
-          <button type="button" class="rail__btn" data-rail="prev" aria-controls="newIn" aria-label="Prethodne ploče">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
-          </button>
-          <button type="button" class="rail__btn" data-rail="next" aria-controls="newIn" aria-label="Sledeće ploče">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5"/></svg>
-          </button>
+      <!-- The newest stock, on the first screen. It used to be the section
+           after the hero; on a tall screen the hero was centring itself in
+           empty counter above and below while the stock waited underneath.
+           Now the counter is the shelf. One row you page through. -->
+      <section class="hero-shelf" id="ponuda" aria-labelledby="newInTitle">
+        <div class="sec-head">
+          <div>
+            {eyebrow(h['newInEyebrow'], key='home.newInEyebrow')}
+            <h2 class="t-display hero-shelf__title" id="newInTitle" data-cms="home.newInTitle">{e(h['newInTitle'])}</h2>
+          </div>
+          <div class="sec-head__side">
+            <div class="rail__nav">
+              <button type="button" class="rail__btn" data-rail="prev" aria-controls="newIn" aria-label="Prethodne ploče">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
+              </button>
+              <button type="button" class="rail__btn" data-rail="next" aria-controls="newIn" aria-label="Sledeće ploče">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5"/></svg>
+              </button>
+            </div>
+            <a class="link-cat" href="{e(h['newInLinkHref'])}" data-cms="home.newInLinkLabel">{e(h['newInLinkLabel'])}</a>
+          </div>
         </div>
-        <a class="link-cat" href="{e(h['newInLinkHref'])}" data-cms="home.newInLinkLabel">{e(h['newInLinkLabel'])}</a>
-      </div>
+        <div class="rail" id="newInRail">
+          <div class="rail__track" id="newIn"></div>
+        </div>
+      </section>
     </div>
-    <div class="rail" id="newInRail">
-      <div class="rail__track" id="newIn"></div>
-    </div>
+
+
   </div>
 </section>
 
