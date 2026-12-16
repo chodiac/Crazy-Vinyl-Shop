@@ -26,28 +26,28 @@
 <script type="importmap">
 {
   "imports": {
-    "../assets/js/cart.js": "../assets/js/cart.js?v=203bc2f9",
-    "../assets/js/cartpage.js": "../assets/js/cartpage.js?v=203bc2f9",
-    "../assets/js/checkout.js": "../assets/js/checkout.js?v=203bc2f9",
-    "../assets/js/config.js": "../assets/js/config.js?v=203bc2f9",
-    "../assets/js/home.js": "../assets/js/home.js?v=203bc2f9",
-    "../assets/js/main.js": "../assets/js/main.js?v=203bc2f9",
-    "../assets/js/motion.js": "../assets/js/motion.js?v=203bc2f9",
-    "../assets/js/paths.js": "../assets/js/paths.js?v=203bc2f9",
-    "../assets/js/pdp.js": "../assets/js/pdp.js?v=203bc2f9",
-    "../assets/js/rack.js": "../assets/js/rack.js?v=203bc2f9",
-    "../assets/js/shop.js": "../assets/js/shop.js?v=203bc2f9",
-    "../assets/js/store.js": "../assets/js/store.js?v=203bc2f9",
-    "../assets/js/ui.js": "../assets/js/ui.js?v=203bc2f9",
+    "../assets/js/cart.js": "../assets/js/cart.js?v=6de7b3c0",
+    "../assets/js/cartpage.js": "../assets/js/cartpage.js?v=6de7b3c0",
+    "../assets/js/checkout.js": "../assets/js/checkout.js?v=6de7b3c0",
+    "../assets/js/config.js": "../assets/js/config.js?v=6de7b3c0",
+    "../assets/js/home.js": "../assets/js/home.js?v=6de7b3c0",
+    "../assets/js/main.js": "../assets/js/main.js?v=6de7b3c0",
+    "../assets/js/motion.js": "../assets/js/motion.js?v=6de7b3c0",
+    "../assets/js/paths.js": "../assets/js/paths.js?v=6de7b3c0",
+    "../assets/js/pdp.js": "../assets/js/pdp.js?v=6de7b3c0",
+    "../assets/js/rack.js": "../assets/js/rack.js?v=6de7b3c0",
+    "../assets/js/shop.js": "../assets/js/shop.js?v=6de7b3c0",
+    "../assets/js/store.js": "../assets/js/store.js?v=6de7b3c0",
+    "../assets/js/ui.js": "../assets/js/ui.js?v=6de7b3c0",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t='dark';try{var v=localStorage.getItem('cvs.theme');if(v==='light'||v==='dark')t=v;}catch(e){}d.setAttribute('data-theme',t);var m=null;try{m=localStorage.getItem('cvs.motion');}catch(e){}if(/[?&]motion=(1|force)/.test(location.search))m='full';else if(/[?&]motion=0/.test(location.search))m='reduced';if(m==='reduced')d.classList.add('rm');})();</script>
-<link rel="stylesheet" href="../assets/css/base.css?v=203bc2f9">
-<link rel="stylesheet" href="../assets/css/components.css?v=203bc2f9">
-<link rel="stylesheet" href="../assets/css/pages.css?v=203bc2f9">
+<link rel="stylesheet" href="../assets/css/base.css?v=6de7b3c0">
+<link rel="stylesheet" href="../assets/css/components.css?v=6de7b3c0">
+<link rel="stylesheet" href="../assets/css/pages.css?v=6de7b3c0">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Crazy Vinyl Shop", "address": {"@type": "PostalAddress", "streetAddress": "Crvenog Barjaka 21", "addressLocality": "Kragujevac", "addressCountry": "RS"}, "telephone": "+381 65 9966 623", "email": "crazyvinylshopkg@gmail.com"}</script>
 </head>
 <body data-page="contact" class="">
@@ -195,27 +195,36 @@
          takes the card's height rather than a ratio of its own, which made
          it a screen tall. -->
     <div class="visit">
-      <div class="panel visit__card">
-        <span class="panel__corner">Radnja</span>
-        <p class="eyebrow eyebrow--paper">Crazy Vinyl Shop</p>
-        <p class="visit__addr">Crvenog Barjaka 21<br>Kragujevac, SRBIJA</p>
-        <div class="visit__lines">
-          <a class="visit__line" href="tel:+381659966623">
-            <span class="contact-list__k">Telefon</span>
-            <span class="visit__v">+381 65 9966 623</span>
+      <div class="visit__card visit__card--v2">
+        <div class="plate" role="img" aria-label="Crvenog Barjaka 21, Kragujevac">
+          <span class="plate__street">Crvenog Barjaka</span>
+          <span class="plate__no">21</span>
+          <span class="plate__city">Kragujevac · SRBIJA</span>
+        </div>
+        <p class="open-now" id="openNow" data-hours="{&quot;1&quot;:[600,1260],&quot;2&quot;:[600,1260],&quot;3&quot;:[600,1260],&quot;4&quot;:[600,1260],&quot;5&quot;:[600,1260],&quot;6&quot;:[600,1260],&quot;0&quot;:null}" hidden>
+          <span class="open-now__dot" aria-hidden="true"></span>
+          <span class="open-now__text"></span>
+        </p>
+        <div class="visit__tiles">
+          <a class="visit__tile" href="tel:+381659966623">
+            <span class="visit__tile-k">Pozovite</span>
+            <span class="visit__tile-v">+381 65 9966 623</span>
+            <span class="visit__tile-go" aria-hidden="true">→</span>
           </a>
-          <a class="visit__line" href="mailto:crazyvinylshopkg@gmail.com">
-            <span class="contact-list__k">E-mail</span>
-            <span class="visit__v">crazyvinylshopkg@gmail.com</span>
+          <a class="visit__tile" href="mailto:crazyvinylshopkg@gmail.com">
+            <span class="visit__tile-k">Pišite</span>
+            <span class="visit__tile-v">crazyvinylshopkg@gmail.com</span>
+            <span class="visit__tile-go" aria-hidden="true">→</span>
           </a>
         </div>
-        <div class="visit__hours">
+        <div class="week" aria-label="Radno vreme">
           <span class="contact-list__k">Radno vreme</span>
-          <div class="hours"><div class="hours__row"><span>Ponedeljak – Subota</span><span>10AM – 9PM</span></div><div class="hours__row is-closed"><span>Nedelja</span><span>Zatvoreno</span></div></div>
+          <ol class="week__days"><li class="week__day" data-d="1"><b>Pon</b><span>10AM–9PM</span></li><li class="week__day" data-d="2"><b>Uto</b><span>10AM–9PM</span></li><li class="week__day" data-d="3"><b>Sre</b><span>10AM–9PM</span></li><li class="week__day" data-d="4"><b>Čet</b><span>10AM–9PM</span></li><li class="week__day" data-d="5"><b>Pet</b><span>10AM–9PM</span></li><li class="week__day" data-d="6"><b>Sub</b><span>10AM–9PM</span></li><li class="week__day is-closed" data-d="0"><b>Ned</b><span>—</span></li></ol>
         </div>
       </div>
-      <div class="visit__map">
-        <p class="eyebrow eyebrow--paper" data-cms="contact.mapEyebrow">Lokacija</p>
+      <figure class="visit__map visit__map--v2">
+        <span class="visit__pin" aria-hidden="true"><svg viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 32 12 32s12-11.6 12-20.3C24 5.2 18.6 0 12 0z"/><circle cx="12" cy="11.5" r="4.4"/></svg></span>
+        <figcaption class="visit__map-cap" data-cms="contact.mapEyebrow">Lokacija</figcaption>
         <div class="map-embed">
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5058.979196834431!2d20.91077437619572!3d44.011167671087414!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47572182fe1f03eb%3A0xcf478c351c2d3859!2sCrazy%20Vinyl%20Shop!5e1!3m2!1sen!2srs!4v1789569888680!5m2!1sen!2srs"
@@ -224,7 +233,7 @@
             allowfullscreen
             referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
-      </div>
+      </figure>
     </div>
 
     <div class="tattoo-plate section--ring" id="tattoo">
@@ -355,6 +364,6 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script type="module" src="../assets/js/main.js?v=203bc2f9"></script>
+<script type="module" src="../assets/js/main.js?v=6de7b3c0"></script>
 </body>
 </html>

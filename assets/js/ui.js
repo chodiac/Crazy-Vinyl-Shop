@@ -801,3 +801,59 @@ export async function initChrome() {
 }
 
 export { cart, loadSite };
+
+/* "Otvoreno sada": the shop's hours against the time in Kragujevac, not the
+   visitor's clock. Days the build could not read stay silent. */
+const ACC = ['nedelju', 'ponedeljak', 'utorak', 'sredu', 'četvrtak', 'petak', 'subotu'];
+const hh = (m) => (m % 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${m / 60}h`);
+
+export function initOpenNow() {
+  const el = document.getElementById('openNow');
+  if (!el) return;
+  let hours;
+  try { hours = JSON.parse(el.dataset.hours || '{}'); } catch { return; }
+  const text = el.querySelector('.open-now__text');
+
+  const now = () => {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Belgrade', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const get = (t) => parts.find((p) => p.type === t)?.value;
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+    return { day, min: Number(get('hour')) * 60 + Number(get('minute')) };
+  };
+
+  const render = () => {
+    const { day, min } = now();
+    if (day < 0 || !(String(day) in hours)) { el.hidden = true; return; }
+    const today = hours[day];
+    let open = false, line = '';
+    if (today && min >= today[0] && min < today[1]) {
+      open = true;
+      line = `<b>Otvoreno sada</b> · do ${hh(today[1])}`;
+    } else if (today && min < today[0]) {
+      line = `<b>Zatvoreno</b> · otvaramo danas u ${hh(today[0])}`;
+    } else {
+      for (let k = 1; k <= 7; k++) {
+        const d = (day + k) % 7, h = hours[d];
+        if (h) {
+          line = `<b>Zatvoreno</b> · otvaramo ${k === 1 ? 'sutra' : 'u ' + ACC[d]} u ${hh(h[0])}`;
+          break;
+        }
+      }
+      if (!line) line = '<b>Zatvoreno</b>';
+    }
+    el.classList.toggle('is-open', open);
+    el.classList.toggle('is-closed', !open);
+    text.innerHTML = line;
+    el.hidden = false;
+  };
+
+  render();
+  setInterval(render, 60_000);
+
+  // the week strip on Kontakt: today's cell lit
+  const today = now().day;
+  document.querySelectorAll(`.week__day[data-d="${today}"]`).forEach((li) => li.classList.add('is-today'));
+}
+

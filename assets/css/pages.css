@@ -2437,19 +2437,19 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   .visit-home__cta { margin-top: calc(var(--u) * 1); }
   .visit-home__side { gap: calc(var(--u) * 2.2); }
 
-  .plate {
+  .visit-home .plate {
     column-gap: calc(var(--u) * 3);
     padding: calc(var(--u) * 3) calc(var(--u) * 3.6);
     border-radius: calc(var(--u) * 1.2);
     box-shadow: inset 0 0 0 calc(var(--u) * .55) var(--paper-ink),
                 inset 0 0 0 calc(var(--u) * .75) rgba(231, 220, 196, .85);
   }
-  .plate__street { font-size: calc(var(--u) * 5.4); }
-  .plate__city { font-size: clamp(.8rem, var(--u) * 1.5, 1.15rem); margin-top: calc(var(--u) * 1); }
-  .plate__no { font-size: calc(var(--u) * 8.5); padding-left: calc(var(--u) * 3); }
+  .visit-home .plate__street { font-size: calc(var(--u) * 5.4); }
+  .visit-home .plate__city { font-size: clamp(.8rem, var(--u) * 1.5, 1.15rem); margin-top: calc(var(--u) * 1); }
+  .visit-home .plate__no { font-size: calc(var(--u) * 8.5); padding-left: calc(var(--u) * 3); }
 
-  .open-now { font-size: clamp(.8rem, var(--u) * 1.5, 1.1rem); }
-  .open-now__dot { width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); }
+  .visit-home .open-now { font-size: clamp(.8rem, var(--u) * 1.5, 1.1rem); }
+  .visit-home .open-now__dot { width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); }
 
   .visit-home__facts {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -3498,3 +3498,134 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 .parcel__stamp:hover { rotate: 0deg; background: var(--terra-dark); color: var(--paper); }
 .parcel__stamp { width: 8rem; height: 8rem; }
 .parcel__stamp b { white-space: nowrap; font-size: .68rem; }
+
+/* --- Kontakt: the shop's card as its street sign, two tiles and the week;
+   the map pinned up beside it --- */
+.visit__card--v2 {
+  display: grid;
+  align-content: start;
+  gap: clamp(1rem, .7rem + 1vw, 1.5rem);
+}
+.visit__card--v2 .plate { justify-self: stretch; }
+.visit__card--v2 .open-now { margin: 0; }
+
+.visit__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.visit__tile {
+  position: relative;
+  display: grid;
+  gap: .3rem;
+  padding: 1rem 2.6rem 1rem 1.1rem;
+  border: 2px solid var(--paper-ink);
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--paper-ink);
+  transition: translate .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
+}
+.visit__tile:hover { translate: -2px -2px; box-shadow: 6px 6px 0 var(--terra-dark); }
+.visit__tile-k {
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--terra-dark);
+}
+.visit__tile-v {
+  font-family: var(--ff);
+  font-variation-settings: 'wdth' 100, 'wght' 750;
+  font-size: clamp(1rem, .9rem + .4vw, 1.25rem);
+  overflow-wrap: anywhere;
+}
+.visit__tile-go {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 1.3rem;
+  transition: translate .25s var(--ease);
+}
+.visit__tile:hover .visit__tile-go { translate: 4px -50%; color: var(--terra-dark); }
+
+/* the week: seven cells, closed ones struck through, today lit */
+.week { display: grid; gap: .55rem; }
+.week__days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 2px solid var(--paper-ink);
+}
+.week__day {
+  display: grid;
+  justify-items: center;
+  gap: .35rem;
+  padding: .7rem .2rem;
+  text-align: center;
+}
+.week__day + .week__day { border-left: 1px solid var(--paper-ink-16); }
+.week__day b {
+  font-family: var(--ff-mono);
+  font-size: var(--step--1);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.week__day span { font-family: var(--ff-mono); font-size: .66rem; letter-spacing: .02em; color: var(--paper-ink-60); white-space: nowrap; }
+.week__day.is-closed { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--paper-ink-16) 6px 7px); }
+.week__day.is-closed b { color: var(--paper-ink-40); }
+.week__day.is-today { background: var(--paper-ink); color: var(--paper); }
+.week__day.is-today span { color: color-mix(in srgb, var(--paper) 75%, transparent); }
+.week__day.is-today b { color: var(--terra); }
+@media (max-width: 520px) {
+  .week__day span { font-size: .56rem; writing-mode: vertical-rl; rotate: 180deg; }
+}
+
+/* the map, pinned up: heavy frame, offset shadow, a tilt that straightens */
+.visit__map--v2 {
+  position: relative;
+  margin: 0;
+  display: block;
+  padding: .6rem;
+  background: var(--paper);
+  border: 2px solid var(--paper-ink);
+  box-shadow: 8px 8px 0 var(--paper-ink);
+  rotate: -.6deg;
+  transition: rotate .4s var(--ease);
+}
+.visit__map--v2:hover { rotate: 0deg; }
+.visit__map--v2 .map-embed { height: 100%; min-height: 22rem; }
+.visit__map--v2 .map-embed iframe { width: 100%; height: 100%; display: block; border: 0; }
+.visit__map-cap {
+  position: absolute;
+  z-index: 2;
+  left: 1.4rem;
+  top: -.95rem;
+  padding: .35rem .7rem;
+  background: var(--terra-dark);
+  color: var(--paper);
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  rotate: -2deg;
+}
+.visit__pin {
+  position: absolute;
+  z-index: 2;
+  right: 1.4rem;
+  top: -1.3rem;
+  width: 2rem;
+  filter: drop-shadow(2px 3px 0 var(--paper-ink));
+  animation: pin-drop 2.6s var(--ease) infinite;
+}
+.visit__pin path { fill: var(--terra-dark); }
+.visit__pin circle { fill: var(--paper); }
+@keyframes pin-drop { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -6px; } 90% { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .visit__pin { animation: none; } }
+@media (max-width: 899px) {
+  .visit__map--v2 .map-embed { aspect-ratio: 4 / 3; min-height: 0; height: auto; }
+}
+/* the e-mail is long: the two tiles stack until there is room for both */
+.visit__tiles { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1500px) { .visit__tiles { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
+.visit__tile-v { overflow-wrap: normal; white-space: nowrap; }
+.visit__tiles { grid-template-columns: repeat(2, minmax(0, auto)); justify-content: start; }
+@media (max-width: 1180px) { .visit__tiles { grid-template-columns: minmax(0, 1fr); } }

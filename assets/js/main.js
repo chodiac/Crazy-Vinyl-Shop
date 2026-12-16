@@ -2,7 +2,7 @@
    main.js — boot. Shared chrome always; page modules on demand.
    ========================================================================== */
 
-import { initChrome, toast } from './ui.js';
+import { initChrome, toast, initOpenNow } from './ui.js';
 import { initMotion } from './motion.js';
 
 const page = document.body.dataset.page || '';
@@ -15,6 +15,7 @@ const VER = new URL(import.meta.url).search;
 async function boot() {
   try {
     await initChrome();
+    initOpenNow();
   } catch (err) {
     // The catalogue failed to load — say so instead of leaving empty shelves.
     console.error('[cvs] katalog nije učitan', err);

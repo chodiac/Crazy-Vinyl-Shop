@@ -1034,6 +1034,22 @@ def contact_body(site, pages):
     store = site['store']
     tattoo = site['tattoo']
     hours_rows = hours_grouped(store.get('hours') or ())
+    hours_json = json.dumps(hours_by_weekday(store.get('hours') or ()), separators=(',', ':'))
+    m = re.match(r'^(.*?)\s+(\d+\w*)$', (store.get('street') or '').strip())
+    plate_street, plate_no = (m.group(1), m.group(2)) if m else (store.get('street') or '', '')
+    # the week as seven cells, in the shop's own order; home.js-free, the
+    # current day is marked by ui.js from data-d
+    cells = []
+    for row in store.get('hours') or ():
+        day = (row.get('day') or '').strip()
+        t = (row.get('time') or '').strip()
+        d = DAY_INDEX.get(day.lower())
+        closed = t.lower().startswith('zatvoreno')
+        cells.append(
+            f'<li class="week__day{" is-closed" if closed else ""}"'
+            + (f' data-d="{d}"' if d is not None else '')
+            + f'><b>{e(day[:3])}</b><span>{e("—" if closed else t.replace(" – ", "–"))}</span></li>')
+    week_cells = ''.join(cells)
     return f'''<section class="page-head">
   <div class="page-head__disc" aria-hidden="true">{vinyl(label='KG', speed=0.6)}</div>
   <div class="wrap page-head__inner">
@@ -1053,27 +1069,36 @@ def contact_body(site, pages):
          takes the card's height rather than a ratio of its own, which made
          it a screen tall. -->
     <div class="visit">
-      <div class="panel visit__card">
-        <span class="panel__corner">Radnja</span>
-        {eyebrow('Crazy Vinyl Shop', paper=True)}
-        <p class="visit__addr">{e(store['street'])}<br>{e(store['city'])}, {e(site['brand']['country'])}</p>
-        <div class="visit__lines">
-          <a class="visit__line" href="tel:{e(store['phoneHref'])}">
-            <span class="contact-list__k">Telefon</span>
-            <span class="visit__v">{e(store['phone'])}</span>
+      <div class="visit__card visit__card--v2">
+        <div class="plate" role="img" aria-label="{e(store['street'])}, {e(store['city'])}">
+          <span class="plate__street">{e(plate_street)}</span>
+          <span class="plate__no">{e(plate_no)}</span>
+          <span class="plate__city">{e(store['city'])} · {e(site['brand']['country'])}</span>
+        </div>
+        <p class="open-now" id="openNow" data-hours="{e(hours_json)}" hidden>
+          <span class="open-now__dot" aria-hidden="true"></span>
+          <span class="open-now__text"></span>
+        </p>
+        <div class="visit__tiles">
+          <a class="visit__tile" href="tel:{e(store['phoneHref'])}">
+            <span class="visit__tile-k">Pozovite</span>
+            <span class="visit__tile-v">{e(store['phone'])}</span>
+            <span class="visit__tile-go" aria-hidden="true">→</span>
           </a>
-          <a class="visit__line" href="mailto:{e(store['email'])}">
-            <span class="contact-list__k">E-mail</span>
-            <span class="visit__v">{e(store['email'])}</span>
+          <a class="visit__tile" href="mailto:{e(store['email'])}">
+            <span class="visit__tile-k">Pišite</span>
+            <span class="visit__tile-v">{e(store['email'])}</span>
+            <span class="visit__tile-go" aria-hidden="true">→</span>
           </a>
         </div>
-        <div class="visit__hours">
+        <div class="week" aria-label="Radno vreme">
           <span class="contact-list__k">Radno vreme</span>
-          <div class="hours">{hours_rows}</div>
+          <ol class="week__days">{week_cells}</ol>
         </div>
       </div>
-      <div class="visit__map">
-        {eyebrow(c['mapEyebrow'], paper=True, key='contact.mapEyebrow')}
+      <figure class="visit__map visit__map--v2">
+        <span class="visit__pin" aria-hidden="true"><svg viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 32 12 32s12-11.6 12-20.3C24 5.2 18.6 0 12 0z"/><circle cx="12" cy="11.5" r="4.4"/></svg></span>
+        <figcaption class="visit__map-cap" data-cms="contact.mapEyebrow">{e(c['mapEyebrow'])}</figcaption>
         <div class="map-embed">
           <iframe
             src="{e(c['mapEmbedUrl'])}"
@@ -1082,7 +1107,7 @@ def contact_body(site, pages):
             allowfullscreen
             referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
-      </div>
+      </figure>
     </div>
 
     {tattoo_block(site)}
