@@ -159,8 +159,10 @@
   align-content: center;
   gap: clamp(.5rem, .3rem + .6vw, 1rem);
   rotate: -8deg;
-  filter: grayscale(1) contrast(1.1);
-  opacity: .34;
+  /* half the colour left in: enough that the wall reads as a shop, not so
+     much that it fights the line in front */
+  filter: grayscale(.45) saturate(1.1) contrast(1.05);
+  opacity: .32;
   pointer-events: none;
 }
 .hero-wall__row {
@@ -189,7 +191,12 @@
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 60% 55% at 50% 50%, color-mix(in srgb, var(--room-mid) 70%, transparent), transparent 75%),
+    radial-gradient(ellipse 60% 55% at 50% 50%, color-mix(in srgb, var(--room-mid) 62%, transparent), transparent 75%),
+    /* the shop's own colours, washed over the wall from the corners */
+    radial-gradient(ellipse 55% 60% at 0% 15%, color-mix(in srgb, var(--terra) 45%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 100% 80%, color-mix(in srgb, #6a3df0 38%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 45% at 95% 5%, color-mix(in srgb, var(--amber) 28%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 10% 95%, color-mix(in srgb, #1f9aa8 26%, transparent), transparent 70%),
     linear-gradient(to bottom, color-mix(in srgb, var(--room-mid) 55%, transparent) 0%, transparent 22%, transparent 70%, var(--room-mid) 100%);
 }
 
@@ -215,7 +222,7 @@
   transition: opacity 1.2s ease;
   border-radius: 50%;
 }
-.hero-glow i.is-on { opacity: .55; }
+.hero-glow i.is-on { opacity: .7; }
 :root[data-theme='light'] .hero-glow i.is-on { opacity: .4; }
 :root[data-theme='light'] .hero-wall { opacity: .22; }
 
@@ -3223,3 +3230,7 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   .hero-word--img img { max-height: 26svh; }
   .hero-inner { row-gap: clamp(.45rem, .2rem + .5vw, .85rem); }
 }
+
+/* the heading in full white, over everything else in the hero */
+.hero-stage .hero-inner--crate .hero-lede { color: var(--deck-fg); }
+:root:not([data-theme='light']) .hero-stage .hero-inner--crate .hero-lede { color: #fff; }
