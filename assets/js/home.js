@@ -344,63 +344,8 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
       onPick?.(d);
     }
   });
-  /* Grab and pull: the whole line follows the hand, and on letting go it
-     settles on the sleeve nearest the middle. A pull of a few pixels is
-     still a click. */
-  let drag = null;
-  let dragged = false;
-  const pitch = () => { const m = metrics(); return m.s + m.gap; };
-  stage.addEventListener('dragstart', (ev) => ev.preventDefault());
-  stage.addEventListener('pointerdown', (ev) => {
-    if (ev.button !== 0) return;
-    drag = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, dx: 0, live: false };
-    dragged = false;
-  });
-  stage.addEventListener('pointermove', (ev) => {
-    if (!drag || ev.pointerId !== drag.id) return;
-    const dx = ev.clientX - drag.x;
-    if (!drag.live) {
-      // sideways first; up and down is left to the page's own scroll
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(ev.clientY - drag.y)) return;
-      drag.live = true;
-      dragged = true;
-      stage.setPointerCapture(ev.pointerId);
-      root.classList.add('is-dragging');
-      onHover?.(true);
-    }
-    drag.dx = dx;
-    stage.style.translate = `${dx.toFixed(1)}px 0`;
-  });
-  const drop = (ev) => {
-    if (!drag || ev.pointerId !== drag.id) return;
-    const { dx, live } = drag;
-    drag = null;
-    if (!live) return;
-    root.classList.remove('is-dragging');
-    const d = -Math.round(dx / pitch());
-    stage.style.translate = '';
-    if (d) onPick?.(d);
-    if (ev.pointerType !== 'mouse') onHover?.(false);
-  };
-  stage.addEventListener('pointerup', drop);
-  stage.addEventListener('pointercancel', drop);
-  // A click that ends a pull is not a click on a sleeve.
-  stage.addEventListener('click', (ev) => {
-    if (dragged) { ev.preventDefault(); ev.stopImmediatePropagation(); dragged = false; }
-  }, true);
-  // Two-finger sideways swipe on a trackpad: one sleeve per gesture.
-  let wheelAt = 0;
-  root.addEventListener('wheel', (ev) => {
-    if (Math.abs(ev.deltaX) <= Math.abs(ev.deltaY) || Math.abs(ev.deltaX) < 12) return;
-    ev.preventDefault();
-    const now = performance.now();
-    if (now - wheelAt < 450) return;
-    wheelAt = now;
-    onPick?.(ev.deltaX > 0 ? 1 : -1);
-  }, { passive: false });
-
-  root.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') onHover?.(true); });
-  root.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') onHover?.(false); });
+  root.addEventListener('pointerenter', () => onHover?.(true));
+  root.addEventListener('pointerleave', () => onHover?.(false));
   // The middle sleeve is as big as the row lets it be: the height left once
   // the address, heading, deck and buttons have theirs, capped by the width
   // so three sleeves still show across. A tall screen gets bigger records,
@@ -496,9 +441,12 @@ export async function initHome() {
   }
 
   /* ---- novo u ponudi: real newest titles ---- */
+  const onShelf = new Set();   // so Sa gramofona shows other sleeves
   const newIn = $('#newIn');
   if (newIn) {
-    const picks = newest(products, NEW_COUNT);
+    // Titles marked "Istaknuto" have their own place in Sa gramofona.
+    const picks = newest(products.filter((p) => !p.featured), NEW_COUNT);
+    for (const p of picks) onShelf.add(p.slug);
     renderGrid(newIn, picks);
     // after the cards exist, or there is nothing to measure a page against
     initRail($('#newInRail'));
@@ -520,7 +468,10 @@ export async function initHome() {
   /* ---- selected records: editorial spreads ---- */
   const selected = $('#selected');
   if (selected) {
-    const pool = newest(products.filter((p) => p.available));
+    const all = newest(products.filter((p) => p.available));
+    // other sleeves than the shelf right above it
+    const rest = all.filter((p) => !onShelf.has(p.slug));
+    const pool = rest.length >= SELECTED_COUNT ? rest : all;
     const picks = [];
     // A title marked as featured in the admin goes first: that is the whole
     // point of the flag. Everything below is the fallback for when nothing
