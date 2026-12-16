@@ -9,7 +9,7 @@ its own <main>.
 import html
 import json
 
-SITE_URL = 'https://crazyvinylshop.rs'
+SITE_URL = 'https://crazyvinylshop.com'
 GSAP = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5'
 THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0'
 

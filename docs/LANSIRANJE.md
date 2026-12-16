@@ -1,46 +1,90 @@
 # Lansiranje — šta je spremno, a šta ostaje
 
-Stanje na dan 2. decembra 2026. Sajt je statičan: 233 HTML strane, 220 naslova,
+Stanje na dan 15. decembra 2026. Sajt je statičan: 233 HTML strane, 220 naslova,
 0 pokvarenih linkova. Nema tajnih ključeva u browser kodu i ništa ne glumi
 uspešno plaćanje.
 
 ## 1. Kako sajt stiže na server
 
-Svaki `push` na `main` i svako objavljivanje iz `/admin` pokreće GitHub Action.
-Posle builda i audita Action pakuje `_bundle` — to je ceo sajt i ništa drugo
-(bez `tools/`, `supabase/`, `docs/`, `.git`).
+Ovo više nije ručan posao. Svaki `push` na `main` i svako objavljivanje iz
+`/admin` pokreće GitHub Action: build, audit, pa `lftp` koji šalje `_bundle`
+pravo na hosting. Izmena u adminu je na sajtu za par minuta, bez ičije ruke.
 
-1. GitHub → **Actions** → poslednji uspešan run → sekcija **Artifacts**
-2. Skini **crazy-vinyl-shop-site**
-3. Raspakuj sadržaj u document root (`public_html` ili šta hosting zove)
+Na serveru (unlimited.rs, cPanel) stoji nalog `deploy@crazyvinylshop.rs` koji
+ume samo da piše u document root prodavnice i nigde drugde. Lozinka mu je u
+GitHub secrets, ne u skripti.
 
-`.htaccess` ide zajedno sa ostalim fajlovima. On podešava našu 404 stranu,
-gasi listanje direktorijuma, forsira https bez `www`, uključuje kompresiju i
-postavlja koliko dugo browser sme da drži koji fajl. Ako je server nginx, taj
-fajl se prosto ignoriše i ništa se ne lomi.
+Brisanje starih fajlova je namerno **isključeno** (`DEPLOY_DELETE` nije
+postavljen). Dok se ne uverimo da deploy sleće tačno gde treba, bolje je da
+zaostane neki stari fajl nego da pogrešna putanja obriše tuđi sajt. Kad
+nekoliko deploya prođe čisto, upali ga.
 
-GitHub Pages ostaje uključen i servira isti bundle — zgodno za proveru pre
-nego što domen pređe.
+GitHub Pages ostaje uključen i servira isti bundle — zgodno za proveru.
 
 ## 2. Domen
 
-Ceo sajt je građen za **https://crazyvinylshop.rs** (bez `www`). To stoji u
-`canonical` tagu svake strane, u `sitemap.xml`, u `robots.txt` i u og linkovima.
+Sajt se seli sa `.rs` na **https://crazyvinylshop.com** (bez `www`). Razlog
+nije izbor nego prepreka: `.rs` je registrovan kod Telekoma Srbija, a izmena
+DNS zapisa je tamo zaključana i niko se ne javlja. `.com` je kupljen da nas to
+ne drži.
 
-Ako domen na kraju bude drugačiji, javi — menja se jedna linija
-(`SITE_URL` u `tools/template.py`) i sajt se prebilduje.
+Taj domen stoji u `canonical` tagu svake strane, u `sitemap.xml`, u
+`robots.txt`, u og linkovima i u JSON-LD podacima. Sve se izvodi iz jedne
+linije — `SITE_URL` u `tools/template.py` — pa ako domen ikad opet promeni,
+menja se ta linija i sajt se prebilduje.
 
-Za druga: A zapis na IP servera, i `www` kao CNAME na goli domen. Potreban je
-SSL sertifikat (Let's Encrypt kroz cPanel je dovoljan) — bez njega `.htaccess`
-pravilo za https vrti redirekciju u krug.
+### Šta treba uraditi
+
+1. **Kod registrara gde je kupljen `.com`** — nameserveri na:
+   `dns1.unlimited.rs`, `dns2.unlimited.rs`, `dns3.unlimited.rs`,
+   `dns4.unlimited.rs`. Propagacija zna da traje do 24 sata.
+2. **U cPanel-u** — dodati `crazyvinylshop.com` kao addon domen, sa document
+   rootom **istim** kao postojeći (`/home/markmywo/crazyvinylshop.rs`). Tako
+   oba domena serviraju iste fajlove i deploy ostaje jedan.
+3. **AutoSSL** — kad DNS prohoda, cPanel sam izda sertifikat za `.com`. Bez
+   njega `.htaccess` pravilo za https vrti preusmerenje u krug, pa sajt ne
+   otvarati dok katanac ne stoji.
+4. **Supabase** → Authentication → URL Configuration — dodati
+   `https://crazyvinylshop.com/admin/` među dozvoljene adrese, inače prijava
+   u admin baca korisnika na pogrešno mesto.
+5. **GitHub secret `DEPLOY_HOST`** — sada je IP adresa i tako radi. Kad DNS
+   prohoda, može da pređe na `crazyvinylshop.com`.
+
+### Stari `.rs` domen — ne gasiti ga
+
+Na `.rs` je godinama stajao WordPress sa 1.479 adresa koje Google i dalje
+drži u indeksu. Stranica sa porukom „preselili smo se" i linkom **nije**
+preusmerenje: čoveku pomaže, pretrazi ne znači ništa, i sve što je stari sajt
+zaradio se gubi.
+
+U `.htaccess` već stoji pravilo koje `.rs` (sa `www` i bez) 301 šalje na
+`.com`, uz očuvanu putanju — a stare `/vinyls/` adrese se odmah zatim prevode
+u nove `/proizvod/`. Ono ne radi ništa dok `.rs` ne bude uperen na ovaj
+server, i ne košta ništa dok čeka.
+
+Znači: čim se Telekom javi, `.rs` nameserveri idu na iste `unlimited.rs`
+adrese i preusmerenje proradi samo od sebe. `.rs` je plaćen do 1. marta 2027.
+Vredi ga produžiti bar još godinu dana posle toga — to je jeftino osiguranje
+za rang koji je stari sajt gradio godinama.
+
+**Pažnja pre menjanja `.rs` nameservera:** MX zapis tog domena pokazuje na
+sam domen, pa ako postoji aktivan mejl `@crazyvinylshop.rs`, prebacivanje
+nameservera preusmerava i poštu. To je jedina stvar ovde koja može tiho da
+se pokvari — proveriti pre nego što se dira.
 
 ## 3. Posle prebacivanja — pet provera
 
-- [ ] `https://crazyvinylshop.rs` se otvara i ima katanac
-- [ ] `https://www.crazyvinylshop.rs` prebacuje na goli domen
+- [ ] `https://crazyvinylshop.com` se otvara i ima katanac
+- [ ] `https://www.crazyvinylshop.com` prebacuje na goli domen
 - [ ] izmišljena adresa (`/nema-ovoga/`) daje našu 404 stranu, ne hosting
 - [ ] `/admin` se otvara i prijava radi
 - [ ] jedna probna porudžbina stigne tamo gde treba (vidi tačku 5)
+
+Kasnije, kad `.rs` bude uperen ovamo, još dve:
+
+- [ ] `https://crazyvinylshop.rs/` vodi na `.com` sa kodom 301
+- [ ] `https://crazyvinylshop.rs/vinyls/portishead-dummy/` završi na
+      `/proizvod/portishead-dummy-vinil/`
 
 ## 4. Katalog — posao u `/admin`
 

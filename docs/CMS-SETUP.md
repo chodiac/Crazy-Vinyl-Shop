@@ -128,7 +128,7 @@ Email → Allow new users to sign up: off**.
 ### Password reset e-mails
 
 Supabase sends them. **Authentication → URL Configuration → Redirect URLs** must
-include `https://crazyvinylshop.rs/admin/` (and your Pages URL if different),
+include `https://crazyvinylshop.com/admin/` (and your Pages URL if different),
 or the link in the mail will be rejected.
 
 ## 2. GitHub
@@ -175,6 +175,74 @@ Until this is done, publishing still works and the content is stored — the
 admin says so and you run **Actions → Build and deploy → Run workflow** by
 hand.
 
+## 3b. Being told an order arrived
+
+An order lands in `public.orders` and nothing else happens. Until this is set
+up, the only way the shop learns of a sale is somebody opening **Porudžbine**
+and looking — and the first two orders this shop received both sat unnoticed
+that way. A missed order is a customer who already decided to buy.
+
+The `notify-order` function turns each new row into an e-mail.
+
+1. **An account on [resend.com](https://resend.com)** — the free tier is far
+   more than a record shop needs. Register it with the address the orders
+   should reach, because the shared sender (`onboarding@resend.dev`) delivers
+   only to the account's own address until a domain is verified. Copy an API
+   key.
+2. **Edge Functions → Deploy a new function**, name it `notify-order`, paste
+   `supabase/functions/notify-order/index.ts`.
+   With the CLI: `supabase functions deploy notify-order --no-verify-jwt`.
+
+   `--no-verify-jwt` is not optional. A database webhook is not a logged-in
+   user and sends no JWT; with verification on, every notification is
+   rejected before it runs.
+3. **Edge Functions → Secrets**:
+
+   | Name | Value |
+   | --- | --- |
+   | `ORDER_WEBHOOK_SECRET` | any long random string you invent |
+   | `RESEND_API_KEY` | from step 1 |
+   | `ORDER_EMAIL_TO` | where orders should arrive; several, comma separated |
+   | `ORDER_EMAIL_FROM` | optional, see below |
+
+4. **Database → Webhooks → Create a new hook**:
+
+   | Field | Value |
+   | --- | --- |
+   | Table | `public.orders` |
+   | Events | **Insert** only |
+   | Type | Supabase Edge Function → `notify-order` |
+   | HTTP header | `x-notify-secret` = the same string as `ORDER_WEBHOOK_SECRET` |
+
+   Insert only. A status change is not a new order and should not mail
+   anybody; the function ignores anything else anyway, but there is no reason
+   to wake it.
+
+That header is the whole of the security. The function is deployed without
+JWT verification, so without the shared secret anyone who learned the URL
+could post a fake order into the shop's inbox. Treat it like a password: it
+belongs in Supabase's secrets and nowhere else.
+
+### Sending from the shop's own address
+
+`onboarding@resend.dev` works with no DNS setup at all, which is why it is the
+default, but it can only deliver to the address that owns the Resend account
+and it looks like what it is. Once `crazyvinylshop.com` resolves, verify the
+domain in Resend (it gives you the DNS records to add in cPanel) and set
+`ORDER_EMAIL_FROM` to something like
+`Crazy Vinyl Shop <porudzbine@crazyvinylshop.com>`. Nothing else changes.
+
+### Checking it works
+
+Place an order on the site with obviously fake details. The e-mail should
+arrive within seconds. If it does not, **Edge Functions → notify-order →
+Logs** says why: `Not configured` means a secret is missing, `Forbidden`
+means the webhook's header and the secret do not match, and `Resend refused`
+carries that service's own complaint.
+
+Replying to the notification writes to the customer — the function sets
+`reply_to` to their address.
+
 ### Allowed origins
 
 A browser will only call the function from an origin the function names back.
@@ -182,8 +250,8 @@ A browser will only call the function from an origin the function names back.
 
 ```
 https://chodiac.github.io      GitHub Pages
-https://crazyvinylshop.rs      the custom domain
-https://www.crazyvinylshop.rs
+https://crazyvinylshop.com     the custom domain
+https://www.crazyvinylshop.com
 http://localhost:5180          local preview
 http://127.0.0.1:5180
 ```

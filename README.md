@@ -39,7 +39,7 @@ python tools/audit.py
 Generated pages link **relatively** — `./assets/...` from the root, `../../assets/...`
 from a product page. That is why the site works unchanged at:
 
-- a real domain root (`crazyvinylshop.rs`)
+- a real domain root (`crazyvinylshop.com`)
 - a GitHub Pages **project** site (`user.github.io/repo/`)
 - a GitHub Pages **user** site (`user.github.io/`)
 - a plain folder opened from disk
@@ -415,5 +415,6 @@ works with no credentials at all.
 | `admin/` | the panel (static, vanilla ES modules) |
 | `supabase/migrations/` | schema, RLS policies, seed |
 | `supabase/functions/publish/` | Edge Function that triggers the rebuild |
+| `supabase/functions/notify-order/` | Edge Function that e-mails the shop when an order arrives |
 | `tools/content.py` | Supabase to `data/*.json` and back |
 | `.github/workflows/build-deploy.yml` | build and deploy |
