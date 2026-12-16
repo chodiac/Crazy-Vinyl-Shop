@@ -2427,7 +2427,7 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 @media (min-width: 900px) {
   .section.visit-home {
     /* a sixtieth of the height the footer leaves, capped by the width */
-    --u: max(5px, min((100svh - var(--foot-h, 450px)) / 60, .56vw));
+    --u: max(5px, min((100svh - var(--foot-h, 450px)) / 78, .5vw));
     padding-block: calc(var(--u) * 4.5);
   }
   .visit-home__grid { gap: calc(var(--u) * 6); }
@@ -3286,3 +3286,48 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 .side-scroll.is-rail.home-frame .selected__item { width: min(80vw, calc(var(--cover) + 600px)); }
 /* the old in-hero shelf rule gave it order 2; in the frame it comes first */
 .home-frame #ponuda { order: 0; }
+
+/* --- Poseti nas: the map under the words, the tattoo studio under the
+   plate's facts --- */
+.visit-home__head { grid-template-rows: auto auto auto auto minmax(0, 1fr); }
+.visit-home__map {
+  width: 100%;
+  min-height: 9rem;
+  aspect-ratio: auto;
+  height: 100%;
+  margin-top: .6rem;
+  border: 1px solid var(--paper-ink-16);
+}
+.visit-home__map iframe { width: 100%; height: 100%; display: block; border: 0; }
+@media (max-width: 899px) {
+  .visit-home__map { aspect-ratio: 4 / 3; height: auto; min-height: 0; }
+}
+
+.visit-home__tattoo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .85rem 1rem;
+  background: var(--paper-ink);
+  color: var(--paper);
+  transition: background .3s var(--ease);
+}
+.visit-home__tattoo:hover { background: color-mix(in srgb, var(--paper-ink) 88%, var(--terra)); }
+.visit-home__tattoo-logo { width: 3.4rem; height: 3.4rem; object-fit: contain; flex: none; }
+.visit-home__tattoo-body { display: grid; gap: .15rem; flex: 1; min-width: 0; }
+.visit-home__tattoo .contact-list__k { color: color-mix(in srgb, var(--paper) 60%, transparent); }
+.visit-home__tattoo-name {
+  font-family: var(--ff);
+  font-variation-settings: 'wdth' 112, 'wght' 800;
+  text-transform: uppercase;
+  font-size: var(--step-1);
+  line-height: 1;
+}
+.visit-home__tattoo-line { font-family: var(--ff-mono); font-size: var(--step--1); letter-spacing: .06em; }
+.visit-home__tattoo-go { font-size: 1.4rem; color: var(--terra); transition: translate .3s var(--ease); }
+.visit-home__tattoo:hover .visit-home__tattoo-go { translate: 4px 0; }
+@media (min-width: 900px) {
+  .visit-home__tattoo { padding: calc(var(--u) * 1.4) calc(var(--u) * 1.8); }
+  .visit-home__tattoo-logo { width: calc(var(--u) * 6); height: calc(var(--u) * 6); }
+  .visit-home__tattoo-name { font-size: clamp(1rem, var(--u) * 2.6, 1.8rem); }
+}

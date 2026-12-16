@@ -529,6 +529,14 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
       <h2 class="t-display t-display--lg visit-home__title" data-cms="home.storeTitle">{e(h['storeTitle'])}</h2>
       <p class="t-body visit-home__body" data-cms="home.storeBody">{e(h['storeBody'])}</p>
       <a class="btn btn--ghost visit-home__cta" href="{e(h['storeCtaHref'])}" data-cms="home.storeCtaLabel">{e(h['storeCtaLabel'])}</a>
+      <div class="map-embed visit-home__map">
+        <iframe
+          src="{e(pages['contact']['mapEmbedUrl'])}"
+          title="Crazy Vinyl Shop na mapi — {e(store['address'])}"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
     </div>
     <div class="visit-home__side">
       <div class="plate" role="img" aria-label="{e(store['street'])}, {e(store['city'])}">
@@ -552,6 +560,17 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
           <a class="visit-home__v" href="mailto:{e(store['email'])}">{e(store['email'])}</a>
         </div>
       </div>
+      <!-- the tattoo studio in the same shop, in one line; the whole card is
+           on Kontakt -->
+      <a class="visit-home__tattoo" href="/kontakt/#tattoo">
+        {f'<img class="visit-home__tattoo-logo" src="{e(TATTOO_LOGO)}" alt="" width="96" height="96" loading="lazy" decoding="async">' if TATTOO_LOGO else ''}
+        <span class="visit-home__tattoo-body">
+          <span class="contact-list__k">Tattoo studio u radnji</span>
+          <b class="visit-home__tattoo-name">{e(site['tattoo']['name'])}</b>
+          <span class="visit-home__tattoo-line">{e(site['tattoo']['phone'])}</span>
+        </span>
+        <span class="visit-home__tattoo-go" aria-hidden="true">→</span>
+      </a>
     </div>
   </div>
 </section>
