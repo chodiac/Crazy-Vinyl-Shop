@@ -422,8 +422,8 @@
 .hero-inner--crate .hero-rail { justify-content: center; text-align: center; }
 .hero-inner--crate .hero-lede {
   align-self: center;
-  max-width: min(36rem, 100%);
-  margin-top: -.6rem;
+  max-width: min(30rem, 100%);
+  margin-top: -1.6rem;
   padding-top: 0;
   /* set like the label and the buttons under it, not like body copy */
   font-family: var(--ff-mono);
