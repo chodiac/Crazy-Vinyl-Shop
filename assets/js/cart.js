@@ -7,6 +7,11 @@
 
 const KEY = 'cvs.cart.v1';
 const MAX_QTY = 20;
+/* A title with no counted stock is taken to be a single copy. Most of the
+   shop is second-hand, one of each; a title that really has several needs
+   its number entered in the admin (Količina na lageru), and then that
+   number is the limit. */
+const UNCOUNTED = 1;
 
 /** @typedef {{slug:string,id:string,artist:string,title:string,price:number,qty:number}} Line */
 
@@ -35,7 +40,7 @@ function read() {
         // overnight would forget that the record exists only once
         ...(Number.isInteger(l.cap) ? { cap: Math.min(MAX_QTY, l.cap) } : {}),
         qty: Math.min(
-          Number.isInteger(l.cap) ? Math.min(MAX_QTY, l.cap) : MAX_QTY,
+          Number.isInteger(l.cap) ? Math.min(MAX_QTY, l.cap) : UNCOUNTED,
           Math.max(1, parseInt(l.qty, 10) || 1)),
       }));
   } catch {
@@ -98,12 +103,11 @@ export const has = (slug) => lines.some((l) => l.slug === slug);
  * A counted stock is a real limit: these are second-hand records, so most of
  * them exist once, and a cart that happily takes four of a single copy sets
  * up a phone call nobody wants to make. Where the shop has not counted, the
- * old blanket limit stands — the catalogue has not claimed a number, so the
- * cart must not invent one.
+ * title is taken to be a single copy (UNCOUNTED, above).
  */
 function ceiling(product) {
   const n = product && product.stock;
-  return Number.isInteger(n) && n >= 0 ? Math.min(MAX_QTY, n) : MAX_QTY;
+  return Number.isInteger(n) && n >= 0 ? Math.min(MAX_QTY, n) : UNCOUNTED;
 }
 
 /** The most this product may be ordered, for the page's own controls. */
@@ -111,7 +115,7 @@ export const maxFor = (product) => ceiling(product);
 
 /** The most a line already in the cart may go up to. */
 export const lineCap = (line) =>
-  (line && Number.isInteger(line.cap) ? Math.min(MAX_QTY, line.cap) : MAX_QTY);
+  (line && Number.isInteger(line.cap) ? Math.min(MAX_QTY, line.cap) : UNCOUNTED);
 
 /** How many of this product are in the cart right now. */
 export const qtyOf = (slug) => lines.find((l) => l.slug === slug)?.qty || 0;
@@ -133,14 +137,9 @@ export function refresh(products) {
   for (const l of lines) {
     const p = bySlug.get(l.slug);
     if (!p) continue;
-    if (Number.isInteger(p.stock) && p.stock >= 0) {
-      const cap = Math.min(MAX_QTY, p.stock);
-      if (l.cap !== cap) { l.cap = cap; changed = true; }
-      if (cap >= 1 && l.qty > cap) { l.qty = cap; changed = true; }
-    } else if ('cap' in l) {
-      delete l.cap;
-      changed = true;
-    }
+    const cap = ceiling(p);
+    if (l.cap !== cap) { l.cap = cap; changed = true; }
+    if (cap >= 1 && l.qty > cap) { l.qty = cap; changed = true; }
   }
   if (changed) { write(); emit(); }
 }
@@ -165,7 +164,7 @@ export function add(product, qty = 1) {
 
   if (existing) {
     existing.qty += added;
-    if (Number.isInteger(product.stock)) existing.cap = Math.min(MAX_QTY, product.stock);
+    existing.cap = cap;
   } else {
     lines.push({
       slug: product.slug,
@@ -176,7 +175,7 @@ export function add(product, qty = 1) {
       qty: added,
       // carried on the line so the cart drawer can hold the limit too,
       // where the product object is no longer to hand
-      ...(Number.isInteger(product.stock) ? { cap: Math.min(MAX_QTY, product.stock) } : {}),
+      cap,
     });
   }
   write();
