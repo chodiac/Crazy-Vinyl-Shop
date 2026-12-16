@@ -155,7 +155,7 @@
   width: 100%;
   max-width: var(--maxw);
   margin-inline: auto;
-  padding: calc(var(--header-h) + clamp(1rem, .5rem + 2vw, 2.5rem)) var(--gut) clamp(1.5rem, 1rem + 2vw, 3rem);
+  padding: calc(var(--header-h) + clamp(.75rem, .4rem + 1.2vw, 1.75rem)) var(--gut) clamp(1rem, .6rem + 1.2vw, 2rem);
   display: grid;
   /* rail · (wordmark + deck) · buttons. The middle row is one block and takes
      all the slack, so the spare height of the screen falls above and below it
@@ -229,7 +229,11 @@
   display: block;
   width: auto;
   max-width: min(44vw, 580px);
-  max-height: 34svh;
+  /* Was 34svh — 437px of the hero's 1309, the largest single thing in it.
+     The records have to come out from behind the sign and still leave it
+     legible, and the height for them has to come from somewhere; a sign that
+     takes a third of the window is not what a visitor came for. */
+  max-height: 26svh;
   height: auto;
 }
 
@@ -300,12 +304,17 @@
   position: relative;
   width: min(100%, 74rem);
   margin-inline: auto;
-  aspect-ratio: 5 / 2;
+  /* Cut to the row's own shape — about two and a half sleeves across by one
+     and an eighth tall. The framing in rack.js sizes the records to whichever
+     edge runs out first, so a box the wrong shape wastes the records' size on
+     empty margin: too short and they shrink to fit the height, too tall and
+     the hero grows for nothing. */
+  aspect-ratio: 21 / 10;
 
   /* Pulled up over the foot of the wordmark. The records sit in front of the
      sign, the way they do in a shop window — and the overlap is what keeps
      the whole hero inside one screen. */
-  margin-top: clamp(-14rem, -10vw, -3.5rem);
+  margin-top: clamp(-11rem, -8vw, -2.5rem);
   z-index: 3;
 
   /* Catches nothing. The hero listens instead and asks the scene whether a
@@ -332,17 +341,16 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 30%;
+  width: 36%;
   aspect-ratio: 1;
 
-  /* The hinge, below the card — the same one the real fan swings from, in the
-     card's own units: its centre is at 50%, and the hinge is a sleeve and a
-     half further down. Rotating about the card's own middle would give a pile
-     of squares, which is what this used to be. */
-  transform-origin: 50% 205%;
+  /* Along the line, turned about its own middle — the same arrangement the
+     real row uses, in the card's own units: 23.5% of a sleeve width per step,
+     and 0.045 radians of lean. */
   transform:
     translate(-50%, -50%)
-    rotate(calc(var(--k) * 8.6deg));
+    translateX(calc(var(--k) * 23.5%))
+    rotate(calc(var(--k) * 2.6deg));
   box-shadow: 0 1.4rem 3rem rgb(0 0 0 / .45);
   background: #241f1c;
   overflow: hidden;
@@ -376,9 +384,9 @@
      enough to make the words harder to read. */
   .hero-rack {
     width: 100%;
-    /* Squarer on a phone: a fan this wide in a 375px column would be nine
-       slivers. */
-    aspect-ratio: 3 / 2;
+    /* Squarer on a phone, where the column is narrow and the row has to give
+       up some of its width. */
+    aspect-ratio: 2 / 1;
     margin-top: clamp(-3.5rem, -6vw, -1rem);
   }
 

@@ -41,34 +41,41 @@ import { url, productUrl } from './paths.js';
 
 /* How many sleeves stand in the rack. Six is what fits before the ones at the
    back are two slivers of cardboard nobody can identify. */
-const SLOTS = 9;
+const SLOTS = 7;
 
 /* The middle place. Odd on purpose: a fan has a centre, and the record on the
    deck is the one standing in it. */
 const MID = (SLOTS - 1) / 2;
 
-/* A fan, not a row.
+/* A row, not a fan.
 
-   Each sleeve hangs from a hinge below the whole arrangement and swings along
-   an arc, the way a hand of cards opens. That is why the records at the ends
-   sit lower as well as further out, without anybody having to say so: it falls
-   out of the arc. Rotating each sleeve about its own middle instead gives a
-   flight of steps, which is what this looked like the first time it was tried.
+   The records stand along one straight line, all on the same baseline,
+   overlapping — a shelf seen from the front, not a hand of cards. Each is
+   turned a little further from upright the further it is from the middle, and
+   stands a little further back, which is what keeps it from reading as a
+   contact sheet; but the turn is about each record's own middle and does not
+   move it off the line.
+
+   This was an arc for a while, hung off a hinge below the whole arrangement.
+   The arc is what made the outer records sit lower — handsome, and wrong for
+   a shop: a line of records is what a shelf looks like.
 
    Distances are in sleeve widths. normalise() below makes a sleeve exactly one
    unit across whatever the modeller used, so these mean the same thing however
    the pack is re-exported. */
 
-/* How far below the sleeves the hinge sits. Larger opens the fan wider and
-   flattens the arc; smaller curls it into a bouquet. */
-const HINGE = 2.2;
+/* How far along the line each record stands from the one before it. Well
+   under a full width, so they overlap: seven records spread to their own full
+   width would each be a seventh of the hero, and the point of this row is that
+   you can see what the covers are. */
+const ROW_STEP = 0.235;
 
-/* The angle between one record and the next. */
-const FAN_STEP = 0.135;
+/* How much further from upright each step from the middle leans. */
+const ROW_TILT = 0.045;
 
-/* How much further back each step from the centre stands, so the middle
-   record is nearest and the fan has a front rather than being a flat sheet. */
-const FAN_DEPTH = 0.05;
+/* How much further back each step from the middle stands, so the record in
+   the middle is nearest and the row has a front. */
+const ROW_DEPTH = 0.05;
 
 /* normalise() turns the geometry to stand the sleeve up, and the UV map rides
    along with it — so the cover comes out lying on its side, reading bottom to
@@ -466,10 +473,6 @@ async function build3D(root, host, pool, state, onPick) {
   const group = new THREE.Group();
   scene.add(group);
 
-  /* Every sleeve hangs off its own hinge. Turning the hinge swings the record
-     along the fan's arc; the record itself never turns about its own middle,
-     which is the difference between a fan and a flight of steps. */
-  const pivots = [];
   const sleeves = Array.from({ length: SLOTS }, () => {
     const mesh = proto.clone();
     mesh.material = Array.isArray(proto.material)
@@ -478,11 +481,7 @@ async function build3D(root, host, pool, state, onPick) {
     const face = faceOf(mesh);
     face.roughness = 0.8;
     face.metalness = 0;
-
-    const hinge = new THREE.Group();
-    hinge.add(mesh);
-    group.add(hinge);
-    pivots.push(hinge);
+    group.add(mesh);
     return mesh;
   });
 
@@ -517,21 +516,17 @@ async function build3D(root, host, pool, state, onPick) {
   function place() {
     order.forEach((meshIndex, placeNo) => {
       const mesh = sleeves[meshIndex];
-      const hinge = pivots[meshIndex];
 
       // Measured out from the middle, so 0 is the record on the deck and the
-      // rest open away from it to both sides.
+      // rest stand away from it along the line to both sides.
       const t = (placeNo - MID) - slide * dir;
 
-      hinge.rotation.z = -t * FAN_STEP;
-      hinge.position.set(0, -HINGE, -Math.abs(t) * FAN_DEPTH);
-
-      // Any sleeve the cursor is on rises out of the fan, the way you lift a
-      // record half out of the crate to look at it. Along its own length, so
-      // it comes out of the fan rather than sliding across it.
+      // Any record the cursor is on rises off the line, the way you lift one
+      // half out of the crate to look at it.
       const lift = (placeNo === hoverPlace) ? 0.09 : 0;
-      mesh.position.set(0, HINGE + lift, 0);
-      mesh.rotation.set(0, 0, 0);
+
+      mesh.position.set(ROW_STEP * t, lift, -Math.abs(t) * ROW_DEPTH);
+      mesh.rotation.set(0, 0, -t * ROW_TILT);
 
       // The record leaving one end fades rather than popping out of
       // existence, and the one arriving at the other fades in the same way.
@@ -640,10 +635,10 @@ async function build3D(root, host, pool, state, onPick) {
 
   /* Framed by measurement, not by arithmetic.
 
-     The fan is nine sleeves swung to nine different angles at nine different
-     distances, so how wide it lands on screen is not something you get from
-     the hinge and the step — the near ones are magnified and the far ones are
-     not, and the swing turns each one into a shape no formula here owns. An
+     The row is seven sleeves turned to seven different angles at seven
+     different distances, so how wide it lands on screen is not something you
+     get from the step sizes — the near ones are magnified and the far ones
+     are not, and the turn makes each one a shape no formula here owns. An
      earlier version worked it out from the step sizes and the aspect ratio and
      was wrong in both directions: too much air at one size, the front sleeve
      clipped at another.
