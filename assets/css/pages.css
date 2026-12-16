@@ -1376,7 +1376,39 @@
   padding-bottom: .25rem;
 }
 
-.section--pdp { padding-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
+.section--pdp {
+  padding-top: clamp(1rem, .6rem + 1vw, 1.75rem);
+  padding-bottom: clamp(1rem, .6rem + 1vw, 1.75rem);
+}
+
+/* the related carousel follows the record closely */
+.section--pdp + section.related { padding-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+
+/* Notes: closed until asked for. The eyebrow is the switch, its cue on the
+   right says what a click does. */
+.pdp__notes-toggle {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  list-style: none;
+  cursor: pointer;
+  padding-block: .35rem;
+}
+.pdp__notes-toggle::-webkit-details-marker { display: none; }
+.pdp__notes-toggle .eyebrow { flex: 1; }
+.pdp__notes-cue {
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--bone-80);
+  transition: color .2s;
+}
+.pdp__notes-cue::before { content: 'Pročitaj +'; }
+.pdp__notes[open] .pdp__notes-cue::before { content: 'Zatvori −'; }
+.pdp__notes-toggle:hover .pdp__notes-cue { color: var(--terra); }
+.pdp__notes-toggle:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }
+.pdp__notes .notes { padding-top: .9rem; }
 
 .pdp {
   display: grid;
@@ -1460,7 +1492,7 @@
 .pdp__more {
   display: grid;
   gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
-  margin-top: clamp(2rem, 1.2rem + 2.5vw, 4rem);
+  margin-top: clamp(1.25rem, .9rem + 1vw, 2rem);
 }
 
 /* left: artwork with the record behind it */

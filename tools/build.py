@@ -679,10 +679,15 @@ def product_body(p, site, by_slug=None):
     notes_html = ''
     if p.get('notes'):
         paras = ''.join(f'<p>{e(para)}</p>' for para in p['notes'].split('\n\n') if para.strip())
-        notes_html = f'''<section class="pdp__notes">
-        {eyebrow('Beleške')}
-        <div class="notes" style="padding-top:.9rem">{paras}</div>
-      </section>'''
+        # Closed by default: a block of prose under the tracklist outweighed
+        # the page. The heading is the switch.
+        notes_html = f'''<details class="pdp__notes">
+        <summary class="pdp__notes-toggle">
+          <span class="eyebrow">Beleške</span>
+          <span class="pdp__notes-cue" aria-hidden="true"></span>
+        </summary>
+        <div class="notes">{paras}</div>
+      </details>'''
 
     gallery = [g for g in (p.get('gallery') or []) if isinstance(g, dict) and g.get('url')]
     gallery_html = ''
@@ -788,8 +793,7 @@ def product_body(p, site, by_slug=None):
   <div class="wrap">
     <div class="sec-head">
       <div>
-        {eyebrow('Iz iste gajbe')}
-        <h2 class="t-display" style="padding-top:.5rem">Slično po žanru</h2>
+        <h2 class="t-display">Slično po žanru</h2>
       </div>
       <div class="sec-head__side">
         <div class="rail__nav">
