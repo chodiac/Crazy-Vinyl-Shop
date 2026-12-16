@@ -425,12 +425,15 @@ function centreLede() {
     const top = cr.top + y + cr.height / 2 - c * 0.55;      // the middle sleeve's top edge
     const barEnd = bar.getBoundingClientRect().bottom + y;
     const hr = h.getBoundingClientRect();
-    const want = barEnd + (top - barEnd - hr.height) / 2;
+    // a little nearer the record than the bar: it reads as the record's title
+    const want = barEnd + (top - barEnd - hr.height) * 0.72;
     const d = Math.max(0, want - (hr.top + y));
     h.style.translate = `0 ${d.toFixed(0)}px`;
   };
   new ResizeObserver(set).observe(crate);
   set();
+  document.fonts?.ready.then(set);
+  window.addEventListener('load', set, { once: true });
 }
 
 export async function initHome() {

@@ -3725,3 +3725,8 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 .home-frame .selected .sticker { font-size: var(--step-1); padding: .3em .7em; }
 .home-frame .selected .btn { padding: 1.05em 1.6em; font-size: var(--step--1); }
 
+/* narrow phones: the two hero buttons stay side by side, each half the row */
+@media (max-width: 480px) {
+  .hero-inner--crate .hero-actions { flex-wrap: nowrap; gap: .75rem; }
+  .hero-inner--crate .hero-actions .btn { flex: 1 1 0; min-width: 0; padding: 1em .6em; }
+}
