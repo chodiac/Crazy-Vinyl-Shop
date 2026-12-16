@@ -2181,119 +2181,132 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 
 .panel--ink .panel__corner { color: var(--bone-60); border-color: var(--bone-12); }
 
-/* ---- home: the shop as a ticket ---------------------------------------- */
+/* ---- home: Poseti nas — the heading beside a street plate --------------- */
 
-.ticket {
-  --notch: 1.1rem;
+.section.visit-home {
+  padding-block: clamp(1.75rem, 1rem + 1.5vw, 2.5rem);
+}
+
+.visit-home__grid {
   display: grid;
-  border: 1px solid var(--paper-ink-16);
-  background: rgba(255, 255, 255, .26);
+  gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+  align-items: center;
 }
 
 @media (min-width: 900px) {
-  .ticket { grid-template-columns: minmax(0, 1.9fr) minmax(17rem, 1fr); }
+  .visit-home__grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
 }
 
-.ticket__main {
+.visit-home__head { display: grid; justify-items: start; gap: .9rem; }
+.visit-home__head .eyebrow { margin: 0; width: 100%; }
+.visit-home__title { margin: 0; line-height: .9; }
+.visit-home__body { margin: 0; max-width: 44ch; }
+.visit-home__cta { margin-top: .3rem; }
+
+.visit-home__side { display: grid; gap: 1rem; }
+
+/* The plate: a street sign in the shop's ink, double-ruled like the real
+   ones, the house number boxed off at the end. */
+.plate {
+  position: relative;
   display: grid;
-  align-content: space-between;
-  gap: clamp(1.5rem, 1rem + 2vw, 2.75rem);
-  padding: clamp(1.25rem, .8rem + 2vw, 2.5rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'street no' 'city no';
+  align-items: center;
+  column-gap: clamp(.9rem, .5rem + 1.5vw, 1.75rem);
+  padding: clamp(.9rem, .6rem + 1vw, 1.4rem) clamp(1rem, .7rem + 1.4vw, 1.75rem);
+  background: var(--paper-ink);
+  color: var(--paper);
+  border-radius: .6rem;
+  box-shadow: inset 0 0 0 .3rem var(--paper-ink), inset 0 0 0 .4rem rgba(231, 220, 196, .85);
+  transform: rotate(-1.2deg);
+  transition: transform .5s var(--ease);
+}
+.plate:hover { transform: rotate(0deg); }
+
+.plate__street {
+  grid-area: street;
+  font-variation-settings: 'wdth' 100, 'wght' 900;
+  font-size: clamp(1.6rem, 1rem + 2.2vw, 2.6rem);
+  line-height: .95;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+}
+.plate__city {
+  grid-area: city;
+  margin-top: .35rem;
+  font-family: var(--ff-mono);
+  font-size: var(--step--1);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  opacity: .75;
+}
+.plate__no {
+  grid-area: no;
+  display: grid;
+  place-items: center;
+  min-width: 2.2em;
+  aspect-ratio: 1;
+  padding-inline: .2em;
+  border-left: 2px solid rgba(231, 220, 196, .85);
+  padding-left: clamp(.9rem, .5rem + 1.5vw, 1.75rem);
+  font-variation-settings: 'wdth' 100, 'wght' 900;
+  font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.4rem);
+  line-height: 1;
+  color: var(--terra);
 }
 
-.ticket__body { margin: 0; max-width: 46ch; font-size: var(--step-1); line-height: 1.45; }
+/* open now: a lamp and a line, worked out in the shop's own time zone */
+.open-now {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  margin: .2rem 0 0;
+  font-family: var(--ff-mono);
+  font-size: var(--step--1);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.open-now__dot {
+  width: .65rem;
+  height: .65rem;
+  border-radius: 50%;
+  background: var(--paper-ink-40);
+}
+.open-now.is-open .open-now__dot {
+  background: #3f9d4b;
+  box-shadow: 0 0 0 0 rgba(63, 157, 75, .55);
+  animation: open-pulse 2.2s ease-out infinite;
+}
+.open-now.is-open .open-now__text b { color: #2f7d3a; }
+.open-now.is-closed .open-now__text b { color: var(--terra-dark); }
+@keyframes open-pulse {
+  to { box-shadow: 0 0 0 .6rem rgba(63, 157, 75, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .open-now.is-open .open-now__dot { animation: none; } }
 
-.ticket__facts {
+.visit-home__facts {
   display: grid;
-  /* address and phone take what they need, the e-mail gets the rest */
-  grid-template-columns: max-content max-content minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1.25rem clamp(1rem, .6rem + 1.5vw, 2rem);
+  padding-top: 1rem;
   border-top: 1px solid var(--paper-ink-16);
 }
-
-.ticket__fact {
-  display: grid;
-  align-content: start;
-  gap: .35rem;
-  padding: 1rem 1rem 0 0;
-  text-decoration: none;
-}
-.ticket__fact + .ticket__fact { padding-left: 1rem; border-left: 1px solid var(--paper-ink-16); }
-a.ticket__fact:hover .ticket__v { color: var(--terra-dark); }
-
-.ticket__v {
+.visit-home__fact { display: grid; align-content: start; gap: .35rem; }
+.visit-home__hours .hours__row { padding-block: .4rem; }
+.visit-home__hours .hours__row > span { white-space: nowrap; }
+.visit-home__k2 { margin-top: .6rem; }
+.visit-home__v {
   font-variation-settings: 'wdth' 100, 'wght' 750;
   font-size: var(--step-0);
-  line-height: 1.3;
+  text-decoration: none;
   overflow-wrap: anywhere;
   transition: color .25s var(--ease);
 }
-.ticket__fact { padding-right: clamp(1rem, .6rem + 1vw, 1.75rem); }
+.visit-home__v:hover { color: var(--terra-dark); }
 
-/* the stub: dark, torn off along a dashed perforation with a notch at each end */
-.ticket__stub {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  align-content: start;
-  gap: .9rem;
-  padding: clamp(1.25rem, .8rem + 2vw, 2.5rem);
-  /* dark in both themes: it is the stub, not a surface that follows the theme */
-  background: #141416;
-  color: #ece6d8;
-  border-left: 2px dashed rgba(236, 228, 210, .28);
-}
-.ticket__stub::before, .ticket__stub::after {
-  content: '';
-  position: absolute;
-  left: calc(var(--notch) * -1);
-  width: calc(var(--notch) * 2);
-  height: calc(var(--notch) * 2);
-  border-radius: 50%;
-  background: var(--paper);
-  z-index: 2;
-}
-.ticket__stub::before { top: calc(var(--notch) * -1); }
-.ticket__stub::after { bottom: calc(var(--notch) * -1); }
-
-.ticket__stub .contact-list__k,
-:root[data-theme='light'] .ticket__stub .contact-list__k { position: relative; color: #fbb040; }
-
-.ticket__disc {
-  position: absolute;
-  right: -38%;
-  bottom: -48%;
-  width: 95%;
-  opacity: .5;
-  pointer-events: none;
-}
-
-.ticket__hours { position: relative; border-color: rgba(236, 228, 210, .14); }
-.paper .ticket__hours .hours__row {
-  border-color: rgba(236, 228, 210, .14);
-  padding-block: .7rem;
-  font-size: var(--step--1);
-  color: #ece6d8;
-}
-.ticket__hours .hours__row > span { white-space: nowrap; }
-.paper .ticket__hours .hours__row.is-closed { color: rgba(236, 228, 210, .45); }
-
-.ticket__cta { position: relative; margin-top: .6rem; justify-self: start; }
-
-/* between the phone and a wide screen: the three details stack, in two
-   columns of their own the e-mail would break */
-@media (min-width: 900px) and (max-width: 1100px) {
-  .ticket__facts { grid-template-columns: max-content minmax(0, 1fr); }
-  .ticket__fact:nth-child(3) { grid-column: 1 / -1; padding-left: 0; border-left: 0; border-top: 1px solid var(--paper-ink-16); margin-top: 1rem; }
-}
-
-@media (max-width: 899px) {
-  .ticket__stub { border-left: 0; border-top: 2px dashed rgba(236, 228, 210, .28); }
-  .ticket__stub::before { top: calc(var(--notch) * -1); left: calc(var(--notch) * -1); }
-  .ticket__stub::after { top: calc(var(--notch) * -1); bottom: auto; left: auto; right: calc(var(--notch) * -1); }
-  .ticket__fact + .ticket__fact { padding-left: 0; border-left: 0; }
-  .ticket__facts { grid-template-columns: minmax(0, 1fr); }
-  .ticket__fact { padding-bottom: .9rem; border-bottom: 1px solid var(--paper-ink-16); }
-  .ticket__disc { width: 70%; right: -25%; bottom: -40%; }
+@media (max-width: 560px) {
+  .visit-home__facts { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- visit: the shop's card beside its map ---------------------------- */

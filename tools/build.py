@@ -412,6 +412,10 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
     )
 
     hours_rows = hours_grouped(store.get('hours') or ())
+    hours_json = json.dumps(hours_by_weekday(store.get('hours') or ()), separators=(',', ':'))
+    # "Crvenog Barjaka 21" → the street across the plate, the number in its box
+    m = re.match(r'^(.*?)\s+(\d+\w*)$', (store.get('street') or '').strip())
+    plate_street, plate_no = (m.group(1), m.group(2)) if m else (store.get('street') or '', '')
 
     return f'''<section class="hero-rig" id="heroRig">
   <div class="hero-stage">
@@ -522,35 +526,39 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
      where somebody looking for it goes; the home page does not have to keep
      a section open against the day there is something in it. -->
 
-<section class="section paper" id="radnja">
-  <div class="wrap">
-    {eyebrow(h['storeEyebrow'], paper=True, key='home.storeEyebrow')}
-    <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.storeTitle">{e(h['storeTitle'])}</h2>
-    <!-- A ticket: the shop's details on the paper, the opening hours on a
-         dark stub torn along a perforation, a record turning behind them. -->
-    <div class="ticket">
-      <div class="ticket__main">
-        <p class="t-body ticket__body" data-cms="home.storeBody">{e(h['storeBody'])}</p>
-        <div class="ticket__facts">
-          <div class="ticket__fact">
-            <span class="contact-list__k">Adresa</span>
-            <span class="ticket__v">{e(store['street'])}<br>{e(store['city'])}</span>
-          </div>
-          <a class="ticket__fact" href="tel:{e(store['phoneHref'])}">
-            <span class="contact-list__k">Telefon</span>
-            <span class="ticket__v">{e(store['phone'])}</span>
-          </a>
-          <a class="ticket__fact" href="mailto:{e(store['email'])}">
-            <span class="contact-list__k">E-mail</span>
-            <span class="ticket__v">{e(store['email'])}</span>
-          </a>
-        </div>
+<section class="section paper visit-home" id="radnja">
+  <!-- Poseti nas: the heading and the line about the shop on the left, the
+       street plate on the right, with whether the shop is open right now
+       and the three ways to reach it underneath. Kept short on purpose: it
+       and the footer below share one screen. -->
+  <div class="wrap visit-home__grid">
+    <div class="visit-home__head">
+      {eyebrow(h['storeEyebrow'], paper=True, key='home.storeEyebrow')}
+      <h2 class="t-display t-display--lg visit-home__title" data-cms="home.storeTitle">{e(h['storeTitle'])}</h2>
+      <p class="t-body visit-home__body" data-cms="home.storeBody">{e(h['storeBody'])}</p>
+      <a class="btn btn--ghost visit-home__cta" href="{e(h['storeCtaHref'])}" data-cms="home.storeCtaLabel">{e(h['storeCtaLabel'])}</a>
+    </div>
+    <div class="visit-home__side">
+      <div class="plate" role="img" aria-label="{e(store['street'])}, {e(store['city'])}">
+        <span class="plate__street">{e(plate_street)}</span>
+        <span class="plate__no">{e(plate_no)}</span>
+        <span class="plate__city">{e(store['city'])}</span>
       </div>
-      <div class="ticket__stub">
-        <div class="ticket__disc" aria-hidden="true">{vinyl(label='CVS', speed=0.5)}</div>
-        <span class="contact-list__k">Radno vreme</span>
-        <div class="hours ticket__hours">{hours_rows}</div>
-        <a class="btn ticket__cta" href="{e(h['storeCtaHref'])}" data-cms="home.storeCtaLabel">{e(h['storeCtaLabel'])}</a>
+      <p class="open-now" id="openNow" data-hours="{e(hours_json)}" hidden>
+        <span class="open-now__dot" aria-hidden="true"></span>
+        <span class="open-now__text"></span>
+      </p>
+      <div class="visit-home__facts">
+        <div class="visit-home__fact">
+          <span class="contact-list__k">Radno vreme</span>
+          <div class="hours visit-home__hours">{hours_rows}</div>
+        </div>
+        <div class="visit-home__fact">
+          <span class="contact-list__k">Telefon</span>
+          <a class="visit-home__v" href="tel:{e(store['phoneHref'])}">{e(store['phone'])}</a>
+          <span class="contact-list__k visit-home__k2">E-mail</span>
+          <a class="visit-home__v" href="mailto:{e(store['email'])}">{e(store['email'])}</a>
+        </div>
       </div>
     </div>
   </div>
@@ -919,6 +927,37 @@ def checkout_body(site, pages):
     </div>
   </div>
 </section>'''
+
+
+DAY_INDEX = {'nedelja': 0, 'ponedeljak': 1, 'utorak': 2, 'sreda': 3,
+             'četvrtak': 4, 'cetvrtak': 4, 'petak': 5, 'subota': 6}
+TIME_RE = re.compile(r'(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?', re.I)
+
+
+def hours_by_weekday(hours):
+    """{"1": [600, 1260], "0": null, …}: minutes from midnight per weekday
+    (0 = Sunday), for the live "open now" line. A day whose hours do not
+    read as two times is left out, and the line then says nothing for it."""
+    def minutes(m):
+        h, mi, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or '').upper()
+        if ap == 'PM' and h < 12:
+            h += 12
+        if ap == 'AM' and h == 12:
+            h = 0
+        return h * 60 + mi
+    out = {}
+    for row in hours:
+        d = DAY_INDEX.get((row.get('day') or '').strip().lower())
+        if d is None:
+            continue
+        t = (row.get('time') or '').strip()
+        if t.lower().startswith('zatvoreno'):
+            out[str(d)] = None
+            continue
+        ts = list(TIME_RE.finditer(t))
+        if len(ts) == 2:
+            out[str(d)] = [minutes(ts[0]), minutes(ts[1])]
+    return out
 
 
 def hours_grouped(hours):
