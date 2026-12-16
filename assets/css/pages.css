@@ -297,18 +297,33 @@
      in the markup so that a phone, which has no "beside", can simply leave it
      where it is — see the narrow case below. */
   position: absolute;
+  /* Behind the wordmark, which is now only a question of what covers what:
+     the hero does the picking, so the records answer the cursor whatever is
+     drawn over them. Big enough to read, they reach back across the logo, and
+     passing behind it is better than cutting through it — the records come
+     out from behind the shop's own sign.
+
+     This was z-index 3 for a moment and the sleeves sliced the lettering in
+     half. Before that it was 1 and the wordmark's block — full width, though
+     the lettering is not — lay over the rack like glass: the records were
+     visible, lit and turning, and every click landed on the heading. Nothing
+     looked wrong, which is how it survived a round of checking. */
   z-index: 1;
   top: var(--rack-top, 50%);
   /* Out past the wrapper's own padding: the records reach for the edge of the
      screen, the words do not. */
   right: calc(var(--gut) * -1);
   translate: 0 -50%;
-  width: min(60vw, 64rem);
-  aspect-ratio: 16 / 11;
+  /* Taller and wider. The hero gives this half of the screen 1300px of
+     height and the rack was using 486 of it, which is why the records kept
+     reading small however much the camera was moved. */
+  width: min(72vw, 76rem);
+  aspect-ratio: 10 / 8;
 
-  /* The sleeves are the one thing in the hero worth clicking, so the rack
-     opts back in even though nothing else in the stage does. */
-  pointer-events: auto;
+  /* Catches nothing. The hero listens instead and asks the scene whether a
+     record was under the pointer — see rack.js. A canvas this size would
+     otherwise lie over the words like glass. */
+  pointer-events: none;
 }
 
 .rack__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -2165,4 +2180,17 @@
   flex-wrap: wrap;
   gap: .4rem 1rem;
   padding-block: .5rem;
+}
+
+
+/* The words keep to their column.
+
+   Their blocks used to run the full width of the content, under the rack —
+   invisibly, since there is nothing in them over there to see, but a block
+   catches the mouse along its whole width whether or not it has anything in
+   it. That is what made the records look dead to the cursor. */
+@media (min-width: 861px) {
+  .hero-type,
+  .hero-lede,
+  .now { max-width: min(34rem, 46%); }
 }

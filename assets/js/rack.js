@@ -49,9 +49,9 @@ const SLOTS = 6;
    the modeller used — so these mean the same thing however the pack is
    re-exported. Records in a crate lean away and to the side; they do not line
    up like books. */
-const STEP_X = 0.24;
-const STEP_Y = 0.11;
-const STEP_Z = -0.26;
+const STEP_X = 0.185;
+const STEP_Y = 0.085;
+const STEP_Z = -0.24;
 
 /* How far the whole rack is turned away from the viewer. A sleeve face-on is a
    picture of a sleeve; a sleeve at an angle is a record standing somewhere. */
@@ -520,6 +520,8 @@ async function build3D(root, host, pool, state, onPick) {
      knows and a person does not. */
   function placeUnder(ev) {
     const r = root.getBoundingClientRect();
+    if (ev.clientX < r.left || ev.clientX > r.right
+      || ev.clientY < r.top || ev.clientY > r.bottom) return -1;
     const nx = ((ev.clientX - r.left) / r.width) * 2 - 1;
     const ny = -(((ev.clientY - r.top) / r.height) * 2 - 1);
     pointer.set(nx, ny);
@@ -538,7 +540,7 @@ async function build3D(root, host, pool, state, onPick) {
     const at = placeUnder(ev);
     if (at !== hoverPlace) {
       hoverPlace = at;
-      root.style.cursor = at >= 0 ? 'pointer' : '';
+      stage.style.cursor = at >= 0 ? 'pointer' : '';
       root.title = at >= 0 ? (sleeves[order[at]].userData.label || '') : '';
     }
   }
@@ -549,7 +551,9 @@ async function build3D(root, host, pool, state, onPick) {
        depend on whether the browser happened to send a move first, which is
        not a thing to leave to chance on half the visits. */
     const at = placeUnder(ev);
-    if (at < 0) return;
+    if (at < 0) return;   // not a record — leave the event to whatever is under it
+    ev.preventDefault();
+    ev.stopPropagation();
     const mesh = sleeves[order[at]];
 
     /* The record already on the deck opens; any other one is put on the deck
@@ -564,17 +568,33 @@ async function build3D(root, host, pool, state, onPick) {
     onPick?.(mesh.userData.index);
   }
 
-  root.addEventListener('pointermove', onPointer);
-  root.addEventListener('click', onClick);
-  root.addEventListener('pointerleave', () => {
-    hoverPlace = -1; aimX = 0; aimY = 0; root.style.cursor = ''; root.title = '';
+  /* Listened for on the hero, not on the rack.
+
+     The rack has to be big to read as records rather than as thumbnails, and
+     at that size its box reaches across the words. A canvas is a rectangle
+     even where it is drawing nothing, so a rack that caught its own events
+     would be a sheet of glass over the left column — the sleeves would work
+     and the text under them would quietly stop. (That is the same fault, the
+     other way round, as the wordmark's own block lying over the rack and
+     swallowing every click meant for a record.)
+
+     So the rack catches nothing at all, and the hero asks the scene whether a
+     record was actually under the pointer. Anything that is not a record is
+     somebody else's event and is left alone — which is why the click handler
+     runs on the way down and claims the event only when it has a sleeve. */
+  const stage = root.closest('.hero-stage') || root;
+
+  stage.addEventListener('pointermove', onPointer);
+  stage.addEventListener('click', onClick, true);
+  stage.addEventListener('pointerleave', () => {
+    hoverPlace = -1; aimX = 0; aimY = 0; stage.style.cursor = ''; root.title = '';
   });
 
   /* ---- size ------------------------------------------------------------ */
 
   /* How much of the frame the rack should fill. Not 1: a sleeve touching the
      edge of its box reads as cut off even when every pixel of it is there. */
-  const FILL = 0.94;
+  const FILL = 0.97;
 
   /* Framed by measurement, not by arithmetic.
 
