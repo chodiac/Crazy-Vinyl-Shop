@@ -231,7 +231,12 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
     }
     for (const v of want) {
       const o = v - V;
-      const t = `translateX(${xFor(o, m).toFixed(1)}px) scale(${o ? (m.s / m.c).toFixed(4) : 1})`;
+      // An arc: each sleeve further out stands a little lower and leans
+      // away from the middle, like the top of the record behind the name.
+      const drop = m.c * 0.05 * o * o;
+      const lean = o * 3.5;
+      const t = `translateX(${xFor(o, m).toFixed(1)}px) translateY(${drop.toFixed(1)}px) `
+        + `rotate(${lean}deg) scale(${o ? (m.s / m.c).toFixed(4) : 1})`;
       let el = items.get(v);
       if (!el) {
         el = make(v);

@@ -301,6 +301,8 @@
   /* full bleed: the line runs off both edges of the window */
   margin-inline: calc(50% - 50vw);
   min-height: calc(var(--c) + 1.25rem);
+  /* room for the ends of the arc, which stand lower than the middle */
+  margin-bottom: calc(var(--c) * .02);
   pointer-events: auto;
 }
 
@@ -310,16 +312,6 @@
   height: var(--c);
 }
 
-/* the shelf the line stands on */
-.crate__stage::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  border-top: 1px solid var(--deck-rule);
-  pointer-events: none;
-}
 
 .crate__item {
   position: absolute;
@@ -407,7 +399,7 @@
   z-index: -1;
   top: 0;
   left: 50%;
-  width: clamp(18rem, 12rem + 18vw, 30rem);
+  width: clamp(24rem, 14rem + 26vw, 42rem);
   aspect-ratio: 1;
   transform: translateX(-50%);
   opacity: .85;
@@ -430,8 +422,10 @@
 .hero-inner--crate .hero-rail { justify-content: center; text-align: center; }
 .hero-inner--crate .hero-lede {
   align-self: center;
-  max-width: 46ch;
+  max-width: 44ch;
   padding-top: 0;
+  font-size: var(--step-1);
+  line-height: 1.4;
   text-align: center;
 }
 .hero-inner--crate .hero-actions { justify-content: center; }
