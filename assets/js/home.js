@@ -193,7 +193,7 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
 
   const metrics = () => {
     const c = stage.clientHeight || 300;
-    const s = c * 0.6;
+    const s = c * 0.7;
     // Negative: each sleeve tucks a little under the one nearer the middle,
     // the way records stand in a crate, so more of them fit across.
     const gap = c * -0.06;
