@@ -1384,71 +1384,69 @@
   align-items: start;
 }
 
-/* Two columns: the sleeve with the facts under it on the left, the name,
-   price and tracklist on the right; the notes run below at full width.
-   On a phone the two columns dissolve and the parts stack in reading
-   order: sleeve, name and price, facts, tracks. */
-.pdp__col { display: contents; }
-.pdp__art    { order: 1; }
-.pdp__head   { order: 2; }
-.pdp__info   { order: 3; }
-.pdp__tracks { order: 4; }
-
+/* The sleeve on the left; on the right the name, the price and the buy
+   row, and under them one panel with two tabs, Numere and Informacije.
+   The notes run below at full width. */
 @media (min-width: 960px) {
   .pdp {
-    grid-template-columns: clamp(17rem, 26vw, 25rem) minmax(0, 1fr);
+    grid-template-columns: clamp(17rem, 28vw, 26rem) minmax(0, 1fr);
     column-gap: clamp(2rem, 1rem + 3vw, 4.5rem);
-  }
-  .pdp__col {
-    display: grid;
-    align-content: start;
-    row-gap: clamp(1.25rem, .8rem + 1vw, 2rem);
-    min-width: 0;
   }
 }
 
-@media (min-width: 1200px) {
-  /* Name on the left, price and the button on the right of it, one rule
-     under both: the buy row used to be a band of its own between the name
-     and the facts, a hundred pixels of height for one line of controls. */
-  .pdp__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: clamp(1.5rem, 1rem + 2vw, 3rem);
-    align-items: end;
-    padding-bottom: clamp(.9rem, .6rem + 1vw, 1.4rem);
-    border-bottom: var(--rule);
-  }
-  .pdp__head > .eyebrow { grid-column: 1 / -1; }
-  .pdp__head > .pdp__artist,
-  .pdp__head > .pdp__title { grid-column: 1; }
-  .pdp__head .pdp__buy {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-    max-width: 30rem;
-    justify-content: flex-end;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .pdp__head .pdp__price { flex-basis: 100%; text-align: right; }
+.pdp__main { min-width: 0; }
 
-  /* A long tracklist runs in two columns, so it fits beside the facts
-     instead of running a screen past them. Nine rows is where one column
-     starts outgrowing the spec table next to it. */
+.pdp__tablist {
+  display: flex;
+  gap: clamp(1.25rem, .8rem + 1.5vw, 2.25rem);
+  border-bottom: var(--rule);
+}
+
+.pdp__tab {
+  position: relative;
+  padding: .2rem 0 .75rem;
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--bone-60);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color .2s;
+}
+
+.pdp__tab:hover { color: var(--bone); }
+
+.pdp__tab[aria-selected="true"] { color: var(--terra); }
+
+.pdp__tab[aria-selected="true"]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
+}
+
+.pdp__tab:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }
+
+.pdp__panel { padding-top: clamp(.75rem, .5rem + .6vw, 1.1rem); }
+
+@media (min-width: 720px) {
+  /* A long tracklist runs in columns so the panel stays about one screen. */
   .pdp__tracks .tracks__side:has(.tracks__row:nth-of-type(9)) {
     display: block;
     columns: 2;
-    column-gap: clamp(1rem, .5rem + 1vw, 1.75rem);
+    column-gap: clamp(1.25rem, .6rem + 1.5vw, 2.5rem);
   }
   .pdp__tracks .tracks__side:has(.tracks__row:nth-of-type(9)) > .tracks__sidehead { column-span: all; }
   .pdp__tracks .tracks__row { break-inside: avoid; grid-template-columns: 1.9rem 1fr; }
-  .pdp__tracks .tracks__side:has(.tracks__row:nth-of-type(21)) .tracks__row { padding-block: .2rem; }
 }
 
-@media (min-width: 960px) {
-  /* the buy row closes the head; the columns under it carry their own rules */
-  .pdp__head .pdp__buy { margin-bottom: 0; }
+@media (min-width: 1200px) {
+  .pdp__tracks .tracks__side:has(.tracks__row:nth-of-type(21)) { columns: 3; }
+  /* the facts read as two columns of label/value pairs in the wide panel */
+  .pdp__info .specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.5rem, 1rem + 2vw, 3rem); align-content: start; }
 }
 
 .pdp__more {

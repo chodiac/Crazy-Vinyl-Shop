@@ -694,10 +694,23 @@ def product_body(p, site, by_slug=None):
         gallery_html = f'<div class="pdp__gallery">{shots}</div>'
 
     tl = tracks_markup(p.get('tracklist') or [])
-    tracks_html = f'''<section class="pdp__tracks">
-      {eyebrow('Numere')}
-      <div style="padding-top:.9rem">{tl}</div>
-    </section>''' if tl else ''
+    specs_html = f'<div class="specs">{spec_rows}</div>'
+    # Tracks and facts share one panel behind two tabs, tracks first; a title
+    # without a tracklist shows the facts on their own, no tabs.
+    if tl:
+        details_html = f'''<div class="pdp__tabs" data-tabs>
+        <div class="pdp__tablist" role="tablist" aria-label="Detalji naslova">
+          <button type="button" class="pdp__tab" role="tab" id="pdpTabTracks" aria-controls="pdpPanelTracks" aria-selected="true">Numere</button>
+          <button type="button" class="pdp__tab" role="tab" id="pdpTabInfo" aria-controls="pdpPanelInfo" aria-selected="false" tabindex="-1">Informacije</button>
+        </div>
+        <section class="pdp__panel pdp__tracks" role="tabpanel" id="pdpPanelTracks" aria-labelledby="pdpTabTracks">{tl}</section>
+        <section class="pdp__panel pdp__info" role="tabpanel" id="pdpPanelInfo" aria-labelledby="pdpTabInfo" hidden>{specs_html}</section>
+      </div>'''
+    else:
+        details_html = f'''<section class="pdp__info">
+        {eyebrow('Informacije')}
+        <div style="padding-top:.9rem">{specs_html}</div>
+      </section>'''
 
     # Related titles are plain links: they need no script to appear, they are
     # crawlable, and an unset field renders nothing at all.
@@ -740,7 +753,6 @@ def product_body(p, site, by_slug=None):
 <section class="section section--tight section--pdp">
   <div class="wrap">
     <div class="pdp" id="pdp" data-slug="{e(p['slug'])}">
-      <div class="pdp__col pdp__col--left">
       <div class="pdp__art">
         <div class="pdp__stage" tabindex="0" role="group" aria-label="Omot i ploča — pomeri da izvučeš ploču">
           <div class="pdp__disc">{vinyl(label=(p.get('artist') or p.get('title') or 'CVS')[:3].upper(), speed=1)}</div>
@@ -754,13 +766,7 @@ def product_body(p, site, by_slug=None):
         </div>
       </div>
 
-      <section class="pdp__info">
-        {eyebrow('Informacije')}
-        <div class="specs" style="margin-top:.9rem">{spec_rows}</div>
-      </section>
-      </div>
-
-      <div class="pdp__col pdp__col--right">
+      <div class="pdp__main">
       <div class="pdp__head">
         {eyebrow(kind_line(p))}
         {f'<h1 class="pdp__artist">{e(p["artist"])}</h1>' if p.get('artist') else ''}
@@ -776,7 +782,7 @@ def product_body(p, site, by_slug=None):
         </div>
       </div>
 
-      {tracks_html}
+      {details_html}
       </div>
     </div>
 

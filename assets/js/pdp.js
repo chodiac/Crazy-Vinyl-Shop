@@ -14,6 +14,33 @@ export async function initProduct() {
   const root = $('#pdp');
   if (!root) return;
 
+  /* ---- Numere / Informacije tabs ---- */
+
+  const tabs = $$('.pdp__tab', root);
+  const selectTab = (tab, focus) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(tab, false));
+    tab.addEventListener('keydown', (ev) => {
+      let k = -1;
+      if (ev.key === 'ArrowRight') k = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') k = (i - 1 + tabs.length) % tabs.length;
+      else if (ev.key === 'Home') k = 0;
+      else if (ev.key === 'End') k = tabs.length - 1;
+      if (k < 0) return;
+      ev.preventDefault();
+      selectTab(tabs[k], true);
+    });
+  });
+
   const slug = root.dataset.slug;
   const products = await loadProducts();
   const product = findBySlug(products, slug);
