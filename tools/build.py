@@ -762,7 +762,6 @@ def product_body(p, site, by_slug=None):
           <div class="pdp__disc">{vinyl(label=(p.get('artist') or p.get('title') or 'CVS')[:3].upper(), speed=1)}</div>
           <div class="pdp__sleeve">{artwork(p, tag='OMOT / ARTWORK')}</div>
         </div>
-        <div class="pdp__kind">{eyebrow(kind_line(p))}</div>
         {gallery_html}
       </div>
 

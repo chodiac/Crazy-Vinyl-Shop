@@ -1527,10 +1527,17 @@
 
 .pdp__stage { --peek: 16%; position: relative; padding-right: var(--peek); }
 
-/* what the record is (format, edition, year) runs under the sleeve, as wide
-   as the sleeve itself: the stage keeps 16% on its right for the record */
-.pdp__kind { margin: clamp(.9rem, .6rem + .6vw, 1.25rem) 16% 0 0; }
-.pdp__kind .eyebrow { line-height: 1.7; }
+
+/* Laptop widths: a bigger sleeve that fills the height of the column next
+   to it. Less of the record peeks out, so the sleeve gains the width
+   without taking it from the price row. */
+@media (min-width: 960px) and (max-width: 1299px) {
+  .pdp { grid-template-columns: 50vw minmax(0, 1fr); }
+  .pdp__stage { --peek: 8%; }
+  /* the price a step smaller so price, quantity and the button keep one row */
+  .pdp__buy .pdp__price { font-size: var(--step-2); }
+  .pdp__head .pdp__buy { gap: .75rem; }
+}
 
 .pdp__disc {
   position: absolute;
