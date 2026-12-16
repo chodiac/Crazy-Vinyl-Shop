@@ -192,11 +192,8 @@
   pointer-events: none;
   background:
     radial-gradient(ellipse 60% 55% at 50% 50%, color-mix(in srgb, var(--room-mid) 62%, transparent), transparent 75%),
-    /* the shop's own colours, washed over the wall from the corners */
-    radial-gradient(ellipse 55% 60% at 0% 15%, color-mix(in srgb, var(--terra) 45%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 55% at 100% 80%, color-mix(in srgb, #6a3df0 38%, transparent), transparent 70%),
-    radial-gradient(ellipse 45% 45% at 95% 5%, color-mix(in srgb, var(--amber) 28%, transparent), transparent 70%),
-    radial-gradient(ellipse 50% 50% at 10% 95%, color-mix(in srgb, #1f9aa8 26%, transparent), transparent 70%),
+    /* the shop's orange, faintly, from the upper left */
+    radial-gradient(ellipse 55% 60% at 0% 15%, color-mix(in srgb, var(--terra) 22%, transparent), transparent 70%),
     linear-gradient(to bottom, color-mix(in srgb, var(--room-mid) 55%, transparent) 0%, transparent 22%, transparent 70%, var(--room-mid) 100%);
 }
 
@@ -222,7 +219,7 @@
   transition: opacity 1.2s ease;
   border-radius: 50%;
 }
-.hero-glow i.is-on { opacity: .7; }
+.hero-glow i.is-on { opacity: .35; }
 :root[data-theme='light'] .hero-glow i.is-on { opacity: .4; }
 :root[data-theme='light'] .hero-wall { opacity: .22; }
 
