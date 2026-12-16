@@ -26,28 +26,28 @@
 <script type="importmap">
 {
   "imports": {
-    "./assets/js/cart.js": "./assets/js/cart.js?v=40bb2069",
-    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=40bb2069",
-    "./assets/js/checkout.js": "./assets/js/checkout.js?v=40bb2069",
-    "./assets/js/config.js": "./assets/js/config.js?v=40bb2069",
-    "./assets/js/home.js": "./assets/js/home.js?v=40bb2069",
-    "./assets/js/main.js": "./assets/js/main.js?v=40bb2069",
-    "./assets/js/motion.js": "./assets/js/motion.js?v=40bb2069",
-    "./assets/js/paths.js": "./assets/js/paths.js?v=40bb2069",
-    "./assets/js/pdp.js": "./assets/js/pdp.js?v=40bb2069",
-    "./assets/js/rack.js": "./assets/js/rack.js?v=40bb2069",
-    "./assets/js/shop.js": "./assets/js/shop.js?v=40bb2069",
-    "./assets/js/store.js": "./assets/js/store.js?v=40bb2069",
-    "./assets/js/ui.js": "./assets/js/ui.js?v=40bb2069",
+    "./assets/js/cart.js": "./assets/js/cart.js?v=f5250159",
+    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=f5250159",
+    "./assets/js/checkout.js": "./assets/js/checkout.js?v=f5250159",
+    "./assets/js/config.js": "./assets/js/config.js?v=f5250159",
+    "./assets/js/home.js": "./assets/js/home.js?v=f5250159",
+    "./assets/js/main.js": "./assets/js/main.js?v=f5250159",
+    "./assets/js/motion.js": "./assets/js/motion.js?v=f5250159",
+    "./assets/js/paths.js": "./assets/js/paths.js?v=f5250159",
+    "./assets/js/pdp.js": "./assets/js/pdp.js?v=f5250159",
+    "./assets/js/rack.js": "./assets/js/rack.js?v=f5250159",
+    "./assets/js/shop.js": "./assets/js/shop.js?v=f5250159",
+    "./assets/js/store.js": "./assets/js/store.js?v=f5250159",
+    "./assets/js/ui.js": "./assets/js/ui.js?v=f5250159",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t='light';try{var v=localStorage.getItem('cvs.theme');if(v==='light'||v==='dark')t=v;}catch(e){}d.setAttribute('data-theme',t);var m=null;try{m=localStorage.getItem('cvs.motion');}catch(e){}if(/[?&]motion=(1|force)/.test(location.search))m='full';else if(/[?&]motion=0/.test(location.search))m='reduced';if(m==='reduced')d.classList.add('rm');})();</script>
-<link rel="stylesheet" href="./assets/css/base.css?v=40bb2069">
-<link rel="stylesheet" href="./assets/css/components.css?v=40bb2069">
-<link rel="stylesheet" href="./assets/css/pages.css?v=40bb2069">
+<link rel="stylesheet" href="./assets/css/base.css?v=f5250159">
+<link rel="stylesheet" href="./assets/css/components.css?v=f5250159">
+<link rel="stylesheet" href="./assets/css/pages.css?v=f5250159">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Crazy Vinyl Shop", "url": "https://crazyvinylshop.com", "telephone": "+381 65 9966 623", "email": "crazyvinylshopkg@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Crvenog Barjaka 21", "addressLocality": "Kragujevac", "addressCountry": "RS"}, "sameAs": ["https://www.facebook.com/crazyvinylshop/", "https://www.instagram.com/crazyvinylshop/?hl=en"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Monday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Tuesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Wednesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Thursday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Friday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Saturday", "opens": "10:00", "closes": "21:00"}], "image": "https://crazyvinylshop.com/images/gen/share-c32bd2.png", "logo": "https://crazyvinylshop.com/images/gen/share-c32bd2.png", "priceRange": "2.000–7.500 RSD"}</script>
 </head>
 <body data-page="home" class="">
@@ -167,10 +167,22 @@
         <span id="heroTally"><b>220</b> naslova &nbsp;/&nbsp; <b>212</b> na stanju</span>
       </p>
 
+      <!-- The wordmark and the deck are one block, not two rows of a grid.
+           Apart, the grid put its slack between them and the left column had
+           a hole in the middle; together they read as one piece of the page
+           and the slack goes where slack belongs, at the edges. -->
+      <div class="hero-main">
       <div class="hero-type">
         <h1 class="hero-word hero-word--img"><img src="./images/gen/natpislogo2-1000-eb05ce.webp" alt="Crazy Vinyl Shop"></h1>
         <p class="hero-lede"><span data-cms="site.brand.tagline">Prodavnica gramofonskih ploča, diskova i muzičke robe</span>. <span data-cms="home.heroLedeSuffix">Radnja u Kragujevcu i onlajn katalog.</span></p>
       </div>
+
+      <!-- Inside the content, not floating behind it. On a wide screen the
+           CSS lifts it out and stands it to the right of the type, which is
+           where the design wants it; on a phone there is no "to the right of"
+           and it stays here, between the wordmark and the deck, instead of
+           sitting behind the text as a shadow nobody can make out. -->
+      <div class="hero-rack" id="heroRack"></div>
 
       <!-- What is on the deck right now. Filled by home.js from the shop's
            own stock, so the first screen carries real titles instead of a
@@ -196,6 +208,7 @@
           </button>
         </div>
       </div>
+      </div>
 
       <div class="hero-actions">
         <a class="btn" href="./proizvodi/" data-cms="home.heroPrimaryLabel">Istraži kolekciju</a>
@@ -204,14 +217,6 @@
       </div>
     </div>
 
-    <!-- The records themselves, where the spinning disc used to be. The disc
-         was one record that was not for sale, turning; this is six that are,
-         and the front one is whatever the line under the wordmark says is on
-         the deck. Prev and next move both, so the hero never shows one record
-         and names another. Filled by rack.js; empty here because its contents
-         come from the live catalogue, and a hard-coded sleeve would be a
-         record the shop might have sold yesterday. -->
-    <div class="hero-rack" id="heroRack"></div>
 
   </div>
 </section>
@@ -381,6 +386,6 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script type="module" src="./assets/js/main.js?v=40bb2069"></script>
+<script type="module" src="./assets/js/main.js?v=f5250159"></script>
 </body>
 </html>

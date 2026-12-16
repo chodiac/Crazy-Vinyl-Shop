@@ -121,6 +121,22 @@ function initNowPlaying(pool, onChange) {
   const start = () => { if (!timer && !held) timer = setInterval(() => step(1), 4200); };
   const stop = () => { clearInterval(timer); timer = null; };
 
+  /* The way in from outside — the rack calls this when somebody clicks a
+     sleeve. It goes through step() like the buttons do, so the text fade, the
+     rack's slide and the Otvori ploču link all move together; a second path
+     that set the index directly would be a second chance to get that wrong.
+
+     Picking a record counts as taking the controls, same as the buttons: the
+     deck stops flipping on its own once somebody has said what they want. */
+  const goTo = (n) => {
+    const target = ((n % pool.length) + pool.length) % pool.length;
+    if (target === i) return;
+    held = true;
+    stop();
+    step(target - i);
+  };
+  const api = { goTo };
+
   // Prev and next hand the deck over. Once they are touched the automatic
   // flip stops for good: a list that keeps moving while somebody is stepping
   // through it is a list that loses their place.
@@ -134,7 +150,7 @@ function initNowPlaying(pool, onChange) {
 
   paint(pool[i]);
   onChange?.(i);
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return api;
 
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
 
@@ -144,6 +160,8 @@ function initNowPlaying(pool, onChange) {
   } else {
     start();
   }
+
+  return api;
 }
 
 export async function initHome() {
@@ -156,13 +174,17 @@ export async function initHome() {
   /* ---- the hero: one list, a line of text and a rack of sleeves ---- */
   const pool = await heroPool(products);
   let moveRack = null;
+  let deck = null;
   if (pool.length) {
     const rack = $('#heroRack');
     if (rack) {
       const { initRack } = await import(`./rack.js${VER}`);
-      moveRack = await initRack(rack, pool);
+      // Late-bound on purpose: the rack is built before the deck exists, and
+      // the deck needs the rack. Neither owns the other — they are two views
+      // of one index, and this is the wire between them.
+      moveRack = await initRack(rack, pool, { onPick: (i) => deck?.goTo(i) });
     }
-    initNowPlaying(pool, (i) => moveRack?.(i));
+    deck = initNowPlaying(pool, (i) => moveRack?.(i));
   }
 
   /* ---- novo u ponudi: real newest titles ---- */

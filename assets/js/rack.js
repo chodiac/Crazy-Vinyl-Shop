@@ -49,9 +49,9 @@ const SLOTS = 6;
    the modeller used — so these mean the same thing however the pack is
    re-exported. Records in a crate lean away and to the side; they do not line
    up like books. */
-const STEP_X = 0.30;
-const STEP_Y = 0.15;
-const STEP_Z = -0.30;
+const STEP_X = 0.24;
+const STEP_Y = 0.11;
+const STEP_Z = -0.26;
 
 /* How far the whole rack is turned away from the viewer. A sleeve face-on is a
    picture of a sleeve; a sleeve at an angle is a record standing somewhere. */
@@ -79,6 +79,143 @@ function hasWebGL() {
   } catch {
     return false;
   }
+}
+
+/* --------------------------------------------------------------------------
+   the card a record with no cover gets
+   -------------------------------------------------------------------------- */
+
+/**
+ * Draw the shop's own placeholder onto a canvas, to go on a sleeve that has
+ * no artwork yet.
+ *
+ * The rack used to give those sleeves a flat dark colour, which in a hero full
+ * of them read as six black rectangles — a visitor could not tell whether the
+ * shop had no covers or the page had failed. This is the same card the
+ * catalogue below shows for a missing sleeve: the record's own name, set on
+ * cardboard. It invents no artwork; it only typesets what the shop already
+ * published about the record.
+ */
+function blankCanvas(p, rect) {
+  const S = 512;
+  const c = document.createElement('canvas');
+  c.width = S;
+  c.height = S;
+  const x = c.getContext('2d');
+
+  // Cardboard edge to edge, not only inside the rect: geometry at the very
+  // rim of the sleeve samples a little past the face's own patch, and a
+  // transparent border there would read as a sleeve with its edges missing.
+  x.fillStyle = '#d8cbb5';
+  x.fillRect(0, 0, S, S);
+
+  /* Everything below is drawn inside the patch of this image that the
+     sleeve's front face actually samples — which is not the whole of it, and
+     is not a number anybody should be typing in by hand. See faceUvRect(). */
+  const left = rect.x * S;
+  const top = rect.y * S;
+  const w = rect.w * S;
+  const h = rect.h * S;
+  const mid = left + w / 2;
+
+  x.strokeStyle = 'rgba(40, 30, 22, .3)';
+  x.lineWidth = 2;
+  x.strokeRect(left + w * .055, top + h * .055, w * .89, h * .89);
+
+  x.textAlign = 'center';
+  x.fillStyle = 'rgba(40, 30, 22, .5)';
+  x.font = `600 ${Math.round(h * .042)}px ui-monospace, "Courier New", monospace`;
+  x.fillText('OMOT / ARTWORK', mid, top + h * .15);
+
+  // Artist above, title below, each wrapped to the card rather than running
+  // off its edge — some of these names are long.
+  const lines = [];
+  const push = (text, size, weight) => {
+    if (!text) return;
+    x.font = `${weight} ${size}px "Helvetica Neue", Arial, sans-serif`;
+    let line = '';
+    for (const word of String(text).split(/\s+/)) {
+      const next = line ? `${line} ${word}` : word;
+      if (x.measureText(next).width > w * .8 && line) {
+        lines.push({ text: line, size, weight });
+        line = word;
+      } else {
+        line = next;
+      }
+    }
+    if (line) lines.push({ text: line, size, weight });
+  };
+  push(p.artist, Math.round(h * .105), 700);
+  push(p.title, Math.round(h * .065), 400);
+  if (!lines.length) return c;
+
+  const total = lines.reduce((sum, l) => sum + l.size * 1.3, 0);
+  let y = top + h / 2 - total / 2;
+  for (const l of lines) {
+    y += l.size * 1.3;
+    x.font = `${l.weight} ${l.size}px "Helvetica Neue", Arial, sans-serif`;
+    x.fillStyle = l.weight === 700 ? '#2a2018' : 'rgba(42, 32, 24, .75)';
+    x.fillText(l.text, mid, y);
+  }
+
+  return c;
+}
+
+/**
+ * Which patch of a cover image the sleeve's front face actually shows.
+ *
+ * The pack's UV island is not the whole square, and the texture transform
+ * every cover gets turns it again on the way in — so the middle of a drawn
+ * card is not the middle of the sleeve, and text laid out on the canvas comes
+ * out squashed against one edge. A photograph hid this completely: any crop of
+ * a photograph still looks like a photograph. Typesetting a name on it does
+ * not.
+ *
+ * Only the flat face counts, not the bevels: those run off the edge of the
+ * image on purpose, and including them would widen the answer to something
+ * nobody sees.
+ *
+ * Returned in image coordinates — x, y, w, h as fractions of the canvas —
+ * ready to draw into.
+ */
+function faceUvRect(THREE, g) {
+  const whole = { x: 0, y: 0, w: 1, h: 1 };
+  const uv = g.getAttribute('uv');
+  const normal = g.getAttribute('normal');
+  if (!uv || !normal) return whole;
+
+  const index = g.getIndex();
+  const group = (g.groups || []).find((x) => x.materialIndex === 0);
+  const start = group ? group.start : 0;
+  const count = group ? group.count : (index ? index.count : uv.count);
+  const end = Math.min(start + count, index ? index.count : uv.count);
+
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  let found = false;
+  for (let i = start; i < end; i++) {
+    const vi = index ? index.getX(i) : i;
+    // Square on to the camera, so: the face, not the bevel round it.
+    if (normal.getZ(vi) < 0.9) continue;
+    const u = uv.getX(vi);
+    const v = uv.getY(vi);
+    if (u < u0) u0 = u;
+    if (u > u1) u1 = u;
+    if (v < v0) v0 = v;
+    if (v > v1) v1 = v;
+    found = true;
+  }
+  if (!found || u1 <= u0 || v1 <= v0) return whole;
+
+  // Through the same transform the covers go through, so the answer is where
+  // the face lands on the canvas rather than where it sits in UV space.
+  const m = new THREE.Matrix3().setUvTransform(0, 0, 1, 1, COVER_TURN, 0.5, 0.5);
+  const pts = [[u0, v0], [u1, v0], [u0, v1], [u1, v1]]
+    .map(([u, v]) => new THREE.Vector2(u, v).applyMatrix3(m));
+  const xs = pts.map((q) => q.x);
+  const ys = pts.map((q) => q.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
 const escapeHtml = (s) => String(s)
@@ -194,7 +331,7 @@ function normalise(THREE, mesh) {
   mesh.scale.set(1, 1, 1);
 }
 
-async function build3D(root, host, pool, state) {
+async function build3D(root, host, pool, state, onPick) {
   // Resolved through the import map every page carries in its head; the addon
   // loader imports "three" by name and cannot find it otherwise.
   const [THREE, { GLTFLoader }] = await Promise.all([
@@ -237,6 +374,7 @@ async function build3D(root, host, pool, state) {
   if (!proto) throw new Error('sleeve.glb has no mesh');
 
   normalise(THREE, proto);
+  const faceRect = faceUvRect(THREE, proto.geometry);
 
   /* ---- the six sleeves ------------------------------------------------- */
 
@@ -247,21 +385,48 @@ async function build3D(root, host, pool, state) {
      meshes, so without this a visitor who sits through it twice downloads and
      uploads every sleeve twice. */
   const textures = new Map();
-  const BLANK = new THREE.Color(0x241f1c);
+  // Drawn cards for records with no artwork, one per record rather than one
+  // per appearance — the catalogue loops.
+  const blanks = new Map();
 
   function faceOf(mesh) {
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     return mats[0];
   }
 
-  function dress(mesh, p) {
+  /** Give a texture the UV treatment every sleeve face needs. */
+  function dressTexture(tex) {
+    /* glTF lays its UVs out with the origin at the top left; TextureLoader
+       assumes the opposite and flips every image it loads. Applying one to
+       the other mirrors the cover vertically — and once the turn below is
+       applied, that vertical mirror reads as a horizontal one, which is why
+       the sleeves came out with their titles running backwards. */
+    tex.flipY = false;
+    // About the middle, not the corner: rotating about (0,0) would swing the
+    // cover off the sleeve instead of turning it in place.
+    tex.center.set(0.5, 0.5);
+    tex.rotation = COVER_TURN;
+    return tex;
+  }
+
+  function dress(mesh, p, index) {
     const face = faceOf(mesh);
     mesh.userData.slug = p.slug;
     mesh.userData.label = label(p);
+    // Which record this sleeve is carrying right now. Read back on a click:
+    // working it out from the rack's position instead would be wrong for the
+    // whole of a slide, which is exactly when somebody is likely to click.
+    mesh.userData.index = index;
 
     if (!p.cover) {
-      face.map = null;
-      face.color.copy(BLANK);
+      let blank = blanks.get(p.slug);
+      if (!blank) {
+        blank = dressTexture(new THREE.CanvasTexture(blankCanvas(p, faceRect)));
+        blank.colorSpace = THREE.SRGBColorSpace;
+        blanks.set(p.slug, blank);
+      }
+      face.map = blank;
+      face.color.setHex(0xffffff);
       face.needsUpdate = true;
       return;
     }
@@ -272,17 +437,7 @@ async function build3D(root, host, pool, state) {
         t.anisotropy = renderer.capabilities.getMaxAnisotropy();
         t.needsUpdate = true;
       });
-      /* glTF lays its UVs out with the origin at the top left; TextureLoader
-         assumes the opposite and flips every image it loads. Applying one to
-         the other mirrors the cover vertically — and once the turn below is
-         applied, that vertical mirror reads as a horizontal one, which is why
-         the sleeves came out with their titles running backwards. */
-      tex.flipY = false;
-
-      // About the middle, not the corner: rotating about (0,0) would swing the
-      // cover off the sleeve instead of turning it in place.
-      tex.center.set(0.5, 0.5);
-      tex.rotation = COVER_TURN;
+      dressTexture(tex);
       textures.set(p.cover, tex);
     }
     face.map = tex;
@@ -312,7 +467,8 @@ async function build3D(root, host, pool, state) {
 
   function redress() {
     order.forEach((meshIndex, place) => {
-      dress(sleeves[meshIndex], pool[(state.at + place) % pool.length]);
+      const at = (state.shown + place) % pool.length;
+      dress(sleeves[meshIndex], pool[at], at);
     });
   }
   redress();
@@ -324,13 +480,18 @@ async function build3D(root, host, pool, state) {
      what makes the step continuous instead of a jump. */
   let slide = 0;
   let dir = 1;
-  let hovered = false;
+  /* Which place in the rack the cursor is over, or -1. A place, not a mesh:
+     the meshes rotate through the rack, and a sleeve should stay lit because
+     the cursor is still on that spot, not because it is still that object. */
+  let hoverPlace = -1;
 
   function place() {
     order.forEach((meshIndex, placeNo) => {
       const mesh = sleeves[meshIndex];
       const t = placeNo - slide * dir;
-      const lift = (placeNo === 0 && hovered) ? 0.07 : 0;
+      // Any sleeve the cursor is on rises out of the rack, the way you lift a
+      // record half out of the crate to look at it.
+      const lift = (placeNo === hoverPlace) ? 0.07 : 0;
 
       mesh.position.set(STEP_X * t, STEP_Y * t + lift, STEP_Z * t);
       mesh.rotation.set(0, LEAN_Y, LEAN_Z * (1 + t * 0.35));
@@ -351,67 +512,146 @@ async function build3D(root, host, pool, state) {
   const ray = new THREE.Raycaster();
   let tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
 
-  function front() {
-    return sleeves[order[0]];
-  }
+  /* Which place in the rack is under this event, or -1.
 
-  function onPointer(ev) {
+     Every sleeve, nearest first — not just the one in front. The rack is a
+     crate the visitor can reach into; being able to look at a record but not
+     touch it unless it happens to be the front one is the sort of rule a page
+     knows and a person does not. */
+  function placeUnder(ev) {
     const r = root.getBoundingClientRect();
     const nx = ((ev.clientX - r.left) / r.width) * 2 - 1;
     const ny = -(((ev.clientY - r.top) / r.height) * 2 - 1);
     pointer.set(nx, ny);
+    ray.setFromCamera(pointer, camera);
+    const hit = ray.intersectObjects(sleeves.filter((m) => m.visible), false)[0];
+    return hit ? order.indexOf(sleeves.indexOf(hit.object)) : -1;
+  }
+
+  function onPointer(ev) {
+    const r = root.getBoundingClientRect();
     // A little parallax, so the rack acknowledges the cursor without becoming
     // a toy that has to be played with before the page can be read.
-    aimX = ny * 0.08;
-    aimY = nx * 0.14;
+    aimX = -(((ev.clientY - r.top) / r.height) * 2 - 1) * 0.08;
+    aimY = (((ev.clientX - r.left) / r.width) * 2 - 1) * 0.14;
 
-    ray.setFromCamera(pointer, camera);
-    const hit = ray.intersectObject(front(), false).length > 0;
-    if (hit !== hovered) {
-      hovered = hit;
-      root.style.cursor = hit ? 'pointer' : '';
+    const at = placeUnder(ev);
+    if (at !== hoverPlace) {
+      hoverPlace = at;
+      root.style.cursor = at >= 0 ? 'pointer' : '';
+      root.title = at >= 0 ? (sleeves[order[at]].userData.label || '') : '';
     }
   }
 
-  function onClick() {
-    if (hovered) location.href = productUrl(front().userData.slug);
+  function onClick(ev) {
+    /* Worked out from the click itself, not read off the last hover. A finger
+       produces no hover — whether a tap lands on a record would otherwise
+       depend on whether the browser happened to send a move first, which is
+       not a thing to leave to chance on half the visits. */
+    const at = placeUnder(ev);
+    if (at < 0) return;
+    const mesh = sleeves[order[at]];
+
+    /* The record already on the deck opens; any other one is put on the deck
+       first. Two meanings for one click, but they are the two a person
+       already expects: the first click reaches for the record, the second
+       one plays it. Sending somebody to a product page they have only
+       glanced at from the back of the rack would be the surprising reading. */
+    if (at === 0) {
+      location.href = productUrl(mesh.userData.slug);
+      return;
+    }
+    onPick?.(mesh.userData.index);
   }
 
   root.addEventListener('pointermove', onPointer);
   root.addEventListener('click', onClick);
   root.addEventListener('pointerleave', () => {
-    hovered = false; aimX = 0; aimY = 0; root.style.cursor = '';
+    hoverPlace = -1; aimX = 0; aimY = 0; root.style.cursor = ''; root.title = '';
   });
 
   /* ---- size ------------------------------------------------------------ */
 
-  /* Where the rack actually sits, derived rather than guessed: the sleeves run
-     from the front one at the origin to the last one five places back, so the
-     middle of the whole arrangement is half of that. Aiming the camera at a
-     number somebody nudged until it looked right on one screen is how the
-     front sleeve ends up clipped on the next one. */
-  const SPAN = SLOTS - 1;
-  const MID_X = (STEP_X * SPAN) / 2;
-  const MID_Y = (STEP_Y * SPAN) / 2;
-  const MID_Z = (STEP_Z * SPAN) / 2;
+  /* How much of the frame the rack should fill. Not 1: a sleeve touching the
+     edge of its box reads as cut off even when every pixel of it is there. */
+  const FILL = 0.94;
+
+  /* Framed by measurement, not by arithmetic.
+
+     The rack is six leaning sleeves at six different distances, so how wide it
+     lands on screen is not something you get from the step sizes — the near
+     sleeve is magnified and the far ones are not, and the lean turns each one
+     into a shape no formula here owns. The previous version worked it out from
+     STEP_X and the aspect ratio and was wrong in both directions: too much air
+     at one size, the front sleeve clipped at another.
+
+     So: put the camera somewhere, project the corners of the rack's real
+     bounding box, see how far past the edges they land, and move the camera by
+     that ratio. Projected size is very nearly inversely proportional to
+     distance, so this lands on the answer in a few passes, and it stays right
+     if the steps or the model ever change. */
+  const fitBox = new THREE.Box3();
+  const fitCentre = new THREE.Vector3();
+  const corners = Array.from({ length: 8 }, () => new THREE.Vector3());
+
+  function frameRack() {
+    // Measure the rack at rest and square on. Measuring it mid-slide, or part
+    // way through a tilt, would size the hero to a moment rather than to the
+    // thing itself.
+    const keepSlide = slide;
+    const keepHover = hoverPlace;
+    const keepX = group.rotation.x;
+    const keepY = group.rotation.y;
+    slide = 0;
+    hoverPlace = -1;
+    group.rotation.set(0, 0, 0);
+    place();
+    group.updateMatrixWorld(true);
+
+    fitBox.setFromObject(group);
+    fitBox.getCenter(fitCentre);
+    for (let i = 0; i < 8; i++) {
+      corners[i].set(
+        (i & 1) ? fitBox.max.x : fitBox.min.x,
+        (i & 2) ? fitBox.max.y : fitBox.min.y,
+        (i & 4) ? fitBox.max.z : fitBox.min.z,
+      );
+    }
+
+    // Slightly left of and below the middle: a rack seen dead-on is a row of
+    // rectangles, and the lean only reads from an angle.
+    const offX = -0.22;
+    const offY = -0.12;
+
+    let dist = 3;
+    for (let pass = 0; pass < 6; pass++) {
+      camera.position.set(fitCentre.x + offX, fitCentre.y + offY, fitCentre.z + dist);
+      camera.lookAt(fitCentre.x, fitCentre.y, fitCentre.z);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld(true);
+
+      let reach = 0;
+      for (const corner of corners) {
+        const v = corner.clone().project(camera);
+        reach = Math.max(reach, Math.abs(v.x), Math.abs(v.y));
+      }
+      if (!Number.isFinite(reach) || reach <= 0.001) break;
+      dist *= reach / FILL;
+    }
+
+    slide = keepSlide;
+    hoverPlace = keepHover;
+    group.rotation.x = keepX;
+    group.rotation.y = keepY;
+  }
 
   function resize() {
     const r = root.getBoundingClientRect();
     if (!r.width || !r.height) return;
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height;
-
-    // Far enough back that the rack clears the frame at this aspect. A wide
-    // short box needs more distance than a tall one, so it follows the box
-    // rather than a breakpoint.
-    const need = Math.max(STEP_X * SPAN + 1.2, (STEP_Y * SPAN + 1.2) * camera.aspect);
-    const dist = need / (2 * Math.tan((camera.fov * Math.PI / 180) / 2) * camera.aspect);
-
-    // Slightly left of and below the middle: a rack seen dead-on is a row of
-    // rectangles, and the lean only reads from an angle.
-    camera.position.set(MID_X - 0.22, MID_Y - 0.12, dist + MID_Z);
-    camera.lookAt(MID_X, MID_Y, MID_Z);
     camera.updateProjectionMatrix();
+    frameRack();
   }
   new ResizeObserver(resize).observe(root);
   resize();
@@ -465,9 +705,13 @@ async function build3D(root, host, pool, state) {
  * @param pool  the same list "Sada na gramofonu" is stepping through, in the
  *              same order — otherwise the sleeve in front and the line of text
  *              under the wordmark are two different records.
+ * @param onPick called with a catalogue index when the visitor clicks a
+ *              sleeve that is not already on the deck. The rack does not move
+ *              itself: it reports the pick and waits to be told, so there is
+ *              one place that decides what is playing.
  * @returns a function to call when the current index changes.
  */
-export async function initRack(root, pool) {
+export async function initRack(root, pool, { onPick } = {}) {
   if (!root || !Array.isArray(pool) || pool.length < SLOTS) return null;
 
   const host = document.createElement('div');
@@ -491,7 +735,7 @@ export async function initRack(root, pool) {
     if (!entries[0].isIntersecting) return;
     obs.disconnect();
     try {
-      await build3D(root, host, pool, state);
+      await build3D(root, host, pool, state, onPick);
       // From here the loop animates its way to whatever index it is given.
       onChange = (at) => { state.at = at; };
     } catch (err) {

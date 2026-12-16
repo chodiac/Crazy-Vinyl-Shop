@@ -411,10 +411,22 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         <span id="heroTally"><b>{total}</b> naslova &nbsp;/&nbsp; <b>{avail}</b> na stanju</span>
       </p>
 
+      <!-- The wordmark and the deck are one block, not two rows of a grid.
+           Apart, the grid put its slack between them and the left column had
+           a hole in the middle; together they read as one piece of the page
+           and the slack goes where slack belongs, at the edges. -->
+      <div class="hero-main">
       <div class="hero-type">
         {hero_wordmark}
         <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
       </div>
+
+      <!-- Inside the content, not floating behind it. On a wide screen the
+           CSS lifts it out and stands it to the right of the type, which is
+           where the design wants it; on a phone there is no "to the right of"
+           and it stays here, between the wordmark and the deck, instead of
+           sitting behind the text as a shadow nobody can make out. -->
+      <div class="hero-rack" id="heroRack"></div>
 
       <!-- What is on the deck right now. Filled by home.js from the shop's
            own stock, so the first screen carries real titles instead of a
@@ -440,6 +452,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
           </button>
         </div>
       </div>
+      </div>
 
       <div class="hero-actions">
         <a class="btn" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
@@ -448,14 +461,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
       </div>
     </div>
 
-    <!-- The records themselves, where the spinning disc used to be. The disc
-         was one record that was not for sale, turning; this is six that are,
-         and the front one is whatever the line under the wordmark says is on
-         the deck. Prev and next move both, so the hero never shows one record
-         and names another. Filled by rack.js; empty here because its contents
-         come from the live catalogue, and a hard-coded sleeve would be a
-         record the shop might have sold yesterday. -->
-    <div class="hero-rack" id="heroRack"></div>
 
   </div>
 </section>

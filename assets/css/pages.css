@@ -157,13 +157,24 @@
   margin-inline: auto;
   padding: calc(var(--header-h) + clamp(1rem, .5rem + 2vw, 2.5rem)) var(--gut) clamp(1.5rem, 1rem + 2vw, 3rem);
   display: grid;
-  /* rail · wordmark · now playing · buttons. The now-playing block takes the
-     flexible row, so the left column fills the counter instead of leaving a
-     hole in the middle of it. */
-  grid-template-rows: auto auto 1fr auto;
+  /* rail · (wordmark + deck) · buttons. The middle row is one block and takes
+     all the slack, so the spare height of the screen falls above and below it
+     rather than between the wordmark and the deck — which is where it used to
+     land, as a hole in the middle of the left column. */
+  grid-template-rows: auto 1fr auto;
   gap: clamp(1rem, .5rem + 1.5vw, 2rem);
-  align-content: space-between;
 }
+
+/* The wordmark and the deck, packed. A tighter gap between them than the
+   hero's own: these two belong to each other. */
+.hero-main {
+  align-self: center;
+  display: grid;
+  gap: clamp(1.25rem, .75rem + 1.5vw, 2.25rem);
+  align-content: center;
+  min-height: 0;
+}
+.hero-main { pointer-events: auto; }
 
 /* --- top rail: sleeve-print metadata --- */
 
@@ -282,12 +293,17 @@
 /* --- the rack --- */
 
 .hero-rack {
+  /* Lifted out of the flow and stood beside the type. It sits in the content
+     in the markup so that a phone, which has no "beside", can simply leave it
+     where it is — see the narrow case below. */
   position: absolute;
   z-index: 1;
   top: var(--rack-top, 50%);
-  right: 0;
+  /* Out past the wrapper's own padding: the records reach for the edge of the
+     screen, the words do not. */
+  right: calc(var(--gut) * -1);
   translate: 0 -50%;
-  width: min(64vw, 68rem);
+  width: min(60vw, 64rem);
   aspect-ratio: 16 / 11;
 
   /* The sleeves are the one thing in the hero worth clicking, so the rack
@@ -347,17 +363,20 @@
 }
 
 @media (max-width: 860px) {
-  /* The rack drops below the lockup on a phone and comes back to centre:
-     there is no room beside the type, and a rack pushed off the right edge is
-     three slivers of cardboard. */
-  .hero-stage { --rack-top: 72%; }
-
+  /* On a phone the rack stops being a backdrop and becomes a part of the
+     page like any other: it takes its place in the flow, between the wordmark
+     and the deck. Floating it behind the column, which is what it used to do,
+     left it as a shadow under the text — too faint to read as records, dark
+     enough to make the words harder to read. */
   .hero-rack {
-    right: auto;
-    left: 50%;
-    translate: -50% -50%;
-    width: 94vw;
-    aspect-ratio: 5 / 4;
+    /* relative, not static: the canvas inside is absolutely positioned, and
+       with nothing to anchor to it climbs to the nearest positioned ancestor
+       and spills the records across the whole hero, text and all. */
+    position: relative;
+    inset: auto;
+    translate: none;
+    width: 100%;
+    aspect-ratio: 4 / 3;
   }
 
   .hero-word { font-size: min(clamp(2.8rem, 1rem + 15vw, 7rem), 17vh); }
