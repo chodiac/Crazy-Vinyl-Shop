@@ -1533,6 +1533,23 @@
    filters are a sheet, and the toolbar stays above the grid. */
 .toolbar__search { max-width: 20rem; }
 
+/* Search, count and sort are one block of controls: one face, one size, one
+   tracking, so they read as a set rather than three different voices. */
+.toolbar__search,
+.toolbar__count,
+.toolbar .select select {
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  font-weight: 400;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.toolbar__search,
+.toolbar .select select { padding: .75em .8em; line-height: 1.2; }
+.toolbar .select select { padding-right: 2.2em; }
+.toolbar__search::placeholder { color: var(--bone-40); opacity: 1; }
+.toolbar__count strong { font-weight: 700; }
+
 @media (min-width: 1024px) {
   .shop__side {
     position: sticky;
