@@ -262,7 +262,9 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
     a.tabIndex = -1;
     a.dataset.v = String(v);
     a.setAttribute('aria-hidden', 'true');
-    a.innerHTML = '<span class="crate__sleeve">' + (p.cover
+    // the record inside, which slides out to the right when the sleeve in
+    // the middle is pointed at
+    a.innerHTML = '<span class="crate__disc" aria-hidden="true"></span><span class="crate__sleeve">' + (p.cover
       ? `<img src="${esc(p.cover)}" alt="" decoding="async">`
       : `<span class="crate__blank"><b>${esc(p.artist || '')}</b><span>${esc(p.title || '')}</span></span>`)
       + '</span>';
