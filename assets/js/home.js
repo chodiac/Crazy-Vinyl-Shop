@@ -1,5 +1,5 @@
 /* ==========================================================================
-   home.js — hydrates the product strips on the front page.
+   home.js - hydrates the product strips on the front page.
 
    Section structure and store details are rendered at build time; this fills
    in the parts that must follow the live catalogue.
@@ -26,11 +26,11 @@ const NEW_COUNT = 14;
  *
  * It costs one timer. It stops when the tab is hidden and when the hero has
  * scrolled away, because a timer rewriting text behind a scrolled page is
- * work nobody asked for — and on a slow phone that is the kind of work that
+ * work nobody asked for - and on a slow phone that is the kind of work that
  * shows.
  */
 /**
- * The records the hero steps through — one list, used twice.
+ * The records the hero steps through - one list, used twice.
  *
  * The line under the wordmark and the rack of sleeves beside it have to be
  * showing the same record, and the only way to be sure of that is for them to
@@ -38,7 +38,7 @@ const NEW_COUNT = 14;
  * own favourites and hoping.
  *
  * Featured first because the shop said so, then newest, and records with a
- * sleeve ahead of records without — the rack is a picture, and a picture of
+ * sleeve ahead of records without - the rack is a picture, and a picture of
  * six blank cards is not one.
  */
 /** The shop wall behind the hero: rows of sleeves from the same pool, each
@@ -107,7 +107,7 @@ async function heroPool(products) {
   without.sort(rank);
 
   /* Records without a sleeve do not belong in the hero. The rack is a picture
-     of the shop's stock, and a picture of blank cardboard is not one — a
+     of the shop's stock, and a picture of blank cardboard is not one - a
      visitor who lands on six of those has been shown nothing. They are still
      in the catalogue below, where a listing can say in words what a sleeve
      would have said in a glance.
@@ -162,7 +162,7 @@ function initNowPlaying(pool, onChange) {
   const start = () => { if (!timer && !held) timer = setInterval(() => step(1), 4200); };
   const stop = () => { clearInterval(timer); timer = null; };
 
-  /* The way in from outside — the rack calls this when somebody clicks a
+  /* The way in from outside - the rack calls this when somebody clicks a
      sleeve. It goes through step() like the buttons do, so the text fade, the
      rack's slide and the Otvori ploču link all move together; a second path
      that set the index directly would be a second chance to get that wrong.
@@ -361,10 +361,23 @@ function fitLastScreen() {
   new ResizeObserver(set).observe(foot);
 }
 
+/** The hero heading, word by word: each word rises in on load, then a light
+    runs along the line now and then. Text stays the CMS's; only wrapped. */
+function initLede() {
+  const h = document.querySelector('.hero-lede');
+  if (!h || h.dataset.split) return;
+  h.dataset.split = '1';
+  const words = h.textContent.trim().split(/\s+/);
+  h.setAttribute('aria-label', h.textContent.trim());
+  h.innerHTML = words.map((w, i) => `<span class="lede-w" aria-hidden="true" style="--i:${i}">${esc(w)}</span>`).join(' ');
+  h.style.setProperty('--n', String(words.length));
+}
+
 export async function initHome() {
+  initLede();
   fitLastScreen();
 
-  // The label — logo included — is a child of .vinyl__spin, so the rotation
+  // The label - logo included - is a child of .vinyl__spin, so the rotation
   // engine already turns it with the record at scroll velocity. Do not add a
   // second tween here; it would spin the logo out of step with the disc.
 
@@ -441,7 +454,7 @@ export async function initHome() {
       return `
         <article class="selected__item fade-up">
           <a class="selected__art" href="${esc(p.href)}"
-             aria-label="${esc([p.artist, p.title].filter(Boolean).join(' — ') || p.slug)}">
+             aria-label="${esc([p.artist, p.title].filter(Boolean).join(' - ') || p.slug)}">
             <div class="selected__disc vinyl" aria-hidden="true">
               <div class="vinyl__spin" data-spin data-speed="${(0.5 + i * 0.25).toFixed(2)}">
                 <div class="vinyl__label"><span class="vinyl__labeltype">${esc((p.artist || 'CVS').slice(0, 3).toUpperCase())}</span></div>
@@ -460,8 +473,8 @@ export async function initHome() {
               ${sale ? `<s class="text-dim">${formatPrice(p.price)}</s>` : ''}
             </div>
             <div class="selected__row" style="margin-top:1.25rem">
-              <a class="btn" href="${esc(p.href)}">Detalji izdanja</a>
-              <button type="button" class="btn btn--ghost" data-add="${esc(p.slug)}">Dodaj u korpu</button>
+              <button type="button" class="btn" data-add="${esc(p.slug)}">Dodaj u korpu</button>
+              <a class="btn btn--ghost" href="${esc(p.href)}">Detalji izdanja</a>
             </div>
           </div>
         </article>`;

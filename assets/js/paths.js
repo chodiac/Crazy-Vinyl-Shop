@@ -1,9 +1,9 @@
 /* ==========================================================================
-   paths.js — where the site lives.
+   paths.js - where the site lives.
 
    The generated HTML uses relative links, so the build works at a domain root,
    inside a GitHub Pages project sub-path (user.github.io/repo/) or straight
-   off the file system. JavaScript cannot use relative strings the same way —
+   off the file system. JavaScript cannot use relative strings the same way -
    "data/index.json" would resolve against whatever page happens to be open, so
    it breaks on a product page two levels deep.
 

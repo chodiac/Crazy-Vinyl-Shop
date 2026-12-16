@@ -1,6 +1,6 @@
 {
   "home": {
-    "seoTitle": "Crazy Vinyl Shop — ploče, diskovi i muzička roba iz Kragujevca",
+    "seoTitle": "Crazy Vinyl Shop - ploče, diskovi i muzička roba iz Kragujevca",
     "seoDescription": "",
     "heroLedeSuffix": "Radnja u Kragujevcu i onlajn katalog.",
     "heroLede": "Ploče, diskovi, majice i šolje iz naše radnje u Kragujevcu.",
@@ -21,15 +21,15 @@
     "saleLinkHref": "/rasprodaja/",
     "storeEyebrow": "Radnja / Kragujevac",
     "storeTitle": "Poseti nas",
-    "storeBody": "Crazy Vinyl Shop je fizička radnja u Kragujevcu. Ploče, diskovi i ostalo stoje na policama — može se pregledati, slušati i pitati. Onlajn katalog je ista roba, samo popisana.",
+    "storeBody": "Crazy Vinyl Shop je fizička radnja u Kragujevcu. Ploče, diskovi i ostalo stoje na policama - može se pregledati, slušati i pitati. Onlajn katalog je ista roba, samo popisana.",
     "storeCtaLabel": "Kontakt & Tattoo",
     "storeCtaHref": "/kontakt/",
     "tattooEyebrow": "Tattoo studio"
   },
   "catalog": {
-    "seoTitle": "Proizvodi — ceo katalog | Crazy Vinyl Shop",
+    "seoTitle": "Proizvodi - ceo katalog | Crazy Vinyl Shop",
     "title": "Proizvodi",
-    "ledePrefix": "Ceo katalog —",
+    "ledePrefix": "Ceo katalog -",
     "ledeSuffix": "naslova. Filtriraj po žanru, formatu, godini, zemlji i dostupnosti.",
     "seoDescriptionPrefix": "Ceo katalog Crazy Vinyl Shop-a:",
     "seoDescriptionSuffix": "naslova, filtriranje po žanru, formatu, godini i dostupnosti."
@@ -41,10 +41,10 @@
   },
   "sale": {
     "seoTitle": "Rasprodaja | Crazy Vinyl Shop",
-    "seoDescription": "Sniženi naslovi iz radnje — Crazy Vinyl Shop, Kragujevac.",
+    "seoDescription": "Sniženi naslovi iz radnje - Crazy Vinyl Shop, Kragujevac.",
     "titleLine1": "",
     "titleLine2": "Rasprodaja",
-    "lede": "Sniženi naslovi se pojavljuju ovde čim cene budu spuštene — prikazuje se samo ono što stoji u katalogu.",
+    "lede": "Sniženi naslovi se pojavljuju ovde čim cene budu spuštene - prikazuje se samo ono što stoji u katalogu.",
     "marquee": [
       "SNIŽENO",
       "AKCIJA",
@@ -69,10 +69,10 @@
     "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5058.979196834431!2d20.91077437619572!3d44.011167671087414!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47572182fe1f03eb%3A0xcf478c351c2d3859!2sCrazy%20Vinyl%20Shop!5e1!3m2!1sen!2srs!4v1789569888680!5m2!1sen!2srs",
     "deliveryEyebrow": "Poručivanje i dostava",
     "deliveryTitle": "Kako ide isporuka",
-    "deliveryBodyBefore": "Narudžbenica se šalje sa stranice Kasa. Isporuka i plaćanje idu preko Post Express-a — pouzećem u Srbiji, export u inostranstvo. Troškovi dostave za Srbiju se obračunavaju po",
+    "deliveryBodyBefore": "Narudžbenica se šalje sa stranice Kasa. Isporuka i plaćanje idu preko Post Express-a - pouzećem u Srbiji, export u inostranstvo. Troškovi dostave za Srbiju se obračunavaju po",
     "deliveryLinkLabel": "cenovniku Post Express-a",
     "deliveryBodyAfter": ", a za inostranstvo po zonama koje se vide na kasi.",
-    "deliveryNote": "Za pitanja o stanju ploče, rezervaciji ili ličnom preuzimanju u radnji — pozovite ili pišite."
+    "deliveryNote": "Za pitanja o stanju ploče, rezervaciji ili ličnom preuzimanju u radnji - pozovite ili pišite."
   },
   "cart": {
     "seoTitle": "Korpa | Crazy Vinyl Shop",

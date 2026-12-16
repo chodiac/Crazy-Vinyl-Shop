@@ -1,5 +1,5 @@
 /* ==========================================================================
-   pdp.js — product page behaviour.
+   pdp.js - product page behaviour.
 
    The record slides out of the sleeve and keeps turning; the RPM control only
    changes how fast it turns. Nothing here plays audio.

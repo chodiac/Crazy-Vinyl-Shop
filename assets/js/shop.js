@@ -1,5 +1,5 @@
 /* ==========================================================================
-   shop.js — the catalogue: search, facets, sorting, paging, URL state.
+   shop.js - the catalogue: search, facets, sorting, paging, URL state.
 
    Every filter value is derived from the product data. Values with no matches
    in the current result set are disabled rather than silently dropped, so the
@@ -22,14 +22,14 @@ const PARAM = {
   country: 'country', condition: 'condition', origin: 'origin', availability: 'status',
 };
 
-/* Which groups start open — the ones people actually reach for. */
+/* Which groups start open - the ones people actually reach for. */
 const OPEN_BY_DEFAULT = new Set(['availability', 'genre', 'format']);
 
 /* Over this many options a group scrolls inside itself instead of growing.
    Žanr alone has 157 values: left to grow it pushed Izdanje, Godina, Zemlja
    and Cena a few thousand pixels down the sidebar, so nobody knew they were
    there. Eight is the number that makes the whole column fit a 900px screen
-   once Žanr and Format — the two that open by default — are both capped. */
+   once Žanr and Format - the two that open by default - are both capped. */
 const SCROLL_AFTER = 8;
 
 export async function initShop() {
@@ -149,7 +149,7 @@ export async function initShop() {
       const order = ['available', 'sold', 'sale'];
       return values.sort((a, b) => order.indexOf(a) - order.indexOf(b));
     }
-    // Genre and edition are long and flat — 157 genres across 220 records,
+    // Genre and edition are long and flat - 157 genres across 220 records,
     // most of them on a single title. Alphabetical put Acid Rock and Acoustic
     // at the top of an open group and buried Heavy Metal, which is what the
     // shop is mostly made of. Commonest first; alphabetical settles ties, so
@@ -166,8 +166,8 @@ export async function initShop() {
   function renderFilters(results) {
     const groups = FACET_KEYS
       .filter((key) => !(fixedCategory && key === 'category'))
-      // Two values at least. A group with one can never narrow anything —
-      // every record already has it — so it was 48px of sidebar spent on a
+      // Two values at least. A group with one can never narrow anything -
+      // every record already has it - so it was 48px of sidebar spent on a
       // checkbox that does nothing (Stanje, with 'Novo' on all 220).
       .filter((key) => scopeFacets[key] && scopeFacets[key].size > 1)
       .map((key) => {
@@ -274,7 +274,7 @@ export async function initShop() {
 
   /** The tally and the button under the grid, updated in place wherever they
       can be. Rewriting the button's host replaces the button, and a replaced
-      button is one the keyboard has lost — which is why the old code had to
+      button is one the keyboard has lost - which is why the old code had to
       hunt it down and focus it again, and why the page jumped. */
   function renderTallies(results, shownCount) {
     if (countHost) {

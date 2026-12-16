@@ -1,5 +1,5 @@
 /* ==========================================================================
-   cartpage.js — the full /korpa/ page.
+   cartpage.js - the full /korpa/ page.
    Same cart state as the drawer, rendered as a printed order sheet.
    ========================================================================== */
 

@@ -1,8 +1,8 @@
 /* ==========================================================================
-   motion.js — vinyl physics, scroll reveals, the hero aperture transition.
+   motion.js - vinyl physics, scroll reveals, the hero aperture transition.
 
    One rAF loop drives every record on the page. Rotation follows scroll
-   velocity with inertia, then settles back to a slow idle — it is never bound
+   velocity with inertia, then settles back to a slow idle - it is never bound
    directly to scrollY.
    ========================================================================== */
 
@@ -104,7 +104,7 @@ export function initVinyl(root = document) {
 
   // Bound once for the page, not once per call. The old guard read a dataset
   // flag nothing ever wrote, so every "Prikazi jos" on the catalogue added
-  // another scroll listener and another visibilitychange listener — and with
+  // another scroll listener and another visibilitychange listener - and with
   // several of them sharing lastT, each extra one saw dt near zero and threw
   // the velocity reading to its ceiling.
   if (!globalBound) {
@@ -130,8 +130,8 @@ export function initVinyl(root = document) {
  *
  * The movement itself is a CSS transition the observer switches on with
  * .is-in. It used to be a GSAP tween, and a tween only advances while the
- * animation ticker is being served. Throttle the page — a laptop on battery,
- * a browser's efficiency mode, a machine under load — and that ticker drops
+ * animation ticker is being served. Throttle the page - a laptop on battery,
+ * a browser's efficiency mode, a machine under load - and that ticker drops
  * to a few frames a second: measured at 3fps a section took twenty seconds
  * to arrive, and until it did there was nothing on the screen but
  * background, which is exactly what a visitor photographed. A transition
@@ -166,7 +166,7 @@ export function initReveals(root = document) {
     return els;
   };
 
-  // masked wipe for headings — the class goes on the box, which clips, and
+  // masked wipe for headings - the class goes on the box, which clips, and
   // each child carries its own place in the stagger
   const boxes = claim($$('.reveal', root).filter((b) => !b.dataset.revealBound && b.children.length));
   if (boxes.length) {
@@ -236,8 +236,8 @@ export function initParallax(root = document) {
    the next record comes in from the right. When the last one is fully in,
    the pin lets go and the page carries on down.
 
-   The pin is as long as the track has to travel — one pixel of scroll per
-   pixel of travel — so the speed is the speed the visitor is already
+   The pin is as long as the track has to travel - one pixel of scroll per
+   pixel of travel - so the speed is the speed the visitor is already
    scrolling at and not a number picked here.
 
    Desktop only, and not under reduced motion. Below 861px the spreads are a

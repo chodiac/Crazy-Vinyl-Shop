@@ -1,5 +1,5 @@
 /* ==========================================================================
-   cart.js — persistent cart.
+   cart.js - persistent cart.
 
    State lives in localStorage under `cvs.cart.v1`, so a refresh keeps it.
    Every consumer subscribes; nothing reads localStorage directly.
@@ -52,7 +52,7 @@ function write() {
   try {
     localStorage.setItem(KEY, JSON.stringify(lines));
   } catch {
-    /* private mode or full quota — the cart still works for this page view */
+    /* private mode or full quota - the cart still works for this page view */
   }
 }
 
@@ -93,7 +93,7 @@ export const isEmpty = () => lines.length === 0;
 export const has = (slug) => lines.some((l) => l.slug === slug);
 
 /**
- * Add a product. Sold-out products are refused — the caller should not offer
+ * Add a product. Sold-out products are refused - the caller should not offer
  * the control at all, this is the second line of defence.
  * @returns {{ok:boolean, reason?:string}}
  */
@@ -219,7 +219,7 @@ export function clear() {
 export { MAX_QTY };
 
 /* --------------------------------------------------------------------------
-   delivery — mirrors the zone pricing used by the current shop
+   delivery - mirrors the zone pricing used by the current shop
    -------------------------------------------------------------------------- */
 
 /** @returns {{zone:object|null, cost:number|null, payOnDelivery:boolean}} */
@@ -239,8 +239,8 @@ export function countryOptions(site) {
   for (const zone of site?.checkout?.zones || []) {
     groups.push({
       label: zone.cost === null
-        ? `${zone.label} — po cenovniku`
-        : `${zone.label} — ${new Intl.NumberFormat('sr-RS').format(zone.cost)} RSD`,
+        ? `${zone.label} - po cenovniku`
+        : `${zone.label} - ${new Intl.NumberFormat('sr-RS').format(zone.cost)} RSD`,
       countries: zone.countries,
     });
   }

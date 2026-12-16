@@ -4,7 +4,7 @@
    Both values are PUBLIC by design, and they are the same pair already
    committed in admin/config.js. The anon key names the project; it grants
    nothing. Every table is behind row level security, and the one thing the
-   anonymous role may do here is call place_order() — a function that
+   anonymous role may do here is call place_order() - a function that
    validates an order and writes it. It cannot read the orders table, or any
    other.
 
@@ -15,7 +15,7 @@
    public site must not depend on a file inside the admin panel, which is
    excluded from the sitemap and could be removed without the shop noticing.
 
-   Leave either value empty and the checkout refuses to pretend — it tells the
+   Leave either value empty and the checkout refuses to pretend - it tells the
    customer to phone instead of printing a receipt for an order nobody got.
    ========================================================================== */
 

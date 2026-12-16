@@ -58,7 +58,7 @@ def set_js_modules(names):
 
 
 def import_map(ver):
-    """Version every module, not just the entry — and name three.js.
+    """Version every module, not just the entry - and name three.js.
 
     A query on a module's URL is not inherited by the static imports inside
     it: main.js?v=… would load fresh and then pull ui.js, motion.js and the
@@ -70,8 +70,8 @@ def import_map(ver):
     may carry only one import map, and a second is ignored, so the fan's
     loader would fail to resolve "three" exactly as it did before this.
 
-    It is named on every page, not only the home page. Naming costs nothing —
-    an import map is a lookup table, not a fetch — and the alternative is a
+    It is named on every page, not only the home page. Naming costs nothing -
+    an import map is a lookup table, not a fetch - and the alternative is a
     map whose contents vary by page, which is how a cached map on one page
     comes to be wrong on another.
     """
@@ -168,8 +168,8 @@ def crumbs(items):
 def folio(items, trail=None):
     """The running head every page under the home page shares.
 
-    The hero opens with a line of small capitals — the street, the town, how
-    many titles are in the shop — ruled off from what follows. It reads like
+    The hero opens with a line of small capitals - the street, the town, how
+    many titles are in the shop - ruled off from what follows. It reads like
     the folio line across the top of a magazine page, and it is the strongest
     thing the new home page has that the rest of the site did not: every
     other page opened straight onto a breadcrumb and a headline, which is a
@@ -177,7 +177,7 @@ def folio(items, trail=None):
 
     So the same line runs on every page: the path on the left, where the page
     is, and on the right whatever that page can say about itself in three
-    words — how many records, which step of the checkout, the town. Pages
+    words - how many records, which step of the checkout, the town. Pages
     that have nothing to say still get the rule, because the rule is what
     makes the pages look like each other.
 
@@ -196,7 +196,7 @@ def folio(items, trail=None):
 
 
 def tally(n, word):
-    """`<b>220</b> naslova` — the number loud, the noun quiet.
+    """`<b>220</b> naslova` - the number loud, the noun quiet.
 
     Same shape as the hero's count, so the two read as the same fact in two
     places rather than as two different facts.
@@ -357,7 +357,7 @@ def footer(site, categories, counts):
     # whole file with whatever the CMS has published, and a document written
     # before a key existed simply does not have it. Reading site['brand']
     # ['companyId'] directly put a KeyError between a push and a deployed
-    # site — the build passed on this machine, where the file has the key,
+    # site - the build passed on this machine, where the file has the key,
     # and died in CI, where the CMS had handed over one that did not.
     #
     # Nothing in the chrome is worth failing a build over.
@@ -400,7 +400,7 @@ def footer(site, categories, counts):
       <div>
         <h2 class="footer__col-title">Radno vreme</h2>
         <ul class="footer__list">
-          {''.join(f'<li><span>{e(h["day"][:3])} — {e(h["time"])}</span></li>' for h in hours)}
+          {''.join(f'<li><span>{e(h["day"][:3])} - {e(h["time"])}</span></li>' for h in hours)}
         </ul>
       </div>
       <div>
@@ -441,7 +441,7 @@ def share_tags():
     """og:image, absolute, or nothing.
 
     A scraper will not resolve a relative og:image, and the path rewriter
-    turns root-relative links into ../.. hops per page depth — so this is one
+    turns root-relative links into ../.. hops per page depth - so this is one
     of the few places that has to carry the full domain.
     """
     if not SHARE_CARD:

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   checkout.js — order form.
+   checkout.js - order form.
 
    The live shop takes orders over Post Express (cash on delivery in Serbia,
    export abroad) and has no card gateway, so this keeps that model: validate,
@@ -54,7 +54,7 @@ function keepLocalCopy(order) {
     const prev = JSON.parse(localStorage.getItem(key) || '[]');
     prev.push(order);
     localStorage.setItem(key, JSON.stringify(prev.slice(-20)));
-  } catch { /* storage unavailable — nothing depends on this */ }
+  } catch { /* storage unavailable - nothing depends on this */ }
 }
 
 /**
@@ -69,7 +69,7 @@ function keepLocalCopy(order) {
  * means, and cannot read it at all.
  *
  * It returns the failure honestly. The caller keeps the cart and shows no
- * receipt unless the order actually landed — a receipt for an order nobody
+ * receipt unless the order actually landed - a receipt for an order nobody
  * received is worse than an error.
  */
 async function submitOrder(order, honeypot) {
@@ -149,7 +149,7 @@ export async function initCheckout() {
   if (countrySelect) {
     countrySelect.innerHTML = `<option value="">Izaberite državu</option>${
       (site.checkout.zones || []).map((z) => `
-        <optgroup label="${esc(z.cost === null ? `${z.label} — po cenovniku` : `${z.label} — ${formatNumber(z.cost)} RSD`)}">
+        <optgroup label="${esc(z.cost === null ? `${z.label} - po cenovniku` : `${z.label} - ${formatNumber(z.cost)} RSD`)}">
           ${z.countries.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
         </optgroup>`).join('')}`;
     countrySelect.value = 'Srbija';
@@ -188,8 +188,8 @@ export async function initCheckout() {
       <div class="totals">
         <div class="totals__row"><span>Međuzbir (${state.count})</span><span>${formatPrice(state.subtotal)}</span></div>
         <div class="totals__row">
-          <span>Dostava${zone ? ` — ${esc(zone.label)}` : ''}</span>
-          <span>${payOnDelivery ? 'po cenovniku' : (cost ? formatPrice(cost) : '—')}</span>
+          <span>Dostava${zone ? ` - ${esc(zone.label)}` : ''}</span>
+          <span>${payOnDelivery ? 'po cenovniku' : (cost ? formatPrice(cost) : '-')}</span>
         </div>
         <div class="totals__row totals__row--grand">
           <span>Ukupno</span>
@@ -204,8 +204,8 @@ export async function initCheckout() {
         </p>` : ''}`;
   }
 
-  // Once an order goes through the cart empties, but the receipt — not the
-  // "cart is empty" notice — is what the buyer needs to see.
+  // Once an order goes through the cart empties, but the receipt - not the
+  // "cart is empty" notice - is what the buyer needs to see.
   let placed = false;
 
   cart.subscribe(() => {
@@ -274,7 +274,7 @@ export async function initCheckout() {
       // Say what went wrong and leave the cart alone. The customer can press
       // the button again, and the reason tells them whether that is worth
       // doing or whether they should phone.
-      toast(`${res.reason} Korpa je sačuvana — pokušajte ponovo ili nas pozovite `
+      toast(`${res.reason} Korpa je sačuvana - pokušajte ponovo ili nas pozovite `
         + `na ${site.store.phone}.`, 'err');
       console.error('[checkout] order not placed:', res.detail || res.reason);
       return;

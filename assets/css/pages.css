@@ -3260,11 +3260,10 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   padding-bottom: 0;
 }
 .side-scroll.is-rail.home-frame #ponuda .rail { margin-top: .6rem; }
-.side-scroll.is-rail.home-frame #ponuda .rail__track > * { flex-basis: clamp(140px, 19svh, 215px); }
+.side-scroll.is-rail.home-frame #ponuda .rail__track > * { flex-basis: clamp(150px, 21svh, 235px); }
 /* in the shared frame a card is sleeve, name and price; the format line and
    the cart button are on the record's own page */
-.home-frame #ponuda .card__tax,
-.home-frame #ponuda .card__add { display: none; }
+.home-frame #ponuda .card__tax { display: none; }
 .home-frame #ponuda .card__meta { margin-top: .5rem; }
 .home-frame #ponuda .card__foot { margin-top: .25rem; padding-top: 0; }
 .side-scroll.is-rail.home-frame #gramofon {
@@ -3278,7 +3277,7 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   padding-block: .35rem .9rem !important;
 }
 .side-scroll.is-rail.home-frame {
-  --cover: clamp(170px, calc(100svh - var(--frame-rest, 625px)), 440px);
+  --cover: clamp(170px, calc(100svh - var(--frame-rest, 690px)), 440px);
 }
 .side-scroll.is-rail.home-frame #ponuda { padding-top: calc(62px + .9rem); }
 .side-scroll.is-rail.home-frame .selected__n { font-size: clamp(2rem, 1rem + 3svh, 4rem); }
@@ -3642,3 +3641,48 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
 .visit__tile-v { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1180px) { .visit-home .visit__tiles { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 899px) { .visit-home__map.visit__map--v2 .map-embed { height: auto; aspect-ratio: 4 / 3; } }
+
+/* the shelf card: price and a small orange cart button on one line */
+.home-frame #ponuda .card__foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: nowrap; }
+.home-frame #ponuda .card__add {
+  display: inline-flex;
+  padding: .45em .6em;
+  font-size: .6rem;
+  letter-spacing: .08em;
+  background: var(--terra);
+  border-color: var(--terra);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.home-frame #ponuda .card__add:hover { background: var(--amber); border-color: var(--amber); }
+
+/* --- hero heading: grey, word by word --- */
+.hero-stage .hero-inner--crate .hero-lede,
+:root:not([data-theme='light']) .hero-stage .hero-inner--crate .hero-lede {
+  color: #b9b6b0;
+  letter-spacing: -.005em;
+}
+:root[data-theme='light'] .hero-stage .hero-inner--crate .hero-lede { color: #5c564c; }
+.lede-w {
+  display: inline-block;
+  animation:
+    lede-rise .8s var(--ease) both calc(var(--i) * 70ms + 150ms),
+    lede-lit 9s ease-in-out infinite calc(var(--i) * 140ms + 2.5s);
+}
+/* the nouns of the line are what the shop sells: a touch brighter */
+@keyframes lede-rise {
+  from { opacity: 0; translate: 0 .45em; filter: blur(6px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+/* a light running along the line: each word goes white, then the shop's
+   orange, then back to grey */
+@keyframes lede-lit {
+  0%, 9%, 100% { color: inherit; text-shadow: none; }
+  3% { color: #fff; text-shadow: 0 0 18px rgba(255, 255, 255, .35); }
+  6% { color: var(--terra); text-shadow: 0 0 22px color-mix(in srgb, var(--terra) 45%, transparent); }
+}
+.hero-lede:hover .lede-w { animation-play-state: running, paused; }
+.lede-w:hover { color: var(--terra); }
+@media (prefers-reduced-motion: reduce) { .lede-w { animation: none; } }
+.home-frame #ponuda .card__price { white-space: nowrap; font-size: var(--step--1); }
+.home-frame #ponuda .card__add { padding: .4em .5em; font-size: .56rem; }

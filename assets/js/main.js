@@ -1,5 +1,5 @@
 /* ==========================================================================
-   main.js — boot. Shared chrome always; page modules on demand.
+   main.js - boot. Shared chrome always; page modules on demand.
    ========================================================================== */
 
 import { initChrome, toast, initOpenNow } from './ui.js';
@@ -17,7 +17,7 @@ async function boot() {
     await initChrome();
     initOpenNow();
   } catch (err) {
-    // The catalogue failed to load — say so instead of leaving empty shelves.
+    // The catalogue failed to load - say so instead of leaving empty shelves.
     console.error('[cvs] katalog nije učitan', err);
     toast('Katalog trenutno nije dostupan. Osvežite stranicu.', 'err');
   }

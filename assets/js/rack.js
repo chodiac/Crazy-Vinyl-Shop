@@ -1,5 +1,5 @@
 /* ==========================================================================
-   rack.js — the rack of records in the hero.
+   rack.js - the rack of records in the hero.
 
    Real LP sleeves, in real three dimensions, leaning back the way records lean
    in a crate. The front one is whatever "Sada na gramofonu" is showing, so the
@@ -8,8 +8,8 @@
 
    WHAT IS ACTUALLY LOADED
 
-   One sleeve. assets/models/sleeve.glb is a single 700-triangle LP — 31.4 cm
-   square, bevelled, correctly UV-mapped — pulled out of the pack the shop
+   One sleeve. assets/models/sleeve.glb is a single 700-triangle LP - 31.4 cm
+   square, bevelled, correctly UV-mapped - pulled out of the pack the shop
    supplied. Every sleeve in the rack is that same geometry with a different
    cover on its face, so the rack costs 54 kB of model however many records
    pass through it.
@@ -31,7 +31,7 @@
 
    Nothing loads until the hero is near the viewport, and nothing loads at all
    without WebGL, on a reduced-motion preference, or with ?motion=0. In every
-   one of those cases the flat fallback stands in — real covers, real links, no
+   one of those cases the flat fallback stands in - real covers, real links, no
    three.js. The fallback is in the DOM before three.js is asked for, so the
    hero has records in it on the first frame and the 3D version replaces
    something rather than appearing out of nothing.
@@ -53,7 +53,7 @@ const DECK_PLACE = 1;
 
    The records lean against each other in one corner of a crate: all square on
    and parallel, each one a step up and to the right of the one in front, each
-   one covering most of the one behind. Nothing is turned — the whole figure is
+   one covering most of the one behind. Nothing is turned - the whole figure is
    carried by the offset, which is what makes it read as a stack of cardboard
    rather than a hand of cards or a shelf.
 
@@ -78,7 +78,7 @@ const STACK_Y = 0.115;
 const STACK_DEPTH = 0.06;
 
 /* normalise() turns the geometry to stand the sleeve up, and the UV map rides
-   along with it — so the cover comes out lying on its side, reading bottom to
+   along with it - so the cover comes out lying on its side, reading bottom to
    top. Turning the texture back is the cheap half of that trade: the
    alternative is baking an assumption about the pack's axes into the model,
    which is exactly what normalise() exists to avoid. */
@@ -109,7 +109,7 @@ function hasWebGL() {
  * no artwork yet.
  *
  * The rack used to give those sleeves a flat dark colour, which in a hero full
- * of them read as six black rectangles — a visitor could not tell whether the
+ * of them read as six black rectangles - a visitor could not tell whether the
  * shop had no covers or the page had failed. This is the same card the
  * catalogue below shows for a missing sleeve: the record's own name, set on
  * cardboard. It invents no artwork; it only typesets what the shop already
@@ -129,7 +129,7 @@ function blankCanvas(p, rect) {
   x.fillRect(0, 0, S, S);
 
   /* Everything below is drawn inside the patch of this image that the
-     sleeve's front face actually samples — which is not the whole of it, and
+     sleeve's front face actually samples - which is not the whole of it, and
      is not a number anybody should be typing in by hand. See faceUvRect(). */
   const left = rect.x * S;
   const top = rect.y * S;
@@ -147,7 +147,7 @@ function blankCanvas(p, rect) {
   x.fillText('OMOT / ARTWORK', mid, top + h * .15);
 
   // Artist above, title below, each wrapped to the card rather than running
-  // off its edge — some of these names are long.
+  // off its edge - some of these names are long.
   const lines = [];
   const push = (text, size, weight) => {
     if (!text) return;
@@ -184,7 +184,7 @@ function blankCanvas(p, rect) {
  * Which patch of a cover image the sleeve's front face actually shows.
  *
  * The pack's UV island is not the whole square, and the texture transform
- * every cover gets turns it again on the way in — so the middle of a drawn
+ * every cover gets turns it again on the way in - so the middle of a drawn
  * card is not the middle of the sleeve, and text laid out on the canvas comes
  * out squashed against one edge. A photograph hid this completely: any crop of
  * a photograph still looks like a photograph. Typesetting a name on it does
@@ -194,7 +194,7 @@ function blankCanvas(p, rect) {
  * image on purpose, and including them would widen the answer to something
  * nobody sees.
  *
- * Returned in image coordinates — x, y, w, h as fractions of the canvas —
+ * Returned in image coordinates - x, y, w, h as fractions of the canvas -
  * ready to draw into.
  */
 function faceUvRect(THREE, g) {
@@ -339,7 +339,7 @@ function normalise(THREE, mesh) {
   /* Which of the two faces carries the artwork? The pack puts the cover on
      material slot 0 and the plain cardboard on slot 1. Turning the thin axis
      towards +Z above is a coin flip about which of them ends up looking at
-     the camera, and getting it wrong does not show the cardboard — the
+     the camera, and getting it wrong does not show the cardboard - the
      material is double-sided, so the cover renders through the card, upright
      but mirrored, which is the kind of wrong that is easy to look at and not
      see. So: ask the geometry which way the cover faces, and turn the sleeve
@@ -363,7 +363,7 @@ function normalise(THREE, mesh) {
  * sleeve.glb lays its two faces out side by side on one UV sheet: the cover
  * takes u 0.51..1.00 and the back of the sleeve takes u 0.00..0.51. A cover
  * image stretched over the whole sheet therefore lands half on the front and
- * half on a face nobody ever sees — which is why the sleeves showed the left
+ * half on a face nobody ever sees - which is why the sleeves showed the left
  * half of every cover, pulled to twice its width, and why the right half was
  * nowhere. The giveaway is subtle: a square cover stretched 2:1 still reads
  * as a cover, just a wrong one, and on a record standing at an angle behind
@@ -371,7 +371,7 @@ function normalise(THREE, mesh) {
  *
  * So rescale the model's own UVs, once, on the prototype: the cover island
  * becomes 0..1 and everything else moves with it. The back of the sleeve
- * ends up off the sheet, which costs nothing — the row only ever shows
+ * ends up off the sheet, which costs nothing - the row only ever shows
  * fronts, and the material clamps to its edge pixels anyway.
  *
  * Call it after normalise(), which is what turns the cover face towards +Z.
@@ -464,7 +464,7 @@ async function build3D(root, host, pool, state, onPick) {
      uploads every sleeve twice. */
   const textures = new Map();
   // Drawn cards for records with no artwork, one per record rather than one
-  // per appearance — the catalogue loops.
+  // per appearance - the catalogue loops.
   const blanks = new Map();
 
   function faceOf(mesh) {
@@ -476,7 +476,7 @@ async function build3D(root, host, pool, state, onPick) {
   function dressTexture(tex) {
     /* glTF lays its UVs out with the origin at the top left; TextureLoader
        assumes the opposite and flips every image it loads. Applying one to
-       the other mirrors the cover vertically — and once the turn below is
+       the other mirrors the cover vertically - and once the turn below is
        applied, that vertical mirror reads as a horizontal one, which is why
        the sleeves came out with their titles running backwards. */
     tex.flipY = false;
@@ -597,7 +597,7 @@ async function build3D(root, host, pool, state, onPick) {
       if (measuring) t = Math.max(0, t);
 
       // Any record the cursor is on comes forward out of the stack, and down
-      // and left a little with it — the way you tip one up by the corner to
+      // and left a little with it - the way you tip one up by the corner to
       // see what it is without taking it out of the crate.
       const held = (placeNo === hoverPlace);
       const out = held ? 0.16 : 0;
@@ -615,7 +615,7 @@ async function build3D(root, host, pool, state, onPick) {
          The two ends fade at different rates on purpose. The one leaving goes
          down and to the left, across the clear ground in front of the stack
          and straight over the record that is taking its place, so it has to
-         be gone by half a step — any slower and every turn of the deck drags
+         be gone by half a step - any slower and every turn of the deck drags
          a ghost over the cover somebody is reading. The one at the back has
          four records in front of it and can take its time; left soft, it
          reads as the stack carrying on into the dark. */
@@ -637,7 +637,7 @@ async function build3D(root, host, pool, state, onPick) {
 
   /* Which place in the rack is under this event, or -1.
 
-     Every sleeve, nearest first — not just the one in front. The rack is a
+     Every sleeve, nearest first - not just the one in front. The rack is a
      crate the visitor can reach into; being able to look at a record but not
      touch it unless it happens to be the front one is the sort of rule a page
      knows and a person does not. */
@@ -672,11 +672,11 @@ async function build3D(root, host, pool, state, onPick) {
 
   function onClick(ev) {
     /* Worked out from the click itself, not read off the last hover. A finger
-       produces no hover — whether a tap lands on a record would otherwise
+       produces no hover - whether a tap lands on a record would otherwise
        depend on whether the browser happened to send a move first, which is
        not a thing to leave to chance on half the visits. */
     const at = placeUnder(ev);
-    if (at < 0) return;   // not a record — leave the event to whatever is under it
+    if (at < 0) return;   // not a record - leave the event to whatever is under it
     ev.preventDefault();
     ev.stopPropagation();
     const mesh = sleeves[order[at]];
@@ -691,7 +691,7 @@ async function build3D(root, host, pool, state, onPick) {
        Standing in the middle is only the same thing as being on the deck
        while the row is still. Through a slide the row is between places, so
        the record under the middle of the frame is one the array still files
-       a place to the side — and the record filed in the middle is visibly
+       a place to the side - and the record filed in the middle is visibly
        off to the side. Reading the place meant both clicks went wrong for as
        long as the slide lasted: the record a visitor had just put on the
        deck, and was reaching for again to open, was read as a fresh pick and
@@ -711,14 +711,14 @@ async function build3D(root, host, pool, state, onPick) {
      The rack has to be big to read as records rather than as thumbnails, and
      at that size its box reaches across the words. A canvas is a rectangle
      even where it is drawing nothing, so a rack that caught its own events
-     would be a sheet of glass over the left column — the sleeves would work
+     would be a sheet of glass over the left column - the sleeves would work
      and the text under them would quietly stop. (That is the same fault, the
      other way round, as the wordmark's own block lying over the rack and
      swallowing every click meant for a record.)
 
      So the rack catches nothing at all, and the hero asks the scene whether a
      record was actually under the pointer. Anything that is not a record is
-     somebody else's event and is left alone — which is why the click handler
+     somebody else's event and is left alone - which is why the click handler
      runs on the way down and claims the event only when it has a sleeve. */
   const stage = root.closest('.hero-stage') || root;
 
@@ -738,7 +738,7 @@ async function build3D(root, host, pool, state, onPick) {
 
      The row is seven sleeves turned to seven different angles at seven
      different distances, so how wide it lands on screen is not something you
-     get from the step sizes — the near ones are magnified and the far ones
+     get from the step sizes - the near ones are magnified and the far ones
      are not, and the turn makes each one a shape no formula here owns. An
      earlier version worked it out from the step sizes and the aspect ratio and
      was wrong in both directions: too much air at one size, the front sleeve
@@ -778,7 +778,7 @@ async function build3D(root, host, pool, state, onPick) {
       );
     }
 
-    /* Square on, dead centre — on the stack's own middle, which is up and to
+    /* Square on, dead centre - on the stack's own middle, which is up and to
        the right of the record in front of it. The stack is read as one figure
        leaning across its box, so it is the figure that gets centred, not the
        front record. An angled camera would turn the parallel offsets into a
@@ -881,7 +881,7 @@ async function build3D(root, host, pool, state, onPick) {
 /**
  * @param root  the hero's rack element
  * @param pool  the same list "Sada na gramofonu" is stepping through, in the
- *              same order — otherwise the sleeve in front and the line of text
+ *              same order - otherwise the sleeve in front and the line of text
  *              under the wordmark are two different records.
  * @param onPick called with a catalogue index when the visitor clicks a
  *              sleeve that is not already on the deck. The rack does not move

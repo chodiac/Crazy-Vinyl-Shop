@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ui.js — shared chrome and shared markup.
+   ui.js - shared chrome and shared markup.
 
    header · mobile menu · search overlay · cart drawer · toasts
    product card · artwork placeholders · vinyl markup · marquee
@@ -30,7 +30,7 @@ export const prefersReducedMotion = () =>
   document.documentElement.classList.contains('rm');
 
 /* --------------------------------------------------------------------------
-   scroll lock — keeps the page from jumping when a drawer opens
+   scroll lock - keeps the page from jumping when a drawer opens
    -------------------------------------------------------------------------- */
 
 let lockCount = 0;
@@ -178,7 +178,7 @@ export function vinylMarkup(o = {}) {
 }
 
 /* --------------------------------------------------------------------------
-   artwork — designed placeholder until a real file exists
+   artwork - designed placeholder until a real file exists
    -------------------------------------------------------------------------- */
 
 /**
@@ -191,11 +191,11 @@ export function vinylMarkup(o = {}) {
  * The CMS has an alt field per image and not one of the 226 has been filled
  * in, which left every sleeve on the site announcing itself as nothing. A
  * sleeve is a picture of its own release, so the release names it. A written
- * alt still wins — see mountArtwork. Mirrors cover_alt() in tools/build.py.
+ * alt still wins - see mountArtwork. Mirrors cover_alt() in tools/build.py.
  */
 export function coverAlt(p) {
   const name = [p.artist, p.title].filter(Boolean).join(' – ');
-  return name ? `Omot izdanja — ${name}` : 'Omot izdanja';
+  return name ? `Omot izdanja - ${name}` : 'Omot izdanja';
 }
 
 export function artworkMarkup(p, { tag = 'OMOT / ARTWORK' } = {}) {
@@ -213,7 +213,7 @@ export function artworkMarkup(p, { tag = 'OMOT / ARTWORK' } = {}) {
 }
 
 /**
- * Swap placeholders for real artwork, but only for slugs the manifest lists —
+ * Swap placeholders for real artwork, but only for slugs the manifest lists -
  * that way a catalogue with no images requests nothing and logs no 404s.
  */
 export async function mountArtwork(root = document) {
@@ -243,7 +243,7 @@ export async function mountArtwork(root = document) {
       : (entry.url ? url(entry.url.replace(/^\//, '')) : imageUrl(slug));
     img.alt = entry.alt || slot.dataset.artAlt || '';
     // No loading="lazy" here. This image is built detached and only enters the
-    // document once it has loaded — and a lazy image that is not in the
+    // document once it has loaded - and a lazy image that is not in the
     // document has no box to scroll into view, so the browser defers the fetch
     // forever and the cover never arrives. Measured on the live site: 12 slots
     // injected, zero network requests. The observer above is the deferral, and
@@ -328,7 +328,7 @@ export function renderGrid(host, products, opts = {}) {
 }
 
 /* --------------------------------------------------------------------------
-   add to cart — a small record flies to the cart icon
+   add to cart - a small record flies to the cart icon
    -------------------------------------------------------------------------- */
 
 function flyToCart(fromEl) {
@@ -390,7 +390,7 @@ export function wireAddButtons(products) {
     const bubble = $('.cart-btn');
     bubble?.classList.add('is-bumped');
     window.setTimeout(() => bubble?.classList.remove('is-bumped'), 500);
-    toast(`${displayName(product)} — dodato u korpu`);
+    toast(`${displayName(product)} - dodato u korpu`);
   });
 }
 
@@ -399,7 +399,7 @@ export function wireAddButtons(products) {
 
    The head sets data-theme before first paint; this only handles the toggle
    and remembers the choice. Nothing else in the CSS or JS knows which theme
-   is active — it is all token values.
+   is active - it is all token values.
    -------------------------------------------------------------------------- */
 
 const THEME_KEY = 'cvs.theme';
@@ -689,7 +689,7 @@ function initCartDrawer() {
 }
 
 /* --------------------------------------------------------------------------
-   marquee — duplicated once so the loop is seamless
+   marquee - duplicated once so the loop is seamless
    -------------------------------------------------------------------------- */
 
 export function buildMarquee(host, items) {
@@ -740,7 +740,7 @@ function markCurrent() {
  * work without a line from here. The buttons exist for the mouse, which has
  * none of those.
  *
- * A page is whole cards, never half of one — how many fit, times one card —
+ * A page is whole cards, never half of one - how many fit, times one card -
  * so the row never comes to rest showing a sliver of something.
  */
 export function initRail(box) {

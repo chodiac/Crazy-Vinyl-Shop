@@ -1,5 +1,5 @@
 /* ==========================================================================
-   store.js — the single data source for the storefront.
+   store.js - the single data source for the storefront.
 
    Everything (home, catalogue, search, filters, cart, checkout) reads from
    here. Product metadata is never duplicated in a component.
@@ -91,19 +91,19 @@ export function formatPrice(value) {
 
 export const formatNumber = (n) => nf.format(n);
 
-/** Display name: "ARTIST — Title", falling back to whichever exists. */
+/** Display name: "ARTIST - Title", falling back to whichever exists. */
 export function displayName(p) {
   return [p.artist, p.title].filter(Boolean).join(' – ') || p.slug;
 }
 
 /* --------------------------------------------------------------------------
-   taxonomy — one box, several values
+   taxonomy - one box, several values
 
    The CMS gives genre and format a single text box each, and the shop fills
    them the way a record sleeve reads: "Death Metal, Groove Metal", or
    "LP, Album, Reissue, Remastered, 180g". So one box really holds a list, and
    a facet built from the raw string counts each *combination* once instead of
-   each value — 178 genre rows for 220 records, which is a filter nobody can
+   each value - 178 genre rows for 220 records, which is a filter nobody can
    use. Everything below splits on the comma, and it is the only place that
    knows how: build.py mirrors these three rules and nothing else should.
    -------------------------------------------------------------------------- */
@@ -114,8 +114,8 @@ export const splitTags = (v) => String(v ?? '').split(',').map((t) => t.trim()).
 export const genreList = (p) => splitTags(p.genre);
 
 /**
- * In a format field the first value is the record itself — LP, 2xLP, 12",
- * Box Set — and everything after it describes the pressing. They are not the
+ * In a format field the first value is the record itself - LP, 2xLP, 12",
+ * Box Set - and everything after it describes the pressing. They are not the
  * same kind of thing: "Remastered" is no more a format than "Gatefold" is, so
  * listing either under Format would be wrong. The carrier stays Format and
  * the rest becomes Izdanje, which is what people filter on anyway (180g,
@@ -136,14 +136,14 @@ export function facetValues(p, key) {
 }
 
 /** Metadata line for a card: FORMAT · GENRE · YEAR, empties dropped.
-    The lead genre only — the full list belongs on the product page, not
+    The lead genre only - the full list belongs on the product page, not
     wrapped across three lines under a thumbnail. */
 export function taxonomyLine(p) {
   return [formatName(p), genreList(p)[0], p.year].filter(Boolean).join(' · ');
 }
 
 /* --------------------------------------------------------------------------
-   sale handling — a product is on sale only when the source data says so
+   sale handling - a product is on sale only when the source data says so
    -------------------------------------------------------------------------- */
 
 export const isOnSale = (p) => Boolean(p.onSale) && p.salePrice > 0 && p.salePrice < p.price;
@@ -189,7 +189,7 @@ export function related(products, product, limit = 8) {
 }
 
 /* --------------------------------------------------------------------------
-   search — artist, title, genre, format
+   search - artist, title, genre, format
    -------------------------------------------------------------------------- */
 
 /** Fold Serbian diacritics so "soljе"/"šolje" and "zanr"/"žanr" both match. */
@@ -230,7 +230,7 @@ export function searchProducts(products, query, limit = 40) {
 }
 
 /* --------------------------------------------------------------------------
-   facets — every filter value is derived from the data, never hardcoded
+   facets - every filter value is derived from the data, never hardcoded
    -------------------------------------------------------------------------- */
 
 export const FACET_KEYS = ['category', 'genre', 'format', 'edition', 'year', 'country', 'condition', 'origin', 'availability'];
