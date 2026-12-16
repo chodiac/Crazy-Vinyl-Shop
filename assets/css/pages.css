@@ -422,10 +422,15 @@
 .hero-inner--crate .hero-rail { justify-content: center; text-align: center; }
 .hero-inner--crate .hero-lede {
   align-self: center;
-  max-width: 44ch;
+  max-width: 60ch;
   padding-top: 0;
-  font-size: var(--step-1);
-  line-height: 1.4;
+  /* set like the label and the buttons under it, not like body copy */
+  font-family: var(--ff-mono);
+  font-size: var(--step--1);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  line-height: 1.7;
+  color: var(--deck-dim);
   text-align: center;
 }
 .hero-inner--crate .hero-actions { justify-content: center; }

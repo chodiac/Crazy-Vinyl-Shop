@@ -193,8 +193,8 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
 
   const metrics = () => {
     const c = stage.clientHeight || 300;
-    const s = c * 0.68;
-    const gap = c * 0.06;
+    const s = c * 0.52;
+    const gap = c * 0.04;
     const peek = 0;
     const half = root.clientWidth / 2;
     const span = Math.ceil(Math.max(0, half - c / 2) / (s + gap)) + 2;
@@ -233,8 +233,8 @@ function initCrate(root, pool, { onPick, onHover } = {}) {
       const o = v - V;
       // An arc: each sleeve further out stands a little lower and leans
       // away from the middle, like the top of the record behind the name.
-      const drop = m.c * 0.05 * o * o;
-      const lean = o * 3.5;
+      const drop = m.c * 0.028 * o * o;
+      const lean = o * 2.6;
       const t = `translateX(${xFor(o, m).toFixed(1)}px) translateY(${drop.toFixed(1)}px) `
         + `rotate(${lean}deg) scale(${o ? (m.s / m.c).toFixed(4) : 1})`;
       let el = items.get(v);

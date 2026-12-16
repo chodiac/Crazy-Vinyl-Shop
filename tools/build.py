@@ -462,7 +462,7 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
       </div>
 
       <div class="hero-actions">
-        <a class="btn" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
+        <a class="btn btn--ghost" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
         <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
       </div>
     </div>
