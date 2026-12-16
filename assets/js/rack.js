@@ -625,9 +625,11 @@ async function build3D(root, host, pool, state, onPick) {
      touch it unless it happens to be the front one is the sort of rule a page
      knows and a person does not. */
   function placeUnder(ev) {
-    const r = root.getBoundingClientRect();
-    if (ev.clientX < r.left || ev.clientX > r.right
-      || ev.clientY < r.top || ev.clientY > r.bottom) return -1;
+    const box = root.getBoundingClientRect();
+    if (ev.clientX < box.left || ev.clientX > box.right
+      || ev.clientY < box.top || ev.clientY > box.bottom) return -1;
+    // the canvas bleeds past the box, and the projection covers the canvas
+    const r = canvas.getBoundingClientRect();
     const nx = ((ev.clientX - r.left) / r.width) * 2 - 1;
     const ny = -(((ev.clientY - r.top) / r.height) * 2 - 1);
     pointer.set(nx, ny);
@@ -735,6 +737,7 @@ async function build3D(root, host, pool, state, onPick) {
   const corners = Array.from({ length: 8 }, () => new THREE.Vector3());
 
   function frameRack() {
+    camera.clearViewOffset();
     // Measure the rack at rest and square on. Measuring it mid-slide, or part
     // way through a tilt, would size the hero to a moment rather than to the
     // thing itself.
@@ -788,13 +791,28 @@ async function build3D(root, host, pool, state, onPick) {
     group.rotation.y = keepY;
   }
 
+  /* The canvas reaches past the box on every side. The rack is framed to the
+     box at rest, but a record that tilts toward the pointer or slides out of
+     the stack swings past that frame, and a canvas the size of the box cut
+     it off with a straight edge. The camera keeps the box's framing (a view
+     offset maps the box onto the middle of the bigger canvas), so the
+     records are exactly as big as before; they just have room to move. */
+  const BLEED = 0.2;
+
   function resize() {
     const r = root.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    renderer.setSize(r.width, r.height, false);
+    const b = Math.round(r.height * BLEED);
+    const w = r.width + 2 * b;
+    const h = r.height + 2 * b;
+    Object.assign(canvas.style, {
+      left: `${-b}px`, top: `${-b}px`, width: `${w}px`, height: `${h}px`,
+    });
+    renderer.setSize(w, h, false);
     camera.aspect = r.width / r.height;
     camera.updateProjectionMatrix();
     frameRack();
+    camera.setViewOffset(r.width, r.height, -b, -b, w, h);
   }
   new ResizeObserver(resize).observe(root);
   resize();

@@ -337,6 +337,7 @@
   pointer-events: none;
 }
 
+/* rack.js sizes it past the box so a moving record is never cut off */
 .rack__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* The flat rack: what stands here before three.js arrives, and instead of it
