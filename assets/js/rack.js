@@ -41,22 +41,34 @@ import { url, productUrl } from './paths.js';
 
 /* How many sleeves stand in the rack. Six is what fits before the ones at the
    back are two slivers of cardboard nobody can identify. */
-const SLOTS = 6;
+const SLOTS = 9;
 
-/* Where each sleeve sits, as a function of its place in the rack: 0 is the one
-   in front, 1 the one behind it, and so on. The numbers are in sleeve widths,
-   because normalise() below makes a sleeve exactly one unit across whatever
-   the modeller used — so these mean the same thing however the pack is
-   re-exported. Records in a crate lean away and to the side; they do not line
-   up like books. */
-const STEP_X = 0.185;
-const STEP_Y = 0.085;
-const STEP_Z = -0.24;
+/* The middle place. Odd on purpose: a fan has a centre, and the record on the
+   deck is the one standing in it. */
+const MID = (SLOTS - 1) / 2;
 
-/* How far the whole rack is turned away from the viewer. A sleeve face-on is a
-   picture of a sleeve; a sleeve at an angle is a record standing somewhere. */
-const LEAN_Y = -0.40;
-const LEAN_Z = 0.035;
+/* A fan, not a row.
+
+   Each sleeve hangs from a hinge below the whole arrangement and swings along
+   an arc, the way a hand of cards opens. That is why the records at the ends
+   sit lower as well as further out, without anybody having to say so: it falls
+   out of the arc. Rotating each sleeve about its own middle instead gives a
+   flight of steps, which is what this looked like the first time it was tried.
+
+   Distances are in sleeve widths. normalise() below makes a sleeve exactly one
+   unit across whatever the modeller used, so these mean the same thing however
+   the pack is re-exported. */
+
+/* How far below the sleeves the hinge sits. Larger opens the fan wider and
+   flattens the arc; smaller curls it into a bouquet. */
+const HINGE = 2.2;
+
+/* The angle between one record and the next. */
+const FAN_STEP = 0.135;
+
+/* How much further back each step from the centre stands, so the middle
+   record is nearest and the fan has a front rather than being a flat sheet. */
+const FAN_DEPTH = 0.05;
 
 /* normalise() turns the geometry to stand the sleeve up, and the UV map rides
    along with it — so the cover comes out lying on its side, reading bottom to
@@ -236,19 +248,25 @@ const label = (p) => [p.artist, p.title].filter(Boolean).join(' – ');
  * the swap is not a jump.
  */
 function renderFlat(host, pool, at) {
+  const n = pool.length;
   host.innerHTML = Array.from({ length: SLOTS }, (_, k) => {
-    const p = pool[(at + k) % pool.length];
+    // Measured out from the middle, like the real fan: the record on the deck
+    // stands in the centre and the catalogue opens away from it both ways.
+    const slot = k - MID;
+    const p = pool[(((at + slot) % n) + n) % n];
     const art = p.cover
-      ? `<img src="${p.cover}" alt="" loading="${k ? 'lazy' : 'eager'}" decoding="async">`
+      ? `<img src="${p.cover}" alt="" loading="${slot ? 'lazy' : 'eager'}" decoding="async">`
       : `<span class="rack__blank">${escapeHtml(p.artist || '')}</span>`;
-    // Reversed, so the front sleeve is last in the DOM and paints on top
-    // without anybody having to maintain a z-index ladder.
-    return { k, html: `<a class="rack__card" href="${productUrl(p.slug)}"
-        style="--k:${k}"
-        aria-label="${escapeHtml(label(p))}"${k ? ' tabindex="-1"' : ''}>
+    return { slot, html: `<a class="rack__card" href="${productUrl(p.slug)}"
+        style="--k:${slot}"
+        aria-label="${escapeHtml(label(p))}"${slot ? ' tabindex="-1"' : ''}>
       ${art}
     </a>` };
-  }).reverse().map((x) => x.html).join('');
+  })
+    // Outermost first, middle last: the centre record paints on top, and
+    // nobody has to maintain a z-index ladder to make it so.
+    .sort((a, b) => Math.abs(b.slot) - Math.abs(a.slot))
+    .map((x) => x.html).join('');
 }
 
 /* --------------------------------------------------------------------------
@@ -448,6 +466,10 @@ async function build3D(root, host, pool, state, onPick) {
   const group = new THREE.Group();
   scene.add(group);
 
+  /* Every sleeve hangs off its own hinge. Turning the hinge swings the record
+     along the fan's arc; the record itself never turns about its own middle,
+     which is the difference between a fan and a flight of steps. */
+  const pivots = [];
   const sleeves = Array.from({ length: SLOTS }, () => {
     const mesh = proto.clone();
     mesh.material = Array.isArray(proto.material)
@@ -456,7 +478,11 @@ async function build3D(root, host, pool, state, onPick) {
     const face = faceOf(mesh);
     face.roughness = 0.8;
     face.metalness = 0;
-    group.add(mesh);
+
+    const hinge = new THREE.Group();
+    hinge.add(mesh);
+    group.add(hinge);
+    pivots.push(hinge);
     return mesh;
   });
 
@@ -466,8 +492,11 @@ async function build3D(root, host, pool, state, onPick) {
   let order = sleeves.map((_, k) => k);
 
   function redress() {
-    order.forEach((meshIndex, place) => {
-      const at = (state.shown + place) % pool.length;
+    const n = pool.length;
+    order.forEach((meshIndex, placeNo) => {
+      // The deck's record stands in the middle; the catalogue opens away from
+      // it in both directions.
+      const at = (((state.shown + placeNo - MID) % n) + n) % n;
       dress(sleeves[meshIndex], pool[at], at);
     });
   }
@@ -488,21 +517,29 @@ async function build3D(root, host, pool, state, onPick) {
   function place() {
     order.forEach((meshIndex, placeNo) => {
       const mesh = sleeves[meshIndex];
-      const t = placeNo - slide * dir;
-      // Any sleeve the cursor is on rises out of the rack, the way you lift a
-      // record half out of the crate to look at it.
-      const lift = (placeNo === hoverPlace) ? 0.07 : 0;
+      const hinge = pivots[meshIndex];
 
-      mesh.position.set(STEP_X * t, STEP_Y * t + lift, STEP_Z * t);
-      mesh.rotation.set(0, LEAN_Y, LEAN_Z * (1 + t * 0.35));
+      // Measured out from the middle, so 0 is the record on the deck and the
+      // rest open away from it to both sides.
+      const t = (placeNo - MID) - slide * dir;
 
-      // The one leaving the front fades rather than popping out of existence,
-      // and the one arriving at the back fades in the same way.
-      const edge = t < 0 ? 1 + t : (t > SLOTS - 1.5 ? Math.max(0, SLOTS - 0.5 - t) : 1);
+      hinge.rotation.z = -t * FAN_STEP;
+      hinge.position.set(0, -HINGE, -Math.abs(t) * FAN_DEPTH);
+
+      // Any sleeve the cursor is on rises out of the fan, the way you lift a
+      // record half out of the crate to look at it. Along its own length, so
+      // it comes out of the fan rather than sliding across it.
+      const lift = (placeNo === hoverPlace) ? 0.09 : 0;
+      mesh.position.set(0, HINGE + lift, 0);
+      mesh.rotation.set(0, 0, 0);
+
+      // The record leaving one end fades rather than popping out of
+      // existence, and the one arriving at the other fades in the same way.
+      const edge = Math.max(0, Math.min(1, (MID + 0.5 - Math.abs(t)) / 0.55));
       const face = faceOf(mesh);
-      face.opacity = Math.max(0, Math.min(1, edge));
-      face.transparent = face.opacity < 1;
-      mesh.visible = face.opacity > 0.02;
+      face.opacity = edge;
+      face.transparent = edge < 1;
+      mesh.visible = edge > 0.02;
     });
   }
 
@@ -561,7 +598,12 @@ async function build3D(root, host, pool, state, onPick) {
        already expects: the first click reaches for the record, the second
        one plays it. Sending somebody to a product page they have only
        glanced at from the back of the rack would be the surprising reading. */
-    if (at === 0) {
+    // The middle of the fan, not the start of the array: that is where the
+    // record on the deck stands. This read `at === 0` while the rack was a
+    // row, and kept reading it for a moment after it became a fan — so the
+    // record in the middle, the one a visitor is most likely to click, was
+    // the only one that did nothing.
+    if (at === MID) {
       location.href = productUrl(mesh.userData.slug);
       return;
     }
@@ -598,12 +640,13 @@ async function build3D(root, host, pool, state, onPick) {
 
   /* Framed by measurement, not by arithmetic.
 
-     The rack is six leaning sleeves at six different distances, so how wide it
-     lands on screen is not something you get from the step sizes — the near
-     sleeve is magnified and the far ones are not, and the lean turns each one
-     into a shape no formula here owns. The previous version worked it out from
-     STEP_X and the aspect ratio and was wrong in both directions: too much air
-     at one size, the front sleeve clipped at another.
+     The fan is nine sleeves swung to nine different angles at nine different
+     distances, so how wide it lands on screen is not something you get from
+     the hinge and the step — the near ones are magnified and the far ones are
+     not, and the swing turns each one into a shape no formula here owns. An
+     earlier version worked it out from the step sizes and the aspect ratio and
+     was wrong in both directions: too much air at one size, the front sleeve
+     clipped at another.
 
      So: put the camera somewhere, project the corners of the rack's real
      bounding box, see how far past the edges they land, and move the camera by
@@ -638,10 +681,13 @@ async function build3D(root, host, pool, state, onPick) {
       );
     }
 
-    // Slightly left of and below the middle: a rack seen dead-on is a row of
-    // rectangles, and the lean only reads from an angle.
-    const offX = -0.22;
-    const offY = -0.12;
+    /* Square on, dead centre. A fan is symmetrical and is meant to be read
+       that way; the old rack was a row receding to one side and needed an
+       angle to show it was a row at all. Nudging the camera off centre here
+       would also break the one thing the hero is lined up on — everything in
+       the column is centred on the record in the middle of this fan. */
+    const offX = 0;
+    const offY = 0;
 
     let dist = 3;
     for (let pass = 0; pass < 6; pass++) {

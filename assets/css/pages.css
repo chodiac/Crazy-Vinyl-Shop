@@ -170,7 +170,7 @@
 .hero-main {
   align-self: center;
   display: grid;
-  gap: clamp(1.25rem, .75rem + 1.5vw, 2.25rem);
+  gap: clamp(.75rem, .4rem + 1vw, 1.5rem);
   align-content: center;
   min-height: 0;
 }
@@ -293,32 +293,20 @@
 /* --- the rack --- */
 
 .hero-rack {
-  /* Lifted out of the flow and stood beside the type. It sits in the content
-     in the markup so that a phone, which has no "beside", can simply leave it
-     where it is — see the narrow case below. */
-  position: absolute;
-  /* Behind the wordmark, which is now only a question of what covers what:
-     the hero does the picking, so the records answer the cursor whatever is
-     drawn over them. Big enough to read, they reach back across the logo, and
-     passing behind it is better than cutting through it — the records come
-     out from behind the shop's own sign.
+  /* In the flow and centred, which is the whole point: every other thing in
+     the hero is centred in the same column, so the middle record of the fan
+     and the middle of the words are the same vertical line. Floating it to
+     one side, as it was, made that impossible to line anything up on. */
+  position: relative;
+  width: min(100%, 74rem);
+  margin-inline: auto;
+  aspect-ratio: 5 / 2;
 
-     This was z-index 3 for a moment and the sleeves sliced the lettering in
-     half. Before that it was 1 and the wordmark's block — full width, though
-     the lettering is not — lay over the rack like glass: the records were
-     visible, lit and turning, and every click landed on the heading. Nothing
-     looked wrong, which is how it survived a round of checking. */
-  z-index: 1;
-  top: var(--rack-top, 50%);
-  /* Out past the wrapper's own padding: the records reach for the edge of the
-     screen, the words do not. */
-  right: calc(var(--gut) * -1);
-  translate: 0 -50%;
-  /* Taller and wider. The hero gives this half of the screen 1300px of
-     height and the rack was using 486 of it, which is why the records kept
-     reading small however much the camera was moved. */
-  width: min(72vw, 76rem);
-  aspect-ratio: 10 / 8;
+  /* Pulled up over the foot of the wordmark. The records sit in front of the
+     sign, the way they do in a shop window — and the overlap is what keeps
+     the whole hero inside one screen. */
+  margin-top: clamp(-14rem, -10vw, -3.5rem);
+  z-index: 3;
 
   /* Catches nothing. The hero listens instead and asks the scene whether a
      record was under the pointer — see rack.js. A canvas this size would
@@ -343,15 +331,18 @@
 .rack__card {
   position: absolute;
   top: 50%;
-  left: 34%;
-  width: 42%;
+  left: 50%;
+  width: 30%;
   aspect-ratio: 1;
+
+  /* The hinge, below the card — the same one the real fan swings from, in the
+     card's own units: its centre is at 50%, and the hinge is a sleeve and a
+     half further down. Rotating about the card's own middle would give a pile
+     of squares, which is what this used to be. */
+  transform-origin: 50% 205%;
   transform:
     translate(-50%, -50%)
-    translate(calc(var(--k) * 15%), calc(var(--k) * -9%))
-    rotateY(-24deg)
-    rotate(2deg)
-    scale(calc(1 - var(--k) * .055));
+    rotate(calc(var(--k) * 8.6deg));
   box-shadow: 0 1.4rem 3rem rgb(0 0 0 / .45);
   background: #241f1c;
   overflow: hidden;
@@ -384,14 +375,11 @@
      left it as a shadow under the text — too faint to read as records, dark
      enough to make the words harder to read. */
   .hero-rack {
-    /* relative, not static: the canvas inside is absolutely positioned, and
-       with nothing to anchor to it climbs to the nearest positioned ancestor
-       and spills the records across the whole hero, text and all. */
-    position: relative;
-    inset: auto;
-    translate: none;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    /* Squarer on a phone: a fan this wide in a 375px column would be nine
+       slivers. */
+    aspect-ratio: 3 / 2;
+    margin-top: clamp(-3.5rem, -6vw, -1rem);
   }
 
   .hero-word { font-size: min(clamp(2.8rem, 1rem + 15vw, 7rem), 17vh); }
@@ -2189,8 +2177,29 @@
    invisibly, since there is nothing in them over there to see, but a block
    catches the mouse along its whole width whether or not it has anything in
    it. That is what made the records look dead to the cursor. */
-@media (min-width: 861px) {
-  .hero-type,
-  .hero-lede,
-  .now { max-width: min(34rem, 46%); }
-}
+/* Everything in the hero stands on one line: the middle of the fan.
+
+   The column used to be ranged left with the records off to the right, so
+   there was no shared centre to line anything up on. Now the wordmark, the
+   fan, the deck and the buttons all sit in the same centred column, and the
+   record in the middle of the fan is directly under the middle of the words. */
+.hero-inner { justify-items: center; text-align: center; }
+.hero-main { width: 100%; justify-items: center; }
+.hero-type { width: 100%; }
+.hero-rail { justify-content: center; }
+.hero-actions { justify-content: center; }
+/* The deck's block is width-capped somewhere further up, so centring its
+   contents was not enough — the block itself had to be moved. Auto margins,
+   same as the lede. */
+.now { margin-inline: auto; }
+.now__line { justify-content: center; }
+.now__transport { justify-content: center; }
+
+/* The one thing that is not full width: a line of running text is read, and a
+   read line has a comfortable length whatever the screen is doing. */
+.hero-lede { max-width: 42ch; margin-inline: auto; }
+
+/* The wordmark is a block image, so text-align does nothing to it — it sat
+   hard against the left edge of a column that was otherwise centred, and the
+   fan below it had no shared centre line to stand on. */
+.hero-word img, .hero-word svg { margin-inline: auto; }

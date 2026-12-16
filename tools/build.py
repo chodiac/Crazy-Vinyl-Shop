@@ -418,7 +418,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
       <div class="hero-main">
       <div class="hero-type">
         {hero_wordmark}
-        <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
       </div>
 
       <!-- Inside the content, not floating behind it. On a wide screen the
@@ -427,6 +426,10 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
            and it stays here, between the wordmark and the deck, instead of
            sitting behind the text as a shadow nobody can make out. -->
       <div class="hero-rack" id="heroRack"></div>
+
+      <!-- Under the fan, not above it: the records overlap the bottom of the
+           wordmark, so there is nothing to put between them. -->
+      <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
 
       <!-- What is on the deck right now. Filled by home.js from the shop's
            own stock, so the first screen carries real titles instead of a
