@@ -274,6 +274,184 @@
   order: 1;   /* under the buttons and above the shelf, on a phone too */
 }
 
+/* --- the crate: one line of sleeves ------------------------------------
+
+   The hero is the stock and nothing else: a line of sleeves edge to edge,
+   black and white so the page keeps one palette, colour coming back only
+   under the pointer. The record on the deck stands in the middle, larger,
+   with its disc out of the sleeve. Below it, what it is; at the foot, the
+   shop in one line and the two ways in. The whole first screen; the shelf of
+   new stock starts under it. */
+
+.hero-inner--crate {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  row-gap: clamp(.75rem, .4rem + 1vw, 1.25rem);
+}
+.hero-inner--crate::after { display: none; }
+
+.crate {
+  /* the record on the deck; the rest of the line is .58 of it */
+  --c: min(38svh, 28vw, 380px);
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  /* full bleed: the line runs off both edges of the window */
+  margin-inline: calc(50% - 50vw);
+  min-height: calc(var(--c) + 2.5rem);
+  pointer-events: auto;
+}
+
+.crate__stage {
+  position: relative;
+  width: 100%;
+  height: var(--c);
+}
+
+/* the shelf the line stands on */
+.crate__stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  border-top: 1px solid var(--deck-rule);
+  pointer-events: none;
+}
+
+/* The disc, out of the sleeve in the middle and spinning. It stays where it
+   is while the line slides past; on a change it goes back into the sleeve
+   and comes out again with the next record. */
+.crate__deck {
+  position: absolute;
+  bottom: calc(var(--c) * .03);
+  left: calc(50% - var(--c) * .47 + var(--c) * .4);
+  width: calc(var(--c) * .94);
+  height: calc(var(--c) * .94);
+  z-index: 99;
+  transition: transform .5s var(--ease);
+  pointer-events: none;
+}
+.crate__deck .vinyl { width: 100%; height: 100%; }
+.crate.is-turning .crate__deck { transform: translateX(calc(var(--c) * -.4)); }
+
+.crate__item {
+  position: absolute;
+  left: calc(50% - var(--c) / 2);
+  bottom: 0;
+  width: var(--c);
+  height: var(--c);
+  transform-origin: 50% 100%;
+  transition: transform .75s var(--ease);
+  cursor: pointer;
+}
+
+.crate__sleeve {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1b1b20;
+  box-shadow: 0 22px 40px -24px rgba(0, 0, 0, .85);
+  transition: transform .35s var(--ease);
+}
+
+/* On the picture itself, not the sleeve around it: on the sleeve the browser
+   dropped the filter from the record in the middle, which is the one that
+   has to be grey the most. */
+.crate__sleeve > * {
+  filter: grayscale(1) contrast(1.06) brightness(.72);
+  transition: filter .35s var(--ease);
+}
+.crate__item.is-current .crate__sleeve > * { filter: grayscale(1) contrast(1.06) brightness(.95); }
+
+.crate__item:hover .crate__sleeve > *,
+.crate__item:focus-visible .crate__sleeve > * { filter: none; }
+
+.crate__item:hover .crate__sleeve,
+.crate__item:focus-visible .crate__sleeve { transform: translateY(-5%); }
+.crate__item.is-current:hover .crate__sleeve { transform: none; }
+
+.crate__item.is-new,
+.crate__item.is-new * { transition: none !important; }
+
+.crate__sleeve img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* a record with no sleeve photographed yet: its name, set like a white label */
+.crate__blank {
+  display: grid;
+  place-content: center;
+  gap: .4em;
+  width: 100%;
+  height: 100%;
+  padding: 10%;
+  text-align: center;
+  background: #e9e3d6;
+  color: #17140e;
+  font-family: var(--ff-mono);
+  font-size: calc(var(--c) * .055);
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.crate__blank b { font-size: 1.35em; letter-spacing: 0; }
+
+/* What is on the deck, under the record itself. */
+.now--crate {
+  align-self: center;
+  justify-self: auto;
+  width: min(48rem, 100%);
+  max-width: none;
+  padding: 0;
+  text-align: center;
+}
+.now--crate .now__line { justify-items: center; }
+.now--crate .now__artist {
+  font-size: var(--step-3);
+  -webkit-line-clamp: 1;
+  min-height: 1.08em;
+  max-width: 100%;
+}
+.now--crate .now__title { max-width: 100%; }
+.now--crate .now__transport { justify-content: center; }
+
+/* the shop in one line, and the two ways into it */
+.crate-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .9rem 2rem;
+  padding-top: clamp(.75rem, .5rem + .8vw, 1.25rem);
+  border-top: 1px solid var(--deck-rule);
+  pointer-events: auto;
+}
+.crate-foot .hero-lede { padding-top: 0; max-width: 52ch; }
+
+@media (max-width: 860px) {
+  .crate { --c: min(54vw, 34svh); }
+  .crate-foot { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crate__item, .crate__deck, .crate__sleeve, .crate__sleeve > * { transition: none; }
+}
+
+.crate-foot .hero-actions { flex: 0 0 auto; }
+.crate-foot .hero-actions .btn { flex: 0 0 11rem; }
+
+/* The shelf of new stock, under the hero now rather than inside it: the
+   first thing the page scrolls to. */
+.home-shelf.hero-shelf { padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
+.home-shelf .sec-head { align-items: flex-end; }
+
 /* --- the shelf: newest stock, closing the first screen --- */
 .hero-shelf {
   grid-column: 1 / -1;

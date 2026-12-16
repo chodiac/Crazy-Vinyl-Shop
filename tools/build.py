@@ -420,39 +420,26 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
     return f'''<section class="hero-rig" id="heroRig">
   <div class="hero-stage">
     <div class="deck" aria-hidden="true"></div>
-    <div class="hero-inner">
+    <div class="hero-inner hero-inner--crate">
       <p class="hero-rail">
         <span>{e(store['street'])}</span>
         <span>{e(store['city'])} · {e(site['brand']['country'])}</span>
         <span id="heroTally"><b>{total}</b> naslova &nbsp;/&nbsp; <b>{avail}</b> na stanju</span>
       </p>
 
-      <!-- One flat list, not a column inside a column.
+      <h1 class="sr-only">Crazy Vinyl Shop</h1>
 
-           The pieces of the hero used to be wrapped in a block of their own
-           so they could be centred together under the wordmark. They are
-           ranged left now, like every other page, with the records standing
-           in a column of their own to the right — which the CSS does by
-           placing each of these in the grid directly. A wrapper around four
-           of the six would only be something to place as well.
-
-           The order here is the order a narrow screen gets, where there is
-           no "to the right of" and everything stacks: sign, records, line,
-           deck, buttons. -->
-      <div class="hero-type">
-        {hero_wordmark}
+      <!-- The crate: one line of sleeves across the whole width, in black
+           and white until the pointer finds one. The record in the middle is
+           the one on the deck; it stands taller, with the disc out of its
+           sleeve behind it. home.js lays the line out and slides it. -->
+      <div class="crate" id="crate">
+        <div class="crate__stage">
+          <div class="crate__deck" aria-hidden="true">{vinyl(label='CVS', speed=1, klass='crate__disc')}</div>
+        </div>
       </div>
 
-      <div class="hero-rack" id="heroRack"></div>
-
-      <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
-
-      <!-- What is on the deck right now. Filled by home.js from the shop's
-           own stock, so the first screen carries real titles instead of a
-           slogan, and something is moving the moment the page opens. The
-           markup holds one title already so it is never empty before the
-           script runs, and never empty with no script at all. -->
-      <div class="now" id="nowPlaying">
+      <div class="now now--crate" id="nowPlaying">
         <p class="now__label">Sada na gramofonu</p>
         <p class="now__line">
           <span class="now__artist">{e(products[0].get('artist') or 'Crazy Vinyl Shop')}</span>
@@ -472,40 +459,40 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         </div>
       </div>
 
+      <div class="crate-foot">
+        <p class="hero-lede"><span data-cms="site.brand.tagline">{e(site['brand']['tagline'])}</span>. <span data-cms="home.heroLedeSuffix">{e(h['heroLedeSuffix'])}</span></p>
       <div class="hero-actions">
         <a class="btn" href="{e(h['heroPrimaryHref'])}" data-cms="home.heroPrimaryLabel">{e(h['heroPrimaryLabel'])}</a>
         <a class="btn btn--ghost" href="{e(h['heroSecondaryHref'])}" data-cms="home.heroSecondaryLabel">{e(h['heroSecondaryLabel'])}</a>
       </div>
-
-      <!-- The newest stock, on the first screen. It used to be the section
-           after the hero; on a tall screen the hero was centring itself in
-           empty counter above and below while the stock waited underneath.
-           Now the counter is the shelf. One row you page through. -->
-      <section class="hero-shelf" id="ponuda" aria-labelledby="newInTitle">
-        <div class="sec-head">
-          <div>
-            {eyebrow(h['newInEyebrow'], key='home.newInEyebrow')}
-            <h2 class="t-display hero-shelf__title" id="newInTitle" data-cms="home.newInTitle">{e(h['newInTitle'])}</h2>
-          </div>
-          <div class="sec-head__side">
-            <div class="rail__nav">
-              <button type="button" class="rail__btn" data-rail="prev" aria-controls="newIn" aria-label="Prethodne ploče">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
-              </button>
-              <button type="button" class="rail__btn" data-rail="next" aria-controls="newIn" aria-label="Sledeće ploče">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5"/></svg>
-              </button>
-            </div>
-            <a class="link-cat" href="{e(h['newInLinkHref'])}" data-cms="home.newInLinkLabel">{e(h['newInLinkLabel'])}</a>
-          </div>
-        </div>
-        <div class="rail" id="newInRail">
-          <div class="rail__track" id="newIn"></div>
-        </div>
-      </section>
+      </div>
     </div>
+  </div>
+</section>
 
-
+<!-- The newest stock: the first thing under the hero. -->
+<section class="section home-shelf hero-shelf" id="ponuda" aria-labelledby="newInTitle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        {eyebrow(h['newInEyebrow'], key='home.newInEyebrow')}
+        <h2 class="t-display hero-shelf__title" id="newInTitle" data-cms="home.newInTitle">{e(h['newInTitle'])}</h2>
+      </div>
+      <div class="sec-head__side">
+        <div class="rail__nav">
+          <button type="button" class="rail__btn" data-rail="prev" aria-controls="newIn" aria-label="Prethodne ploče">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5"/></svg>
+          </button>
+          <button type="button" class="rail__btn" data-rail="next" aria-controls="newIn" aria-label="Sledeće ploče">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5"/></svg>
+          </button>
+        </div>
+        <a class="link-cat" href="{e(h['newInLinkHref'])}" data-cms="home.newInLinkLabel">{e(h['newInLinkLabel'])}</a>
+      </div>
+    </div>
+    <div class="rail" id="newInRail">
+      <div class="rail__track" id="newIn"></div>
+    </div>
   </div>
 </section>
 
