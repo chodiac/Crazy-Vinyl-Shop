@@ -215,13 +215,29 @@ def header(site, categories):
         wordmark = ('<span class="wordmark__disc" aria-hidden="true"></span>'
                     '<span class="wordmark__type"><span>Crazy</span><span>Vinyl</span>'
                     '<span>Shop</span></span>')
+    nav_cats = ''.join(
+        f'<a href="{e(c["href"])}">{e(c.get("label") or c["slug"])}</a>'
+        for c in categories
+    )
     return f'''<header class="header">
   <div class="header__inner">
     <a class="wordmark" href="/" aria-label="Crazy Vinyl Shop, početna">
       {wordmark}
     </a>
-    <!-- No row of links: four icons, and the burger opens the full menu
-         on every screen size, the same one a phone gets. -->
+    <!-- The four ways in on a wide screen; a phone gets the burger and the
+         same list in the sheet. -->
+    <nav class="nav" aria-label="Glavni meni">
+      <div class="nav__drop">
+        <a class="nav__link nav__link--drop" href="/proizvodi/" aria-haspopup="true">Proizvodi<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></a>
+        <div class="nav__menu">
+          {nav_cats}
+          <a class="nav__menu-all" href="/proizvodi/">Ceo katalog</a>
+        </div>
+      </div>
+      <a class="nav__link nav__link--accent" href="/rasprodaja/">Rasprodaja</a>
+      <a class="nav__link" href="/kontakt/#tattoo">Tattoo</a>
+      <a class="nav__link" href="/kontakt/">Kontakt</a>
+    </nav>
     <div class="header__tools">
       <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Prebaci na svetlu temu">
         <svg viewBox="0 0 20 20" aria-hidden="true">

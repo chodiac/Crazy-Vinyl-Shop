@@ -26,28 +26,28 @@
 <script type="importmap">
 {
   "imports": {
-    "../../assets/js/cart.js": "../../assets/js/cart.js?v=6f6f9dc7",
-    "../../assets/js/cartpage.js": "../../assets/js/cartpage.js?v=6f6f9dc7",
-    "../../assets/js/checkout.js": "../../assets/js/checkout.js?v=6f6f9dc7",
-    "../../assets/js/config.js": "../../assets/js/config.js?v=6f6f9dc7",
-    "../../assets/js/home.js": "../../assets/js/home.js?v=6f6f9dc7",
-    "../../assets/js/main.js": "../../assets/js/main.js?v=6f6f9dc7",
-    "../../assets/js/motion.js": "../../assets/js/motion.js?v=6f6f9dc7",
-    "../../assets/js/paths.js": "../../assets/js/paths.js?v=6f6f9dc7",
-    "../../assets/js/pdp.js": "../../assets/js/pdp.js?v=6f6f9dc7",
-    "../../assets/js/rack.js": "../../assets/js/rack.js?v=6f6f9dc7",
-    "../../assets/js/shop.js": "../../assets/js/shop.js?v=6f6f9dc7",
-    "../../assets/js/store.js": "../../assets/js/store.js?v=6f6f9dc7",
-    "../../assets/js/ui.js": "../../assets/js/ui.js?v=6f6f9dc7",
+    "../../assets/js/cart.js": "../../assets/js/cart.js?v=58d9604d",
+    "../../assets/js/cartpage.js": "../../assets/js/cartpage.js?v=58d9604d",
+    "../../assets/js/checkout.js": "../../assets/js/checkout.js?v=58d9604d",
+    "../../assets/js/config.js": "../../assets/js/config.js?v=58d9604d",
+    "../../assets/js/home.js": "../../assets/js/home.js?v=58d9604d",
+    "../../assets/js/main.js": "../../assets/js/main.js?v=58d9604d",
+    "../../assets/js/motion.js": "../../assets/js/motion.js?v=58d9604d",
+    "../../assets/js/paths.js": "../../assets/js/paths.js?v=58d9604d",
+    "../../assets/js/pdp.js": "../../assets/js/pdp.js?v=58d9604d",
+    "../../assets/js/rack.js": "../../assets/js/rack.js?v=58d9604d",
+    "../../assets/js/shop.js": "../../assets/js/shop.js?v=58d9604d",
+    "../../assets/js/store.js": "../../assets/js/store.js?v=58d9604d",
+    "../../assets/js/ui.js": "../../assets/js/ui.js?v=58d9604d",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t='dark';try{var v=localStorage.getItem('cvs.theme');if(v==='light'||v==='dark')t=v;}catch(e){}d.setAttribute('data-theme',t);var m=null;try{m=localStorage.getItem('cvs.motion');}catch(e){}if(/[?&]motion=(1|force)/.test(location.search))m='full';else if(/[?&]motion=0/.test(location.search))m='reduced';if(m==='reduced')d.classList.add('rm');})();</script>
-<link rel="stylesheet" href="../../assets/css/base.css?v=6f6f9dc7">
-<link rel="stylesheet" href="../../assets/css/components.css?v=6f6f9dc7">
-<link rel="stylesheet" href="../../assets/css/pages.css?v=6f6f9dc7">
+<link rel="stylesheet" href="../../assets/css/base.css?v=58d9604d">
+<link rel="stylesheet" href="../../assets/css/components.css?v=58d9604d">
+<link rel="stylesheet" href="../../assets/css/pages.css?v=58d9604d">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Product", "name": "Ekatarina Velika  – Katarina II", "sku": "LP 1001", "brand": {"@type": "Brand", "name": "Ekatarina Velika "}, "category": "Ploče", "offers": {"@type": "Offer", "priceCurrency": "RSD", "availability": "https://schema.org/InStock", "url": "https://crazyvinylshop.com/proizvod/katarina-ii-katarina-ii-vinil/", "price": 5000, "itemCondition": "https://schema.org/NewCondition"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Početna", "item": "https://crazyvinylshop.com/"}, {"@type": "ListItem", "position": 2, "name": "Ploče", "item": "https://crazyvinylshop.com/ploce/"}, {"@type": "ListItem", "position": 3, "name": "Ekatarina Velika  – Katarina II"}]}]</script>
 </head>
 <body data-page="product" class="">
@@ -58,8 +58,20 @@
     <a class="wordmark" href="../../" aria-label="Crazy Vinyl Shop, početna">
       <img class="wordmark__logo" src="../../images/gen/logo-256-eb05ce.webp" alt="Crazy Vinyl Shop">
     </a>
-    <!-- No row of links: four icons, and the burger opens the full menu
-         on every screen size, the same one a phone gets. -->
+    <!-- The four ways in on a wide screen; a phone gets the burger and the
+         same list in the sheet. -->
+    <nav class="nav" aria-label="Glavni meni">
+      <div class="nav__drop">
+        <a class="nav__link nav__link--drop" href="../../proizvodi/" aria-haspopup="true">Proizvodi<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></a>
+        <div class="nav__menu">
+          <a href="../../ploce/">Ploče</a><a href="../../diskovi/">Diskovi</a><a href="../../majice/">Majice</a><a href="../../solje/">Šolje</a><a href="../../ostalo/">Ostalo</a>
+          <a class="nav__menu-all" href="../../proizvodi/">Ceo katalog</a>
+        </div>
+      </div>
+      <a class="nav__link nav__link--accent" href="../../rasprodaja/">Rasprodaja</a>
+      <a class="nav__link" href="../../kontakt/#tattoo">Tattoo</a>
+      <a class="nav__link" href="../../kontakt/">Kontakt</a>
+    </nav>
     <div class="header__tools">
       <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Prebaci na svetlu temu">
         <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -350,6 +362,6 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script type="module" src="../../assets/js/main.js?v=6f6f9dc7"></script>
+<script type="module" src="../../assets/js/main.js?v=58d9604d"></script>
 </body>
 </html>

@@ -426,11 +426,6 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
     <div class="hero-glow" id="heroGlow" aria-hidden="true"><i></i><i></i></div>
     <div class="deck" aria-hidden="true"></div>
     <div class="hero-inner hero-inner--crate">
-      <p class="hero-rail">
-        <span>{e(store['street'])}</span>
-        <span>{e(store['city'])} · {e(site['brand']['country'])}</span>
-        <span id="heroTally"><b>{total}</b> naslova &nbsp;/&nbsp; <b>{avail}</b> na stanju</span>
-      </p>
 
 
       <!-- The page's heading, over the line of sleeves it is about. -->

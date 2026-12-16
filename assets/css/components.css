@@ -49,7 +49,7 @@
   align-items: center;
   gap: clamp(.75rem, .2rem + 1.5vw, 2rem);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 0;
   transition: background .45s var(--ease), border-color .45s var(--ease),
               width .45s var(--ease), padding .45s var(--ease),
               box-shadow .45s var(--ease), backdrop-filter .45s var(--ease);
@@ -183,7 +183,7 @@
   .nav {
     display: flex;
     align-items: center;
-    gap: clamp(.6rem, -.4rem + 1.4vw, 1.6rem);
+    gap: clamp(1.4rem, .4rem + 1.6vw, 2.4rem);
     margin-inline-start: auto;
   }
 }
@@ -215,6 +215,54 @@
 .nav__link:hover::after, .nav__link[aria-current='page']::after { scale: 1 1; }
 .nav__link--accent { color: var(--terra); }
 .nav__link--accent:hover { color: var(--amber); }
+
+/* Proizvodi opens onto the categories: on hover, and on keyboard focus */
+.nav__drop { position: relative; }
+.nav__link--drop { display: inline-flex; align-items: center; gap: .45em; }
+.nav__link--drop svg {
+  width: 9px; height: 6px;
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+  transition: rotate .3s var(--ease);
+}
+.nav__drop:hover .nav__link--drop svg,
+.nav__drop:focus-within .nav__link--drop svg { rotate: 180deg; }
+.nav__menu {
+  position: absolute;
+  top: 100%;
+  left: -1rem;
+  min-width: 13rem;
+  margin-top: .6rem;
+  padding: .4rem 0;
+  display: grid;
+  background: var(--ink-2);
+  border: 1px solid var(--bone-12);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .3);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -6px;
+  transition: opacity .25s var(--ease), translate .25s var(--ease), visibility .25s;
+}
+/* the gap between the link and the menu still counts as hovering */
+.nav__menu::before { content: ''; position: absolute; inset: -.7rem 0 100%; }
+.nav__drop:hover .nav__menu,
+.nav__drop:focus-within .nav__menu { opacity: 1; visibility: visible; translate: 0 0; }
+.nav__menu a {
+  padding: .6rem 1rem;
+  font-family: var(--ff-mono);
+  font-size: var(--step--2);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--bone-80);
+  transition: color .2s var(--ease), background .2s var(--ease);
+}
+.nav__menu a:hover, .nav__menu a:focus-visible { color: var(--bone); background: var(--bone-06, rgba(255,255,255,.05)); }
+.nav__menu .nav__menu-all { margin-top: .3rem; border-top: 1px solid var(--bone-12); color: var(--terra); }
+
+/* the links on a wide screen, the burger on a narrow one */
+@media (min-width: 1100px) {
+  .header__tools { margin-inline-start: clamp(.75rem, .2rem + 1vw, 1.5rem); }
+  .header__tools .burger { display: none; }
+}
 
 /* header tools ------------------------------------------------------------ */
 
