@@ -1595,17 +1595,20 @@
 /* The product page carries only a breadcrumb in its head, so it does not
    need the head room a page title does: the record starts right under it. */
 .page-head--slim {
-  padding-top: calc(var(--header-h) + clamp(.75rem, .5rem + 1vw, 1.5rem));
-  padding-bottom: .25rem;
+  padding-top: calc(var(--header-h) + clamp(.5rem, .3rem + .6vw, 1rem));
+  padding-bottom: 0;
 }
+/* the breadcrumb's own rule is the only line between it and the record */
+.page-head--slim .folio { margin-bottom: 0; }
+.section--pdp::before { display: none; }
 
 .section--pdp {
-  padding-top: clamp(1rem, .6rem + 1vw, 1.75rem);
-  padding-bottom: clamp(1rem, .6rem + 1vw, 1.75rem);
+  padding-top: clamp(.75rem, .5rem + .6vw, 1.1rem);
+  padding-bottom: clamp(.5rem, .4rem + .4vw, .9rem);
 }
 
 /* the related carousel follows the record closely */
-.section--pdp + section.related { padding-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+.section--pdp + section.related { padding-top: clamp(1rem, .7rem + 1vw, 1.75rem); }
 
 /* Notes: closed until asked for. The eyebrow is the switch, its cue on the
    right says what a click does. */
@@ -1689,7 +1692,10 @@
 
 .pdp__tab:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }
 
-.pdp__panel { padding-top: clamp(.75rem, .5rem + .6vw, 1.1rem); }
+.pdp__panel { padding-top: clamp(.5rem, .35rem + .4vw, .8rem); }
+/* tighter rows here than in a printed tracklist: the whole list has to sit
+   beside the sleeve, not run on under it */
+.pdp__tracks .tracks__row { padding-block: .2rem; }
 
 /* Both panels sit in the same cell and the block keeps the height of the
    taller one, so switching tabs never moves the notes below. The hidden
@@ -1743,7 +1749,7 @@
 .pdp__more {
   display: grid;
   gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
-  margin-top: clamp(1.25rem, .9rem + 1vw, 2rem);
+  margin-top: clamp(.6rem, .4rem + .5vw, 1rem);
 }
 
 /* left: artwork with the record behind it */
@@ -1839,8 +1845,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
-  padding-block: clamp(.9rem, .6rem + 1vw, 1.4rem);
-  margin-block: clamp(1rem, .6rem + 1vw, 1.5rem);
+  padding-block: clamp(.7rem, .5rem + .6vw, 1.1rem);
+  margin-block: clamp(.75rem, .5rem + .6vw, 1.1rem);
   border-block: var(--rule);
 }
 
