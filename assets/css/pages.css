@@ -263,15 +263,26 @@
   z-index: 2;
 }
 
+/* The rule that used to open the deck closes the column instead: everything
+   in the hero is above it and the page carries on below. */
+.hero-actions {
+  padding-bottom: clamp(1rem, .7rem + 1.2vw, 1.6rem);
+  border-bottom: 1px solid var(--deck-rule);
+}
+
 /* Both the same width, whatever the words in them. They are a pair offering
    two ways into the same stock, and one of them being half the size of the
    other made it look like the lesser of the two rather than the other one.
    flex-basis rather than a fixed width so they are equal side by side and
    each full width once the column is too narrow to hold them both. */
 .hero-actions .btn {
-  flex: 1 1 11rem;
+  /* grow 0: they keep to their own size instead of stretching across the
+     whole column. Equal to each other, smaller than the column. */
+  flex: 0 1 10rem;
   justify-content: center;
   text-align: center;
+  padding: .78em 1.2em;
+  font-size: var(--step--2);
 }
 
 
@@ -1945,7 +1956,6 @@
   pointer-events: auto;
   max-width: 46ch;
   padding: clamp(1rem, .7rem + 1.2vw, 1.6rem) 0 0;
-  border-top: 1px solid var(--deck-rule);
 }
 
 .now__label {

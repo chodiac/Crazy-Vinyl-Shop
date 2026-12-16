@@ -512,22 +512,11 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
 <div id="genreMarquee">{marquee(['ROCK', 'JAZZ', 'METAL', 'PUNK', 'ELECTRONIC', 'HIP HOP', 'POP', 'BLUES', 'EX-YU'])}</div>
 
-<!-- This was three editorial spreads, each with a turning record beside a
-     block of liner notes — two thousand pixels, a screen and a half, for three
-     titles. The shop has two hundred and sixty-two. A band of sleeves says the
-     same thing in a fifth of the page and gets the visitor to the next one. -->
-<section class="strip" id="gramofon">
+<section class="section section--ring" id="gramofon">
   <div class="wrap">
-    <!-- The head used to stand to the left of the sleeves, taking a sixth of
-         the measure off them: six covers in what was left came to about a
-         hundred and sixty pixels each, which is a thumbnail, and the band is
-         meant to be looked at. Above the row, as every other section on the
-         site does it, the covers get the whole width. -->
-    <div class="strip__head">
-      {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
-      <h2 class="t-display strip__title" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
-    </div>
-    <div class="strip__row" id="selected"></div>
+    {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
+    <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
+    <div class="selected" id="selected"></div>
   </div>
 </section>
 
