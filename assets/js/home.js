@@ -15,7 +15,7 @@ import { initMotion } from './motion.js';
    carry the same query or it reaches for an unversioned twin. */
 const VER = new URL(import.meta.url).search;
 
-const SELECTED_COUNT = 6;
+const SELECTED_COUNT = 5;
 // A rail carries more titles than the grid did without taking more page.
 const NEW_COUNT = 14;
 

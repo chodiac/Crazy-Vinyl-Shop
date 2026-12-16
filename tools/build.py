@@ -517,7 +517,12 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
      titles. The shop has two hundred and sixty-two. A band of sleeves says the
      same thing in a fifth of the page and gets the visitor to the next one. -->
 <section class="strip" id="gramofon">
-  <div class="wrap strip__wrap">
+  <div class="wrap">
+    <!-- The head used to stand to the left of the sleeves, taking a sixth of
+         the measure off them: six covers in what was left came to about a
+         hundred and sixty pixels each, which is a thumbnail, and the band is
+         meant to be looked at. Above the row, as every other section on the
+         site does it, the covers get the whole width. -->
     <div class="strip__head">
       {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
       <h2 class="t-display strip__title" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
@@ -553,7 +558,9 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
         <div class="hours" style="margin-top:1.5rem">{hours_rows}</div>
       </div>
       <div class="panel">
-        <span class="panel__corner">Adresa</span>
+        <!-- Not "Adresa": the first row inside says that, and the corner is
+             the name of the whole panel, not of its first line. -->
+        <span class="panel__corner">Kontakt</span>
         <div class="contact-list">
           <div class="contact-list__row">
             <span class="contact-list__k">Adresa</span>

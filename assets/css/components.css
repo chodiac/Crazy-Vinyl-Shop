@@ -924,6 +924,11 @@
 .sleeve {
   position: relative;
   z-index: 1;
+  /* The designed placeholder inside is sized against this box rather than
+     against the window — see .ph__artist. A sleeve is a thumbnail in one band
+     and half a screen on a product page, and type measured off the viewport
+     cannot be right in both. */
+  container-type: inline-size;
   aspect-ratio: 1;
   overflow: hidden;
   background: var(--ink-3);
@@ -951,9 +956,14 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: .5rem;
-  padding: clamp(.5rem, .35rem + .5vw, .9rem);
+  /* minmax(0, 1fr), not 1fr. A bare 1fr floors at the row's own content, so a
+     name that ran to two lines made the middle taller than the space there
+     was and pushed the file name out through the bottom edge of the sleeve.
+     Floored at nothing, the middle gives way and the line clamps inside it do
+     the cutting, which is where that decision belongs. */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(.25rem, 3cqw, .5rem);
+  padding: clamp(.35rem, 4.5cqw, .9rem);
   background:
     repeating-linear-gradient(135deg,
       var(--ph-line) 0 8px,
@@ -1006,9 +1016,15 @@
   position: relative;
   z-index: 1;
   font-family: var(--ff-mono);
-  font-size: clamp(.48rem, .3rem + .4vw, .62rem);
+  font-size: clamp(.42rem, 4.2cqw, .62rem);
   letter-spacing: .18em;
   text-transform: uppercase;
+  /* One line each. These two label the placeholder; they are not the record,
+     and a long slug wrapping onto three lines pushed the name out of the
+     middle and off the bottom edge. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ph__tag { color: var(--terra); }
@@ -1023,21 +1039,40 @@
   padding-inline: 6%;
 }
 
+/* Measured off the sleeve, so the name is the same size relative to the board
+   it is printed on whether that board is a thumbnail in a band or half a
+   product page.
+
+   It used to be measured off the window, and `overflow-wrap: anywhere` was
+   there to catch what that got wrong. Anywhere means anywhere: in a narrow
+   sleeve PORTISHEAD came out as PORTISH over EAD and FLORENCE + THE MACHINE
+   as FLORENC over E + THE MACHINE — a name broken where no name breaks, which
+   reads as a fault in the shop rather than in the box. break-word only splits
+   a word that cannot fit on a line of its own, and at this size few do. */
 .ph__artist {
   font-variation-settings: 'wdth' 84, 'wght' 900;
-  font-size: clamp(.72rem, .45rem + .8vw, 1.05rem);
-  line-height: 1;
+  font-size: clamp(.62rem, 10cqw, 1.05rem);
+  line-height: 1.05;
   text-transform: uppercase;
   color: var(--bone-60);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  /* Two lines. A third would reach the code line below it. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .ph__title {
   font-family: var(--ff-mono);
-  font-size: clamp(.5rem, .34rem + .4vw, .68rem);
+  font-size: clamp(.46rem, 6cqw, .68rem);
   line-height: 1.3;
   color: var(--bone-60);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 /* status flags ----------------------------------------------------------- */
@@ -1124,8 +1159,7 @@
 
   /* the sleeve placeholder has less room for its caption */
   .ph { padding: .45rem; gap: .3rem; }
-  .ph__tag, .ph__code { font-size: .44rem; letter-spacing: .1em; }
-  .ph__artist { font-size: .66rem; }
+  .ph__tag, .ph__code { letter-spacing: .1em; }
   .ph__title { font-size: .46rem; }
   .flag { font-size: .52rem; padding: .3em .45em; }
 }
@@ -1626,6 +1660,15 @@
   z-index: 0;
   opacity: .5;
   pointer-events: none;
+
+  /* Faded out before it reaches the bottom bar. The record's own label art is
+     the brightest thing in this corner and the legal line and the credit sit
+     straight on top of it — mono caps at the quietest grey on the site, over
+     a logo. Masking the disc rather than moving it keeps the record where it
+     belongs, behind the columns, and takes it off the one line that has to
+     stay readable. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 42%, transparent 82%);
+  mask-image: linear-gradient(to bottom, #000 42%, transparent 82%);
 }
 
 @media (min-width: 900px) { .footer__disc { opacity: .62; } }

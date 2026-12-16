@@ -263,6 +263,17 @@
   z-index: 2;
 }
 
+/* Both the same width, whatever the words in them. They are a pair offering
+   two ways into the same stock, and one of them being half the size of the
+   other made it look like the lesser of the two rather than the other one.
+   flex-basis rather than a fixed width so they are equal side by side and
+   each full width once the column is too narrow to hold them both. */
+.hero-actions .btn {
+  flex: 1 1 11rem;
+  justify-content: center;
+  text-align: center;
+}
+
 
 /* --- the rack --- */
 
@@ -2158,33 +2169,27 @@
   padding-block: clamp(1.5rem, 1rem + 1.6vw, 2.75rem);
 }
 
-.strip__wrap {
+/* Eyebrow and title on one line with a rule running out to the right margin,
+   the same head the rest of the site uses. Standing beside the sleeves the
+   title had to be sized against its own narrow column and still broke across
+   two lines; on a line of its own it is simply the section's name. */
+.strip__head {
   display: flex;
-  align-items: center;
-  gap: clamp(1.25rem, 2.5vw, 3rem);
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .4rem clamp(.8rem, 2vw, 1.6rem);
+  padding-bottom: clamp(.9rem, .6rem + 1vw, 1.5rem);
+  border-bottom: var(--rule);
+  margin-bottom: clamp(1rem, .6rem + 1.4vw, 2rem);
 }
 
-/* A share of the row, not a character count: "Sa gramofona" is twelve
-   characters and an 11ch box cut it in half. The sleeves take what is left. */
-.strip__head {
-  flex: 0 0 clamp(8rem, 20vw, 17rem);
-  min-width: 0;
-  /* Measured against this box, not the window — see the title below. */
-  container-type: inline-size;
-}
+.strip__head .eyebrow { margin: 0; }
 
 .strip__title {
-  /* Sized from the column it sits in rather than from the viewport. Tied to
-     the window, the type and the column grew at different rates and the word
-     "gramofona" overflowed at some widths and not others — the sort of fault
-     that hides between the two screens anybody happens to test. A share of
-     the column cannot drift away from it. */
-  font-size: clamp(1.05rem, 12cqw, 2.6rem);
+  font-size: clamp(1.5rem, 1rem + 2.2vw, 3rem);
   line-height: .95;
-  margin-top: .35rem;
-  /* Falls between words — "Sa" over "gramofona", not "GRAMOF" over "ONA". A
-     word that still will not fit breaks rather than runs over the sleeves;
-     that is a last resort, not the first choice. */
+  margin: 0;
+  margin-right: auto;
   overflow-wrap: break-word;
   hyphens: none;
 }
@@ -2215,18 +2220,19 @@
 .strip__item .sleeve img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 @media (max-width: 860px) {
-  .strip__wrap { display: block; }
-  .strip__head { max-width: none; margin-bottom: 1rem; }
-
-  /* Below the title the band becomes a shelf you push along, rather than six
+  /* Below the title the band becomes a shelf you push along, rather than five
      sleeves squeezed to the width of a thumbnail each. */
   .strip__row {
     grid-auto-columns: 42vw;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    margin-inline: calc(var(--gutter, 1.25rem) * -1);
-    padding-inline: var(--gutter, 1.25rem);
+    /* --gut, not --gutter: the latter has never been defined, so the bleed
+       fell back to a flat 1.25rem while the wrap around it was using the real
+       gutter — a few pixels out, which showed as the first cover clipped
+       against the left edge of the screen. */
+    margin-inline: calc(var(--gut) * -1);
+    padding-inline: var(--gut);
   }
   .strip__row::-webkit-scrollbar { display: none; }
   .strip__item { scroll-snap-align: start; }
@@ -2236,21 +2242,35 @@
    radnja u brojkama — one row, not four blocks
    ========================================================================== */
 
-/* The figures used to stack: number over label, in cells deep enough to need
-   their own paragraph of space. Side by side they read as a line of facts,
-   which is what they are, and the section costs a third of what it did. */
+/* The figures were laid out side by side — number, then label beside it —
+   to keep the section short. Whether the label fitted beside its number or
+   fell under it then depended on how long the label happened to be, so one
+   cell read "157 žanrova" on a line while its neighbours read "220" over
+   "naslova u katalogu": five facts in two different shapes, and the row of
+   numbers no longer scanned as a row.
+
+   Number over label in every cell. It costs a line of height and buys back
+   the one thing a row of figures is for, which is being read across. */
 .numbers .numbers__grid { margin-top: clamp(.9rem, .6rem + 1vw, 1.6rem); }
 
 .numbers__cell {
-  display: flex;
-  align-items: baseline;
-  gap: .5ch;
-  flex-wrap: wrap;
-  padding: clamp(.7rem, .5rem + .8vw, 1.1rem) clamp(.8rem, 2vw, 1.4rem);
+  display: grid;
+  align-content: start;
+  gap: .45rem;
+  padding: clamp(.9rem, .6rem + 1vw, 1.4rem) clamp(.8rem, 2vw, 1.4rem);
 }
 
 .numbers__n { font-size: clamp(1.5rem, .9rem + 2vw, 2.6rem); line-height: 1; }
 .numbers__label { font-size: clamp(.62rem, .55rem + .2vw, .75rem); }
+
+/* Two columns, said outright rather than left to auto-fit, so that the one
+   rule below can know there are two. Five facts in two columns leave the last
+   one alone in its row with the ruled grid stopping half way across; given
+   the whole row it closes the block off instead. */
+@media (max-width: 560px) {
+  .numbers .numbers__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .numbers__cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 
 
 /* The hero, ranged left, with the records in a column of their own.
