@@ -26,28 +26,28 @@
 <script type="importmap">
 {
   "imports": {
-    "./assets/js/cart.js": "./assets/js/cart.js?v=dbfa08cb",
-    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=dbfa08cb",
-    "./assets/js/checkout.js": "./assets/js/checkout.js?v=dbfa08cb",
-    "./assets/js/config.js": "./assets/js/config.js?v=dbfa08cb",
-    "./assets/js/home.js": "./assets/js/home.js?v=dbfa08cb",
-    "./assets/js/main.js": "./assets/js/main.js?v=dbfa08cb",
-    "./assets/js/motion.js": "./assets/js/motion.js?v=dbfa08cb",
-    "./assets/js/paths.js": "./assets/js/paths.js?v=dbfa08cb",
-    "./assets/js/pdp.js": "./assets/js/pdp.js?v=dbfa08cb",
-    "./assets/js/rack.js": "./assets/js/rack.js?v=dbfa08cb",
-    "./assets/js/shop.js": "./assets/js/shop.js?v=dbfa08cb",
-    "./assets/js/store.js": "./assets/js/store.js?v=dbfa08cb",
-    "./assets/js/ui.js": "./assets/js/ui.js?v=dbfa08cb",
+    "./assets/js/cart.js": "./assets/js/cart.js?v=40bb2069",
+    "./assets/js/cartpage.js": "./assets/js/cartpage.js?v=40bb2069",
+    "./assets/js/checkout.js": "./assets/js/checkout.js?v=40bb2069",
+    "./assets/js/config.js": "./assets/js/config.js?v=40bb2069",
+    "./assets/js/home.js": "./assets/js/home.js?v=40bb2069",
+    "./assets/js/main.js": "./assets/js/main.js?v=40bb2069",
+    "./assets/js/motion.js": "./assets/js/motion.js?v=40bb2069",
+    "./assets/js/paths.js": "./assets/js/paths.js?v=40bb2069",
+    "./assets/js/pdp.js": "./assets/js/pdp.js?v=40bb2069",
+    "./assets/js/rack.js": "./assets/js/rack.js?v=40bb2069",
+    "./assets/js/shop.js": "./assets/js/shop.js?v=40bb2069",
+    "./assets/js/store.js": "./assets/js/store.js?v=40bb2069",
+    "./assets/js/ui.js": "./assets/js/ui.js?v=40bb2069",
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
   }
 }
 </script>
 <script>(function(){var d=document.documentElement;d.classList.remove('no-js');var t='light';try{var v=localStorage.getItem('cvs.theme');if(v==='light'||v==='dark')t=v;}catch(e){}d.setAttribute('data-theme',t);var m=null;try{m=localStorage.getItem('cvs.motion');}catch(e){}if(/[?&]motion=(1|force)/.test(location.search))m='full';else if(/[?&]motion=0/.test(location.search))m='reduced';if(m==='reduced')d.classList.add('rm');})();</script>
-<link rel="stylesheet" href="./assets/css/base.css?v=dbfa08cb">
-<link rel="stylesheet" href="./assets/css/components.css?v=dbfa08cb">
-<link rel="stylesheet" href="./assets/css/pages.css?v=dbfa08cb">
+<link rel="stylesheet" href="./assets/css/base.css?v=40bb2069">
+<link rel="stylesheet" href="./assets/css/components.css?v=40bb2069">
+<link rel="stylesheet" href="./assets/css/pages.css?v=40bb2069">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Crazy Vinyl Shop", "url": "https://crazyvinylshop.com", "telephone": "+381 65 9966 623", "email": "crazyvinylshopkg@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Crvenog Barjaka 21", "addressLocality": "Kragujevac", "addressCountry": "RS"}, "sameAs": ["https://www.facebook.com/crazyvinylshop/", "https://www.instagram.com/crazyvinylshop/?hl=en"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Monday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Tuesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Wednesday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Thursday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Friday", "opens": "10:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/Saturday", "opens": "10:00", "closes": "21:00"}], "image": "https://crazyvinylshop.com/images/gen/share-c32bd2.png", "logo": "https://crazyvinylshop.com/images/gen/share-c32bd2.png", "priceRange": "2.000–7.500 RSD"}</script>
 </head>
 <body data-page="home" class="">
@@ -253,11 +253,17 @@
       </div>
     </div></div>
 
-<section class="section section--ring">
-  <div class="wrap">
-    <p class="eyebrow" data-cms="home.selectedEyebrow">Izbor radnje / Selected</p>
-    <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.selectedTitle">Sa gramofona</h2>
-    <div class="selected" id="selected"></div>
+<!-- This was three editorial spreads, each with a turning record beside a
+     block of liner notes — two thousand pixels, a screen and a half, for three
+     titles. The shop has two hundred and sixty-two. A band of sleeves says the
+     same thing in a fifth of the page and gets the visitor to the next one. -->
+<section class="strip" id="gramofon">
+  <div class="wrap strip__wrap">
+    <div class="strip__head">
+      <p class="eyebrow" data-cms="home.selectedEyebrow">Izbor radnje / Selected</p>
+      <h2 class="t-display strip__title" data-cms="home.selectedTitle">Sa gramofona</h2>
+    </div>
+    <div class="strip__row" id="selected"></div>
   </div>
 </section>
 
@@ -375,6 +381,6 @@
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script type="module" src="./assets/js/main.js?v=dbfa08cb"></script>
+<script type="module" src="./assets/js/main.js?v=40bb2069"></script>
 </body>
 </html>

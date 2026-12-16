@@ -9,7 +9,7 @@ import {
   loadProducts, newest, isOnSale, formatPrice, effectivePrice,
   taxonomyLine, buildFacets, formatName, loadImageManifest,
 } from './store.js';
-import { $, $$, esc, renderGrid, buildMarquee, artworkMarkup, vinylMarkup, mountArtwork, initRail } from './ui.js';
+import { $, $$, esc, renderGrid, buildMarquee, artworkMarkup, mountArtwork, initRail } from './ui.js';
 import { initMotion } from './motion.js';
 import { url } from './paths.js';
 
@@ -17,7 +17,7 @@ import { url } from './paths.js';
    carry the same query or it reaches for an unversioned twin. */
 const VER = new URL(import.meta.url).search;
 
-const SELECTED_COUNT = 3;
+const SELECTED_COUNT = 6;
 // A rail carries more titles than the grid did without taking more page.
 const NEW_COUNT = 14;
 
@@ -187,59 +187,31 @@ export async function initHome() {
     buildMarquee(marquee, [...genres, ...extra]);
   }
 
-  /* ---- selected records: editorial spreads ---- */
+  /* ---- sa gramofona: a band of sleeves ---- */
   const selected = $('#selected');
   if (selected) {
     const pool = newest(products.filter((p) => p.available));
     const picks = [];
     // A title marked as featured in the admin goes first: that is the whole
-    // point of the flag. Everything below is the fallback for when nothing
-    // has been marked, which is how this section behaved before.
+    // point of the flag. The rest fills the band out with the newest stock.
     for (const p of pool) {
       if (picks.length >= SELECTED_COUNT) break;
       if (p.featured) picks.push(p);
-    }
-    // then prefer titles that actually carry liner notes / a tracklist
-    for (const p of pool) {
-      if (picks.length >= SELECTED_COUNT) break;
-      if (picks.includes(p)) continue;
-      if (p.hasNotes || p.trackCount > 0) picks.push(p);
     }
     for (const p of pool) {
       if (picks.length >= SELECTED_COUNT) break;
       if (!picks.includes(p)) picks.push(p);
     }
 
-    selected.innerHTML = picks.map((p, i) => {
-      const sale = isOnSale(p);
-      const tax = taxonomyLine(p);
-      return `
-        <article class="selected__item fade-up">
-          <a class="selected__art" href="${esc(p.href)}"
-             aria-label="${esc([p.artist, p.title].filter(Boolean).join(' — ') || p.slug)}">
-            <div class="selected__disc vinyl" aria-hidden="true">
-              <div class="vinyl__spin" data-spin data-speed="${(0.5 + i * 0.25).toFixed(2)}">
-                <div class="vinyl__label"><span class="vinyl__labeltype">${esc((p.artist || 'CVS').slice(0, 3).toUpperCase())}</span></div>
-              </div>
-              <span class="vinyl__hole"></span>
-            </div>
-            ${artworkMarkup(p, { tag: `IZBOR / ${String(i + 1).padStart(2, '0')}` })}
-          </a>
-          <div class="selected__body">
-            <p class="selected__n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</p>
-            ${p.artist ? `<h3 class="selected__artist"><a href="${esc(p.href)}">${esc(p.artist)}</a></h3>` : ''}
-            <p class="selected__title"><a href="${esc(p.href)}">${esc(p.title || p.slug)}</a></p>
-            ${tax ? `<p class="selected__tax">${tax.split(' · ').map((t) => `<span>${esc(t)}</span>`).join('')}${p.country ? `<span>${esc(p.country)}</span>` : ''}</p>` : ''}
-            <div class="selected__row">
-              <span class="sticker">${formatPrice(effectivePrice(p))}</span>
-              ${sale ? `<s class="text-dim">${formatPrice(p.price)}</s>` : ''}
-            </div>
-            <div class="selected__row" style="margin-top:1.25rem">
-              <a class="btn" href="${esc(p.href)}">Detalji izdanja</a>
-              <button type="button" class="btn btn--ghost" data-add="${esc(p.slug)}">Dodaj u korpu</button>
-            </div>
-          </div>
-        </article>`;
+    // No caption under the sleeves. On a record the cover is the name — and a
+    // row of six captions is the row of text this band replaced. The name is
+    // still on the link for anybody not reading by eye.
+    selected.innerHTML = picks.map((p) => {
+      const name = [p.artist, p.title].filter(Boolean).join(' – ') || p.slug;
+      return `<a class="strip__item fade-up" href="${esc(p.href)}"
+          title="${esc(name)}" aria-label="${esc(name)}">
+        ${artworkMarkup(p)}
+      </a>`;
     }).join('');
     mountArtwork(selected);
   }
@@ -254,12 +226,10 @@ export async function initHome() {
       renderGrid(saleBand, newest(onSale, 4));
     } else {
       saleBand.innerHTML = `
-        <div class="empty" style="grid-column:1/-1">
-          <div class="empty__disc">${vinylMarkup({ label: 'SALE', spin: false })}</div>
-          <p class="t-display">Trenutno nema aktivne rasprodaje</p>
-          <p class="text-dim" style="max-width:46ch">Kada neki naslovi odu na sniženje, pojaviće se ovde i na stranici Rasprodaja.</p>
-          <a class="btn btn--ghost" href="${esc(url('ploce/'))}">Pogledaj ploče</a>
-        </div>`;
+        <p class="sale-none">
+          <span class="text-dim">Trenutno nema aktivne rasprodaje.</span>
+          <a class="link-cat" href="${esc(url('ploce/'))}">Pogledaj ploče</a>
+        </p>`;
     }
   }
 

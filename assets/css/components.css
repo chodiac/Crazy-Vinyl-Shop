@@ -1223,7 +1223,10 @@
 
 .marquee__item {
   font-variation-settings: 'wdth' 76, 'wght' 900;
-  font-size: clamp(1.5rem, .9rem + 3vw, 3.2rem);
+  /* Was up to 3.2rem. The genres are a band the eye crosses on its way down
+     the page, not a heading — at that size the band was reading as a section
+     of its own and taking the height of one. */
+  font-size: clamp(1.15rem, .75rem + 1.8vw, 2.1rem);
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;

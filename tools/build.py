@@ -492,11 +492,17 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
 <div id="genreMarquee">{marquee(['ROCK', 'JAZZ', 'METAL', 'PUNK', 'ELECTRONIC', 'HIP HOP', 'POP', 'BLUES', 'EX-YU'])}</div>
 
-<section class="section section--ring">
-  <div class="wrap">
-    {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
-    <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
-    <div class="selected" id="selected"></div>
+<!-- This was three editorial spreads, each with a turning record beside a
+     block of liner notes — two thousand pixels, a screen and a half, for three
+     titles. The shop has two hundred and sixty-two. A band of sleeves says the
+     same thing in a fifth of the page and gets the visitor to the next one. -->
+<section class="strip" id="gramofon">
+  <div class="wrap strip__wrap">
+    <div class="strip__head">
+      {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
+      <h2 class="t-display strip__title" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
+    </div>
+    <div class="strip__row" id="selected"></div>
   </div>
 </section>
 

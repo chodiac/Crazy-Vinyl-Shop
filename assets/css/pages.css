@@ -2028,3 +2028,122 @@
    .wrap — the block itself is the container. Without this the ring is drawn
    over the mark and the contact rows. */
 .tattoo-plate > .tattoo { position: relative; z-index: 1; }
+
+
+/* ==========================================================================
+   sa gramofona — a band of sleeves
+   ========================================================================== */
+
+.strip {
+  background: var(--deck-ink);
+  color: var(--deck-fg);
+  padding-block: clamp(1.5rem, 1rem + 1.6vw, 2.75rem);
+}
+
+.strip__wrap {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.5vw, 3rem);
+}
+
+/* A share of the row, not a character count: "Sa gramofona" is twelve
+   characters and an 11ch box cut it in half. The sleeves take what is left. */
+.strip__head {
+  flex: 0 0 clamp(8rem, 20vw, 17rem);
+  min-width: 0;
+  /* Measured against this box, not the window — see the title below. */
+  container-type: inline-size;
+}
+
+.strip__title {
+  /* Sized from the column it sits in rather than from the viewport. Tied to
+     the window, the type and the column grew at different rates and the word
+     "gramofona" overflowed at some widths and not others — the sort of fault
+     that hides between the two screens anybody happens to test. A share of
+     the column cannot drift away from it. */
+  font-size: clamp(1.05rem, 12cqw, 2.6rem);
+  line-height: .95;
+  margin-top: .35rem;
+  /* Falls between words — "Sa" over "gramofona", not "GRAMOF" over "ONA". A
+     word that still will not fit breaks rather than runs over the sleeves;
+     that is a last resort, not the first choice. */
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+/* One row, every sleeve the same width, however many there are. Columns
+   rather than flex so a sleeve cannot grow or shrink away from its
+   neighbours when one of them has a longer name behind it. */
+.strip__row {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(.4rem, .8vw, .9rem);
+}
+
+.strip__item {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #17120f;
+  transition: transform .35s ease;
+}
+
+.strip__item:hover, .strip__item:focus-visible { transform: translateY(-.35rem); }
+
+.strip__item .sleeve { width: 100%; height: 100%; margin: 0; }
+.strip__item .sleeve img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+@media (max-width: 860px) {
+  .strip__wrap { display: block; }
+  .strip__head { max-width: none; margin-bottom: 1rem; }
+
+  /* Below the title the band becomes a shelf you push along, rather than six
+     sleeves squeezed to the width of a thumbnail each. */
+  .strip__row {
+    grid-auto-columns: 42vw;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter, 1.25rem) * -1);
+    padding-inline: var(--gutter, 1.25rem);
+  }
+  .strip__row::-webkit-scrollbar { display: none; }
+  .strip__item { scroll-snap-align: start; }
+}
+
+/* ==========================================================================
+   radnja u brojkama — one row, not four blocks
+   ========================================================================== */
+
+/* The figures used to stack: number over label, in cells deep enough to need
+   their own paragraph of space. Side by side they read as a line of facts,
+   which is what they are, and the section costs a third of what it did. */
+.numbers .numbers__grid { margin-top: clamp(.9rem, .6rem + 1vw, 1.6rem); }
+
+.numbers__cell {
+  display: flex;
+  align-items: baseline;
+  gap: .5ch;
+  flex-wrap: wrap;
+  padding: clamp(.7rem, .5rem + .8vw, 1.1rem) clamp(.8rem, 2vw, 1.4rem);
+}
+
+.numbers__n { font-size: clamp(1.5rem, .9rem + 2vw, 2.6rem); line-height: 1; }
+.numbers__label { font-size: clamp(.62rem, .55rem + .2vw, .75rem); }
+
+
+/* A shop with nothing on sale should say so in a line, not in half a screen.
+   The full panel — a drawn record, a heading and a paragraph — is right on the
+   Rasprodaja page, where somebody arrived meaning to see offers. On the front
+   page it was six hundred pixels spent on the word "no". */
+.sale-none {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  padding-block: .5rem;
+}
