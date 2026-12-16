@@ -283,12 +283,35 @@
    shop in one line and the two ways in. The whole first screen; the shelf of
    new stock starts under it. */
 
-.hero-inner--crate {
-  display: flex;
-  flex-direction: column;
+/* Rows: address, spare, sleeves, spare, words, spare, deck, buttons. Half
+   a tall window's extra height goes above the sleeves and half below them,
+   split either side of the words, so the sleeves sit where they always did,
+   the words stand in the middle of the gap and the deck and buttons stay at
+   the foot of the screen. None of the spare rows holds anything, so none of
+   them grows with the words. */
+/* .hero-inner twice: the old two-column hero rules further down the file
+   are for wide screens and are as specific as one class, so a single class
+   here loses to them. */
+.hero-inner.hero-inner--crate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 2fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
+  align-content: stretch;
   min-height: 100svh;
-  row-gap: clamp(.6rem, .3rem + .8vw, 1rem);
+  /* the gaps live on the items: a row gap would open around the spare rows
+     even when they are empty */
+  row-gap: 0;
 }
+.hero-inner--crate > * { grid-column: 1 / -1; }
+.hero-inner--crate > .crate,
+.hero-inner--crate > .hero-lede,
+.hero-inner--crate > .now,
+.hero-inner--crate > .hero-actions { margin-top: clamp(.6rem, .3rem + .8vw, 1rem); }
+.hero-inner--crate > .hero-rail { grid-row: 1; }
+.hero-inner--crate > .crate { grid-row: 3; }
+.hero-inner--crate > .hero-lede { grid-row: 5; }
+.hero-inner--crate > .now { grid-row: 7; justify-self: center; }
+.hero-inner--crate > .hero-actions { grid-row: 8; }
 .hero-inner--crate::after { display: none; }
 
 .crate {
@@ -427,7 +450,7 @@
 .hero-inner--crate .hero-lede {
   align-self: center;
   max-width: min(40rem, 100%);
-  margin-top: -.35rem;
+  justify-self: center;
   padding-top: 0;
   /* set like the label and the buttons under it, not like body copy */
   font-family: var(--ff-mono);
@@ -439,12 +462,7 @@
   text-align: center;
 }
 .hero-inner--crate .hero-actions { justify-content: center; }
-/* The spare height on a tall window: half above the line of sleeves, half
-   between the words under it and the deck. The sleeves stand where they did
-   when the line took the spare height itself, the deck and buttons stay at
-   the foot of the screen, and the words keep to the sleeves. */
-.hero-inner--crate .hero-rail { margin-bottom: auto; }
-.hero-inner--crate .now--crate { margin-top: auto; }
+
 .hero-inner--crate .hero-actions .btn { flex: 0 0 11rem; }
 
 @media (max-width: 860px) {
