@@ -512,11 +512,11 @@ def home_body(site, categories, counts, products, pages, wordmark=None):
 
 <div id="genreMarquee">{marquee(['ROCK', 'JAZZ', 'METAL', 'PUNK', 'ELECTRONIC', 'HIP HOP', 'POP', 'BLUES', 'EX-YU'])}</div>
 
-<section class="section section--ring" id="gramofon">
+<section class="section section--ring side-scroll" id="gramofon" data-side-scroll>
   <div class="wrap">
     {eyebrow(h['selectedEyebrow'], key='home.selectedEyebrow')}
     <h2 class="t-display t-display--lg" style="padding-block:.5rem 2rem" data-cms="home.selectedTitle">{e(h['selectedTitle'])}</h2>
-    <div class="selected" id="selected"></div>
+    <div class="selected" id="selected" data-side-track></div>
   </div>
 </section>
 

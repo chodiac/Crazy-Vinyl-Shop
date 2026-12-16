@@ -263,11 +263,16 @@
   z-index: 2;
 }
 
-/* One rule under the buttons, the width of the column they stand in. The
-   full-width version that ran under the records as well is gone. */
-.hero-actions {
-  padding-bottom: clamp(1rem, .7rem + 1.2vw, 1.6rem);
-  border-bottom: 1px solid var(--deck-rule);
+/* The hero closes the way it opens: the rail rules off under the address
+   line at the top, this rules off under the buttons at the bottom, same
+   weight, same width. A grid item in its own right — a pseudo-element can
+   be one — so it spans both columns rather than only the one the buttons
+   stand in. */
+.hero-inner::after {
+  content: '';
+  grid-column: 1 / -1;
+  border-top: var(--rule);
+  pointer-events: none;
 }
 
 /* Both the same width, whatever the words in them. They are a pair offering
@@ -909,6 +914,43 @@
 }
 
 .selected__row { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; }
+
+/* --- the same spreads, side by side, scrolled through sideways ---
+   Only when motion.js has turned the section into a rail. Each spread is
+   most of a screen wide, so one is read at a time and the next waits at the
+   right edge; the track is as wide as its spreads and runs off past the
+   column, where the section's own overflow clips it. */
+.side-scroll.is-rail {
+  min-height: 100svh;
+  display: grid;
+  /* minmax(0, 1fr), not the implicit auto track: an auto track grows to its
+     item's max-content, and the item is a column holding a track three
+     spreads wide — so the column swelled to its max-width (1680px on a
+     1440px screen), the travel was measured against that, and the last
+     spread stopped 280px short of the edge with its buttons cut off. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+
+.side-scroll.is-rail .selected {
+  display: flex;
+  gap: clamp(3rem, 2rem + 4vw, 7rem);
+  width: max-content;
+  will-change: transform;
+}
+
+.side-scroll.is-rail .selected__item {
+  flex: none;
+  width: min(84vw, 1100px);
+}
+
+/* Read left to right now, so every spread keeps its sleeve on the same side
+   — the alternation was for a column, where it made a zigzag down the page.
+   Sideways it would only make the sleeves jump from side to side. */
+.side-scroll.is-rail .selected__item:nth-child(even) {
+  grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr);
+}
+.side-scroll.is-rail .selected__item:nth-child(even) .selected__art { order: 0; }
 
 /* ==========================================================================
    HOME — store / tattoo / contact bands
@@ -2342,6 +2384,7 @@
   .hero-lede    { grid-column: 1; grid-row: 3; }
   .now          { grid-column: 1; grid-row: 4; }
   .hero-actions { grid-column: 1; grid-row: 5; }
+  .hero-inner::after { grid-row: 6; }
 
   .hero-rack {
     grid-column: 2;

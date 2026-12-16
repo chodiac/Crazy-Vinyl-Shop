@@ -228,6 +228,72 @@ export function initParallax(root = document) {
 }
 
 /* ==========================================================================
+   side-scroll: a section the page scrolls through sideways
+   ==========================================================================
+
+   The section pins when its top reaches the top of the screen, and for as
+   long as it is pinned the vertical scroll drives its track to the left, so
+   the next record comes in from the right. When the last one is fully in,
+   the pin lets go and the page carries on down.
+
+   The pin is as long as the track has to travel — one pixel of scroll per
+   pixel of travel — so the speed is the speed the visitor is already
+   scrolling at and not a number picked here.
+
+   Desktop only, and not under reduced motion. Below 861px the spreads are a
+   single column already, and a phone has a perfectly good way of reading a
+   column; there the section stays as it is. Everything that makes it a rail
+   is behind the .is-rail class this adds, so without JavaScript, or with
+   motion off, the section is the plain vertical stack. */
+export function initSideScroll(root = document) {
+  if (!hasGsap || typeof gsap.matchMedia !== 'function') return;
+
+  $$('[data-side-scroll]', root).forEach((section) => {
+    if (section.dataset.sideBound) return;
+    const track = $('[data-side-track]', section);
+    if (!track || track.children.length < 2) return;
+    section.dataset.sideBound = '1';
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 861px) and (prefers-reduced-motion: no-preference)', () => {
+      section.classList.add('is-rail');
+
+      // How far the track has to travel for its last item to end where the
+      // column's text ends. Read on every refresh, so a resize or a font
+      // landing re-measures it rather than leaving a gap or a cut-off record.
+      // The column's content width, not its clientWidth: clientWidth counts
+      // the padding, and measuring against it stopped the last spread a
+      // gutter past the edge.
+      const travel = () => {
+        const col = track.parentElement;
+        const cs = getComputedStyle(col);
+        const inner = col.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        return Math.max(0, track.scrollWidth - inner);
+      };
+
+      gsap.to(track, {
+        x: () => -travel(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => '+=' + travel(),
+          pin: true,
+          scrub: 0.6,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      return () => {
+        section.classList.remove('is-rail');
+        gsap.set(track, { clearProps: 'transform' });
+      };
+    });
+  });
+}
+
+/* ==========================================================================
    boot
    ========================================================================== */
 
@@ -256,6 +322,7 @@ export function initMotion(root = document) {
   initVinyl(root);
   initReveals(root);
   initParallax(root);
+  initSideScroll(root);
   initGroovePause(root);
   if (hasGsap) {
     // Fonts change metrics; recalculate once they land.
