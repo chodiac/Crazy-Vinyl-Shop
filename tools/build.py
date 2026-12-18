@@ -699,19 +699,6 @@ def product_body(p, site, by_slug=None):
         for k, v in specs if v not in (None, '', 0)
     )
 
-    notes_html = ''
-    if p.get('notes'):
-        paras = ''.join(f'<p>{e(para)}</p>' for para in p['notes'].split('\n\n') if para.strip())
-        # Closed by default: a block of prose under the tracklist outweighed
-        # the page. The heading is the switch.
-        notes_html = f'''<details class="pdp__notes">
-        <summary class="pdp__notes-toggle">
-          <span class="eyebrow">Beleške</span>
-          <span class="pdp__notes-cue" aria-hidden="true"></span>
-        </summary>
-        <div class="notes">{paras}</div>
-      </details>'''
-
     gallery = [g for g in (p.get('gallery') or []) if isinstance(g, dict) and g.get('url')]
     gallery_html = ''
     if gallery:
@@ -723,16 +710,29 @@ def product_body(p, site, by_slug=None):
 
     tl = tracks_markup(p.get('tracklist') or [])
     specs_html = f'<div class="specs">{spec_rows}</div>'
-    # Tracks and facts share one panel behind two tabs, tracks first; a title
-    # without a tracklist shows the facts on their own, no tabs.
+    notes_body = ''
+    if p.get('notes'):
+        notes_body = '<div class="notes">' + ''.join(
+            f'<p>{e(para)}</p>' for para in p['notes'].split('\n\n') if para.strip()) + '</div>'
+    # Numere, Informacije and Beleške share one panel behind tabs, in that
+    # order; whichever exist. A title with only facts shows them, no tabs.
+    panes = []
     if tl:
+        panes.append(('Tracks', 'Numere', 'pdp__tracks', tl))
+    panes.append(('Info', 'Informacije', 'pdp__info', specs_html))
+    if notes_body:
+        panes.append(('Notes', 'Beleške', 'pdp__notes-panel', notes_body))
+    if len(panes) > 1:
+        tabs = ''.join(
+            f'<button type="button" class="pdp__tab" role="tab" id="pdpTab{k}" aria-controls="pdpPanel{k}" '
+            f'aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else " tabindex=\"-1\""}>{label}</button>'
+            for i, (k, label, _, _) in enumerate(panes))
+        panels = ''.join(
+            f'<section class="pdp__panel {cls}" role="tabpanel" id="pdpPanel{k}" aria-labelledby="pdpTab{k}"{"" if i == 0 else " hidden"}>{body}</section>'
+            for i, (k, _, cls, body) in enumerate(panes))
         details_html = f'''<div class="pdp__tabs" data-tabs>
-        <div class="pdp__tablist" role="tablist" aria-label="Detalji naslova">
-          <button type="button" class="pdp__tab" role="tab" id="pdpTabTracks" aria-controls="pdpPanelTracks" aria-selected="true">Numere</button>
-          <button type="button" class="pdp__tab" role="tab" id="pdpTabInfo" aria-controls="pdpPanelInfo" aria-selected="false" tabindex="-1">Informacije</button>
-        </div>
-        <section class="pdp__panel pdp__tracks" role="tabpanel" id="pdpPanelTracks" aria-labelledby="pdpTabTracks">{tl}</section>
-        <section class="pdp__panel pdp__info" role="tabpanel" id="pdpPanelInfo" aria-labelledby="pdpTabInfo" hidden>{specs_html}</section>
+        <div class="pdp__tablist" role="tablist" aria-label="Detalji naslova">{tabs}</div>
+        {panels}
       </div>'''
     else:
         details_html = f'''<section class="pdp__info">
@@ -807,7 +807,7 @@ def product_body(p, site, by_slug=None):
       </div>
     </div>
 
-    {f'<div class="pdp__more">{notes_html}{related_html}</div>' if (notes_html or related_html) else ''}
+    {f'<div class="pdp__more">{related_html}</div>' if related_html else ''}
   </div>
 </section>
 

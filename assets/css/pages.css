@@ -3730,3 +3730,9 @@ section.related .rail { margin-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
   .hero-inner--crate .hero-actions { flex-wrap: nowrap; gap: .75rem; }
   .hero-inner--crate .hero-actions .btn { flex: 1 1 0; min-width: 0; padding: 1em .6em; }
 }
+
+/* Beleške as the third tab: long notes scroll inside rather than making the
+   whole block as tall as the text */
+.pdp__notes-panel { max-height: 20rem; overflow-y: auto; padding-right: .6rem; scrollbar-width: thin; }
+.pdp__notes-panel .notes p { max-width: 70ch; }
+.pdp__notes-panel .notes p + p { margin-top: .8em; }
