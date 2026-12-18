@@ -7,9 +7,13 @@ on:
   push:
     branches: [main]
 
+# One deploy at a time, and a running one is never cut off: every publish
+# from the admin starts a run, and a run killed halfway through the upload
+# left the catalogue list on the server without the pages it points to.
+# GitHub keeps at most one run waiting; it builds from the latest content.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -68,6 +72,10 @@ jobs:
             --exclude '.gitattributes' \
             --exclude 'README.md'
           echo "bundled $(find _bundle -type f | wc -l) files, $(du -sh _bundle | cut -f1)"
+          # A fingerprint of every file, so the upload can send only what
+          # changed since the last deploy instead of the whole site each time.
+          (cd _bundle && find . -type f ! -name '.deploy-manifest.txt' -print0 \
+            | sort -z | xargs -0 sha1sum) > _bundle/.deploy-manifest.txt
 
       - name: Upload the site bundle
         uses: actions/upload-artifact@v4
@@ -138,6 +146,47 @@ jobs:
           else
             echo "::warning::Server se ne javlja na portu 21 sa GitHub-a (blokada ili pogrešan DEPLOY_HOST)."
           fi
+          # What is on the server already: the manifest the last deploy left.
+          rm -f /tmp/old-manifest.txt
+          LFTP_PASSWORD="$DEPLOY_PASSWORD" lftp -c "
+            set ftp:ssl-force true; set ftp:ssl-protect-data true;
+            set ssl:verify-certificate no; set net:timeout 30; set net:max-retries 3;
+            open -u '$DEPLOY_USER' --env-password '$DEPLOY_HOST';
+            get '$DEPLOY_PATH/.deploy-manifest.txt' -o /tmp/old-manifest.txt;
+          " >/dev/null 2>&1 || rm -f /tmp/old-manifest.txt
+          # Changed files only, the manifest itself last. Few changes go one
+          # by one; many (a redesign) or no manifest yet use the full mirror.
+          MODE=mirror
+          if [ -s /tmp/old-manifest.txt ] && [ -z "$DEL" ]; then
+            python3 - "$DEPLOY_PATH" <<'PY2'
+          import sys
+          root = sys.argv[1].rstrip('/')
+          def load(p):
+              out = {}
+              for line in open(p, encoding='utf-8', errors='replace'):
+                  h, _, f = line.rstrip('\n').partition('  ')
+                  if f: out[f] = h
+              return out
+          old, new = load('/tmp/old-manifest.txt'), load('_bundle/.deploy-manifest.txt')
+          changed = [f for f, h in new.items() if old.get(f) != h]
+          print(f'{len(changed)} od {len(new)} fajlova je promenjeno')
+          if len(changed) > 200:
+              open('/tmp/mode', 'w').write('mirror')
+              raise SystemExit
+          lines, dirs = [], set()
+          for f in sorted(changed):
+              d = f[2:].rpartition('/')[0]
+              if d and d not in dirs:
+                  dirs.add(d)
+                  lines.append(f'mkdir -p -f "{root}/{d}"')
+              lines.append(f'put -O "{root}/{d}" "_bundle/{f[2:]}"' if d else f'put -O "{root}" "_bundle/{f[2:]}"')
+          lines.append(f'put -O "{root}" "_bundle/.deploy-manifest.txt"')
+          open('/tmp/put.lftp', 'w').write('\n'.join(lines) + '\n')
+          open('/tmp/mode', 'w').write('put')
+          PY2
+            MODE=$(cat /tmp/mode 2>/dev/null || echo mirror)
+          fi
+          echo "Način prenosa: $MODE"
           ok=0
           for try in 1 2 3; do
             echo "::group::FTP prenos, pokušaj $try"
@@ -152,8 +201,7 @@ jobs:
                  set net:reconnect-interval-multiplier 1;
                  debug -o /tmp/lftp.log -t 3;
                  open -u '$DEPLOY_USER' --env-password '$DEPLOY_HOST';
-                 mirror --reverse --only-newer --continue --parallel=2 $DEL \
-                        --verbose=1 _bundle '$DEPLOY_PATH';
+                 $( [ "$MODE" = put ] && echo 'source /tmp/put.lftp;' || echo "mirror --reverse --only-newer --continue --parallel=2 $DEL --verbose=1 --exclude-glob .deploy-manifest.txt _bundle '$DEPLOY_PATH'; put -O '$DEPLOY_PATH' _bundle/.deploy-manifest.txt;" )
                "; then
               ok=1; echo "::endgroup::"; break
             fi

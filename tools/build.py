@@ -161,6 +161,11 @@ def path_prefix(rel_out, base):
     """
     if base:
         return base.rstrip('/') + '/'
+    # The host serves 404.html for any missing address, at any depth: a
+    # relative hop from the root would send /proizvod/x/ looking for
+    # /proizvod/x/assets/. Root-absolute is the only path that holds.
+    if rel_out.replace(os.sep, '/') == '404.html':
+        return '/'
     depth = rel_out.replace(os.sep, '/').count('/')
     return './' if depth == 0 else '../' * depth
 
