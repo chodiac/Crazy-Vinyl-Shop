@@ -772,8 +772,7 @@ def product_body(p, site, by_slug=None):
   <div class="wrap">
     {folio((),
            [('Početna', '/'), ('Proizvodi', '/proizvodi/'),
-            ({'ploce': 'Ploče', 'diskovi': 'Diskovi', 'majice': 'Majice', 'solje': 'Šolje', 'ostalo': 'Ostalo'}.get(p['category'], 'Ostalo'), f"/{p['category']}/"),
-            (display_name(p), None)])}
+            ({'ploce': 'Ploče', 'diskovi': 'Diskovi', 'majice': 'Majice', 'solje': 'Šolje', 'ostalo': 'Ostalo'}.get(p['category'], 'Ostalo'), f"/{p['category']}/")])}
   </div>
 </section>
 
